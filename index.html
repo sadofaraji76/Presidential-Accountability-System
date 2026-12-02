@@ -1,0 +1,2026 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="PAS v2.2 — Mfumo wa Uwajibikaji wa Rais (demo ya static, faili moja). Mfumo mmoja. Ngazi tano. Uwajibikaji uthibitishwa.">
+<title>PAS v2.2 — Mfumo wa Uwajibikaji wa Rais</title>
+<style>
+/* ═══════════════ Design system ═══════════════ */
+:root{
+  --ink:#17252e; --ink-2:#4a5a64; --ink-3:#7b8a93;
+  --paper:#eef2ef; --card:#ffffff; --line:#dfe6e1; --line-2:#eef2ef;
+  --green:#0b5d3b; --green-2:#0e7a4d; --green-soft:#e2f2ea;
+  --gold:#d4a017; --gold-soft:#fdf3d7;
+  --blue:#1f6feb; --blue-soft:#e7f0fd;
+  --amber:#b45309; --amber-soft:#fdf0dd;
+  --red:#b3261e; --red-soft:#fbe7e5;
+  --purple:#6d28d9; --purple-soft:#f1e9fd;
+  --teal:#0f766e; --teal-soft:#e0f2f1;
+  --grey:#6b7280; --grey-soft:#eceef1;
+  --shadow:0 1px 3px rgba(23,37,46,.08),0 4px 14px rgba(23,37,46,.06);
+  --radius:12px;
+  --sidebar-w:264px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  font-family:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+  background:var(--paper);color:var(--ink);line-height:1.55;
+  font-size:clamp(14px,1.5vw,16px);
+}
+h1,h2,h3,h4{line-height:1.25;font-weight:700}
+h1{font-size:clamp(1.35rem,3vw,1.9rem)}
+h2{font-size:clamp(1.15rem,2.4vw,1.45rem)}
+h3{font-size:clamp(1rem,2vw,1.15rem)}
+a{color:var(--green-2)}
+p{margin:.35rem 0}
+small,.small{font-size:.82rem;color:var(--ink-2)}
+
+/* ═══════════════ Layout ═══════════════ */
+#app{display:flex;min-height:100vh}
+.sidebar{
+  width:var(--sidebar-w);flex-shrink:0;position:sticky;top:0;height:100vh;overflow-y:auto;
+  background:linear-gradient(180deg,#0a4a30 0%,#073523 100%);color:#e8f2ec;
+  scrollbar-width:thin;scrollbar-color:#2d6b4f transparent;
+}
+.brand{padding:1.1rem 1rem .9rem;border-bottom:1px solid rgba(255,255,255,.12)}
+.brand .flag{display:flex;gap:4px;height:6px;border-radius:3px;overflow:hidden;margin-bottom:.55rem}
+.brand .flag i{flex:1}
+.brand .flag i:nth-child(1){background:#1eb53a}.brand .flag i:nth-child(2){background:#fcd116}
+.brand .flag i:nth-child(3){background:#00a3dd}.brand .flag i:nth-child(4){background:#000}
+.brand h1{font-size:1.02rem;color:#fff;letter-spacing:.2px}
+.brand p{font-size:.74rem;color:#a8c7b8;margin-top:.15rem}
+.nav-sec{padding:.75rem .9rem .25rem;font-size:.68rem;letter-spacing:1.4px;
+  text-transform:uppercase;color:#8fb8a5;font-weight:700}
+.nav{display:flex;flex-direction:column;gap:2px;padding:0 .6rem 1rem}
+.nav a{
+  display:flex;align-items:center;gap:.6rem;padding:.5rem .65rem;border-radius:9px;
+  color:#d4e8dc;text-decoration:none;font-size:.88rem;transition:background .15s;
+  border:1px solid transparent;
+}
+.nav a .ico{width:1.35rem;text-align:center;flex-shrink:0;font-size:.95rem}
+.nav a:hover{background:rgba(255,255,255,.08);color:#fff}
+.nav a.active{background:rgba(252,209,22,.14);border-color:rgba(252,209,22,.35);color:#ffe9a8;font-weight:600}
+.nav a .cnt{margin-left:auto;background:rgba(255,255,255,.14);border-radius:99px;
+  padding:0 .45rem;font-size:.72rem;font-weight:700}
+.nav a .cnt.red{background:var(--red);color:#fff}
+.sidebar .foot{padding:.8rem 1rem 1.4rem;font-size:.7rem;color:#7fa895;border-top:1px solid rgba(255,255,255,.1);margin-top:.4rem}
+
+.main-col{flex:1;min-width:0;display:flex;flex-direction:column}
+.topbar{
+  position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:.9rem;flex-wrap:wrap;
+  padding:.65rem clamp(.8rem,2.5vw,1.6rem);background:rgba(255,255,255,.92);
+  backdrop-filter:blur(8px);border-bottom:1px solid var(--line);
+}
+.topbar .t-title{font-weight:700;font-size:1.02rem}
+.topbar .t-sub{font-size:.74rem;color:var(--ink-3)}
+.topbar .spacer{flex:1}
+.topbar select{
+  border:1px solid var(--line);border-radius:9px;padding:.4rem .55rem;background:#fff;
+  font-size:.82rem;color:var(--ink);max-width:min(46vw,300px);
+}
+.clockchip{font-size:.76rem;color:var(--ink-2);background:var(--grey-soft);
+  border-radius:99px;padding:.3rem .7rem;white-space:nowrap}
+
+main{padding:clamp(.9rem,2.5vw,1.7rem);max-width:1280px;width:100%;margin:0 auto}
+.view-head{display:flex;align-items:flex-end;gap:1rem;flex-wrap:wrap;margin-bottom:1.1rem}
+.view-head .grow{flex:1;min-width:220px}
+.view-head p{color:var(--ink-2);font-size:.9rem;max-width:70ch}
+.view-actions{display:flex;gap:.5rem;flex-wrap:wrap}
+
+/* ═══════════════ Components ═══════════════ */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:1rem 1.1rem;box-shadow:var(--shadow);margin-bottom:1rem}
+.card.flat{box-shadow:none}
+.card h3{margin-bottom:.55rem}
+.card .sub{color:var(--ink-2);font-size:.82rem;margin-bottom:.8rem}
+
+.grid{display:grid;gap:1rem;margin-bottom:1rem}
+.grid.kpi4{grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}
+.grid.two{grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
+.grid.three{grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:.9rem 1rem;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.kpi .k-label{font-size:.72rem;text-transform:uppercase;letter-spacing:.8px;color:var(--ink-3);font-weight:700}
+.kpi .k-value{font-size:clamp(1.5rem,3vw,2rem);font-weight:800;margin:.15rem 0;color:var(--ink)}
+.kpi .k-note{font-size:.76rem;color:var(--ink-2)}
+.kpi .k-ico{position:absolute;top:.7rem;right:.85rem;font-size:1.15rem;opacity:.85}
+.kpi.warn .k-value{color:var(--amber)} .kpi.bad .k-value{color:var(--red)}
+.kpi.good .k-value{color:var(--green-2)}
+
+.btn{
+  display:inline-flex;align-items:center;gap:.4rem;border:none;cursor:pointer;
+  background:var(--green);color:#fff;font-weight:600;font-size:.86rem;
+  padding:.52rem .95rem;border-radius:9px;transition:filter .15s;text-decoration:none;
+}
+.btn:hover{filter:brightness(1.12)}
+.btn.sec{background:var(--green-soft);color:var(--green)}
+.btn.ghost{background:#fff;color:var(--ink-2);border:1px solid var(--line)}
+.btn.danger{background:var(--red-soft);color:var(--red)}
+.btn.gold{background:var(--gold);color:#3d2e00}
+.btn.sm{padding:.3rem .6rem;font-size:.78rem;border-radius:7px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+
+.badge{display:inline-block;padding:.13rem .55rem;border-radius:99px;font-size:.7rem;
+  font-weight:700;letter-spacing:.3px;white-space:nowrap}
+.b-RECEIVED{background:var(--blue-soft);color:var(--blue)}
+.b-IN_PROGRESS{background:var(--amber-soft);color:var(--amber)}
+.b-PENDING_VERIFICATION{background:var(--purple-soft);color:var(--purple)}
+.b-CLOSED_VERIFIED{background:var(--green-soft);color:var(--green)}
+.b-REOPENED{background:var(--red-soft);color:var(--red)}
+.b-PLANNED,.b-SUBMITTED,.b-LOGGED,.b-OPEN{background:var(--blue-soft);color:var(--blue)}
+.b-ONGOING,.b-UNDER_REVIEW,.b-REFERRED,.b-RESPONDING{background:var(--amber-soft);color:var(--amber)}
+.b-COMPLETED,.b-HANDOVER,.b-RESOLVED,.b-ADOPTED{background:var(--green-soft);color:var(--green)}
+.b-STALLED,.b-SUSPENDED,.b-REJECTED{background:var(--red-soft);color:var(--red)}
+.b-INFO{background:var(--blue-soft);color:var(--blue)}
+.b-SOFT{background:var(--amber-soft);color:var(--amber)}
+.b-RED{background:var(--red-soft);color:var(--red)}
+.b-GREEN{background:var(--green-soft);color:var(--green-2)}
+.b-YELLOW{background:var(--gold-soft);color:#8a6d00}
+.b-GREY{background:var(--grey-soft);color:var(--grey)}
+.b-neu{background:var(--grey-soft);color:var(--ink-2)}
+
+.dot{display:inline-block;width:.62rem;height:.62rem;border-radius:50%;margin-right:.35rem;vertical-align:middle}
+.dot.GREEN{background:#1eb53a;box-shadow:0 0 0 3px #1eb53a22}
+.dot.YELLOW{background:#f0b429;box-shadow:0 0 0 3px #f0b42922}
+.dot.GREY{background:#9aa5ab;box-shadow:0 0 0 3px #9aa5ab22}
+
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--radius);background:#fff}
+table{border-collapse:collapse;width:100%;font-size:.86rem;min-width:560px}
+th,td{text-align:left;padding:.55rem .7rem;border-bottom:1px solid var(--line-2);vertical-align:top}
+thead th{background:var(--paper);font-size:.72rem;text-transform:uppercase;
+  letter-spacing:.6px;color:var(--ink-2);white-space:nowrap;position:sticky;top:0}
+tbody tr:hover{background:#f7faf8}
+tbody tr.clickable{cursor:pointer}
+td.num,th.num{text-align:right;white-space:nowrap}
+td .strong{font-weight:700}
+.ref{font-family:ui-monospace,Consolas,monospace;font-size:.8rem;color:var(--green-2);font-weight:700}
+
+.bar{background:var(--grey-soft);border-radius:99px;height:.6rem;overflow:hidden;position:relative;min-width:80px}
+.bar>i{display:block;height:100%;border-radius:99px;background:var(--green-2);transition:width .4s}
+.bar>i.amber{background:#f0a92e}.bar>i.red{background:#d84a3d}.bar>i.blue{background:#4d8ef7}
+.bar.thin{height:.45rem}
+
+.chips{display:flex;gap:.4rem;flex-wrap:wrap;margin:.5rem 0}
+.chip{border:1px solid var(--line);background:#fff;border-radius:99px;padding:.28rem .8rem;
+  font-size:.78rem;cursor:pointer;color:var(--ink-2);transition:all .15s}
+.chip:hover{border-color:var(--green-2);color:var(--green-2)}
+.chip.on{background:var(--green);border-color:var(--green);color:#fff;font-weight:600}
+
+.search{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;margin-bottom:.7rem}
+.search input,.search select{
+  border:1px solid var(--line);border-radius:9px;padding:.45rem .6rem;font-size:.86rem;background:#fff}
+.search input{flex:1;min-width:160px}
+.search input:focus,.search select:focus,form input:focus,form select:focus,form textarea:focus{
+  outline:2px solid #1eb53a55;border-color:var(--green-2)}
+
+.empty{text-align:center;padding:2.2rem 1rem;color:var(--ink-3)}
+.empty .big{font-size:2rem;margin-bottom:.4rem}
+
+.kv{display:grid;grid-template-columns:135px 1fr;gap:.3rem .8rem;font-size:.87rem;margin:.4rem 0}
+.kv dt{color:var(--ink-3);font-size:.78rem;font-weight:600;text-transform:uppercase;letter-spacing:.4px}
+.kv dd{min-width:0;overflow-wrap:anywhere}
+
+.timeline{list-style:none;border-left:2px solid var(--line);margin:.6rem 0 .2rem;padding-left:1rem}
+.timeline li{position:relative;padding:.15rem 0 .55rem;font-size:.85rem}
+.timeline li::before{content:"";position:absolute;left:-1.32rem;top:.5rem;width:.62rem;height:.62rem;
+  border-radius:50%;background:var(--green-2);border:2px solid #fff;box-shadow:0 0 0 1px var(--line)}
+.timeline .t-when{font-size:.72rem;color:var(--ink-3)}
+.timeline .t-act{font-weight:700;font-size:.78rem;color:var(--green);letter-spacing:.3px}
+
+.alert-card{border-left:4px solid var(--grey);border-radius:var(--radius);background:#fff;
+  border-top:1px solid var(--line);border-right:1px solid var(--line);border-bottom:1px solid var(--line);
+  padding:.85rem 1rem;margin-bottom:.7rem}
+.alert-card.RED{border-left-color:var(--red);background:#fffafa}
+.alert-card.SOFT{border-left-color:#f0a92e;background:#fffdf7}
+.alert-card.INFO{border-left-color:var(--blue)}
+
+form .frm-grid{display:grid;gap:.8rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
+label.frm{display:flex;flex-direction:column;gap:.28rem;font-size:.8rem;font-weight:600;color:var(--ink-2)}
+label.frm input,label.frm select,label.frm textarea{
+  border:1px solid var(--line);border-radius:9px;padding:.5rem .65rem;font-size:.88rem;
+  font-family:inherit;background:#fff;color:var(--ink);width:100%}
+label.frm textarea{min-height:74px;resize:vertical}
+label.frm .hint{font-size:.7rem;font-weight:400;color:var(--ink-3)}
+.full{grid-column:1/-1}
+
+.modal-back{position:fixed;inset:0;background:rgba(10,25,18,.5);backdrop-filter:blur(2px);
+  z-index:100;display:flex;align-items:flex-start;justify-content:center;padding:4vh 1rem;overflow-y:auto}
+.modal{background:#fff;border-radius:14px;max-width:720px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.25);
+  animation:pop .18s ease-out}
+@keyframes pop{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}
+.modal .m-head{display:flex;align-items:center;gap:.8rem;padding:1rem 1.2rem;border-bottom:1px solid var(--line)}
+.modal .m-head h3{flex:1}
+.modal .m-body{padding:1rem 1.2rem;max-height:66vh;overflow-y:auto}
+.modal .m-foot{display:flex;justify-content:flex-end;gap:.6rem;padding:.9rem 1.2rem;border-top:1px solid var(--line);flex-wrap:wrap}
+.x-btn{border:none;background:var(--grey-soft);border-radius:8px;width:2rem;height:2rem;cursor:pointer;font-size:1rem}
+
+#toast{position:fixed;bottom:1rem;right:1rem;z-index:200;display:flex;flex-direction:column;gap:.5rem;max-width:min(92vw,380px)}
+.toast{background:#0f2b1e;color:#e8f2ec;padding:.7rem 1rem;border-radius:10px;font-size:.85rem;
+  box-shadow:0 8px 24px rgba(0,0,0,.25);border-left:4px solid #1eb53a;animation:pop .18s ease-out}
+.toast.err{border-left-color:#d84a3d;background:#3b1410}
+.toast.warn{border-left-color:#f0a92e;background:#3a2c0d}
+
+.pill-note{background:var(--gold-soft);border:1px solid #ecd9a0;border-radius:10px;padding:.6rem .9rem;
+  font-size:.8rem;color:#6b5510;margin-bottom:1rem}
+.pill-note.blue{background:var(--blue-soft);border-color:#bcd4f7;color:#1c4d91}
+.pill-note.red{background:var(--red-soft);border-color:#efb9b5;color:#7c1f19}
+
+.sect-title{display:flex;align-items:center;gap:.6rem;margin:1.4rem 0 .7rem}
+.sect-title h2{flex:1}
+.mini{font-size:.78rem;color:var(--ink-2)}
+.mono{font-family:ui-monospace,Consolas,monospace;font-size:.78rem}
+.stars{color:#d4a017;letter-spacing:1px}
+
+.tabs{display:flex;gap:.3rem;border-bottom:2px solid var(--line);margin-bottom:1rem;overflow-x:auto;scrollbar-width:thin}
+.tabs button{border:none;background:none;padding:.55rem .9rem;font-size:.85rem;font-weight:600;
+  color:var(--ink-3);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px;white-space:nowrap}
+.tabs button.on{color:var(--green);border-bottom-color:var(--green-2)}
+
+.flag-strip{display:flex;height:5px;border-radius:3px;overflow:hidden;margin:.4rem 0 1rem}
+.flag-strip i{flex:1}
+.flag-strip i:nth-child(1){background:#1eb53a}.flag-strip i:nth-child(2){background:#fcd116}
+.flag-strip i:nth-child(3){background:#00a3dd}.flag-strip i:nth-child(4){background:#000}
+
+.area-node{border:1px solid var(--line);border-radius:10px;background:#fff;padding:.55rem .8rem;margin:.35rem 0}
+.tree{padding-left:1.1rem;border-left:2px dashed var(--line);margin-left:.4rem}
+.tree>div{margin:.3rem 0}
+
+.gap-legend{display:flex;gap:1rem;flex-wrap:wrap;font-size:.75rem;color:var(--ink-2);margin-top:.5rem}
+.gap-legend span b{display:inline-block;width:.8rem;height:.8rem;border-radius:3px;vertical-align:-1px;margin-right:.25rem}
+
+/* ═══════════════ Landing (Nyumbani) ═══════════════ */
+main.landing{padding:0;max-width:none}
+.hero{position:relative;overflow:hidden;color:#fff;
+  background:linear-gradient(160deg,#052a1b 0%,#0a4a30 48%,#0e7a4d 100%);
+  padding:clamp(2.6rem,7vw,5rem) clamp(1rem,4vw,2rem) clamp(4.6rem,9vw,6.4rem);text-align:center}
+.hero::before{content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(620px 320px at 15% 8%,rgba(30,181,58,.3),transparent 60%),
+             radial-gradient(520px 300px at 85% 14%,rgba(252,209,22,.17),transparent 60%),
+             radial-gradient(720px 420px at 50% 112%,rgba(0,163,221,.2),transparent 62%)}
+.hero::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.55;
+  background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);
+  background-size:46px 46px;
+  -webkit-mask-image:linear-gradient(180deg,#000 0%,transparent 88%);
+  mask-image:linear-gradient(180deg,#000 0%,transparent 88%)}
+.hero-in{position:relative;max-width:920px;margin:0 auto}
+.hero-badge{display:inline-flex;gap:.45rem;align-items:center;border:1px solid rgba(255,255,255,.3);
+  background:rgba(255,255,255,.09);border-radius:99px;padding:.38rem .95rem;font-size:.78rem;
+  letter-spacing:.4px;margin-bottom:1.15rem;color:#eaf6ef}
+.hero h1{font-size:clamp(1.85rem,5.5vw,3.55rem);letter-spacing:-.5px;margin-bottom:.55rem}
+.hero h1 .grad{background:linear-gradient(92deg,#fcd116 8%,#9ff0b8 58%,#59d8ff 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.hero-tag{font-size:clamp(1.05rem,2.6vw,1.45rem);font-weight:800;color:#ffe9a8;margin-bottom:.75rem}
+.hero-sub{color:#cfe6d8;font-size:clamp(.9rem,1.9vw,1.03rem);max-width:780px;margin:0 auto 1.55rem}
+.hero-ctas{display:flex;gap:.7rem;justify-content:center;flex-wrap:wrap;margin-bottom:1.7rem}
+.btn.big{padding:.78rem 1.55rem;font-size:1.02rem;border-radius:12px}
+.btn.ghost2{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.38)}
+.btn.ghost2:hover{background:rgba(255,255,255,.22)}
+.hero-chips{display:flex;gap:.6rem;justify-content:center;flex-wrap:wrap}
+.hchip{background:rgba(0,0,0,.26);border:1px solid rgba(255,255,255,.18);border-radius:99px;
+  padding:.42rem .95rem;font-size:.8rem;color:#d9ecdf;backdrop-filter:blur(4px)}
+.hchip b{color:#fff;font-size:.95rem;margin-left:.25rem}
+.stats-band{position:relative;max-width:1080px;margin:-2.7rem auto 0;background:#fff;
+  border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 45px rgba(6,42,26,.18);
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));overflow:hidden;z-index:2}
+.stats-band .sb{padding:1.15rem 1rem;text-align:center;border-right:1px solid var(--line-2)}
+.stats-band .sb:last-child{border-right:none}
+.sb .count{font-size:clamp(1.55rem,3.5vw,2.3rem);font-weight:800;color:var(--green-2);line-height:1.1}
+.sb .sb-l{font-size:.75rem;color:var(--ink-2);margin-top:.22rem}
+.lsec{max-width:1280px;margin:0 auto;padding:clamp(1.7rem,4vw,3rem) clamp(1rem,3vw,1.8rem)}
+.lsec.alt{max-width:none;padding-left:0;padding-right:0;background:linear-gradient(180deg,#e9efeb 0%,#eef3ef 100%)}
+.lsec.alt .alt-in{max-width:1280px;margin:0 auto;padding:0 clamp(1rem,3vw,1.8rem)}
+.lsec .eyebrow{display:block;text-align:center;color:var(--green-2);font-weight:800;
+  letter-spacing:2.6px;text-transform:uppercase;font-size:.72rem;margin-bottom:.45rem}
+.lsec h2.sec{text-align:center;font-size:clamp(1.3rem,3vw,1.95rem);margin-bottom:.55rem;letter-spacing:-.4px}
+.lsec .sec-sub{text-align:center;color:var(--ink-2);max-width:740px;margin:0 auto 1.7rem;font-size:.92rem}
+.lvl-grid{display:grid;gap:.95rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr))}
+.lvl{background:#fff;border:1px solid var(--line);border-radius:14px;padding:1.1rem;position:relative;
+  transition:transform .22s,box-shadow .22s}
+.lvl:hover{transform:translateY(-4px);box-shadow:var(--shadow)}
+.lvl .n{display:inline-flex;width:2.3rem;height:2.3rem;border-radius:9px;align-items:center;justify-content:center;
+  font-weight:800;color:#fff;font-size:1.05rem;margin-bottom:.6rem;
+  background:linear-gradient(135deg,#0e7a4d,#0a4a30)}
+.lvl h3{font-size:1.02rem}
+.lvl p{font-size:.8rem;color:var(--ink-2);margin-top:.3rem}
+.lvl .ex{font-size:.72rem;color:var(--green-2);margin-top:.55rem;font-weight:700}
+.mod-grid{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,248px),1fr))}
+.mod-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:1.05rem 1.1rem;
+  text-decoration:none;color:var(--ink);display:flex;flex-direction:column;gap:.5rem;
+  transition:transform .22s,box-shadow .22s,border-color .22s}
+.mod-card:hover{transform:translateY(-4px);box-shadow:0 14px 30px rgba(6,42,26,.15);border-color:var(--green-2);color:var(--ink)}
+.ichip{width:2.55rem;height:2.55rem;border-radius:11px;display:flex;align-items:center;justify-content:center;
+  font-size:1.28rem;background:linear-gradient(135deg,var(--green-soft),#d6f0e2);flex-shrink:0}
+.mod-card h3{font-size:.98rem}
+.mod-card p{font-size:.78rem;color:var(--ink-2)}
+.mod-card .mcnt{margin-top:auto;align-self:flex-start;font-size:.72rem;font-weight:800;color:var(--green-2);
+  background:var(--green-soft);border-radius:99px;padding:.2rem .72rem}
+.core-grid{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));margin-bottom:1.1rem}
+.step-grid{display:grid;gap:1.1rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr));margin-top:1.4rem}
+.step{background:#fff;border:1px solid var(--line);border-radius:14px;padding:1.15rem 1.1rem 1rem;position:relative;
+  transition:transform .22s,box-shadow .22s}
+.step:hover{transform:translateY(-4px);box-shadow:var(--shadow)}
+.step .s-n{position:absolute;top:-.85rem;left:1.05rem;background:linear-gradient(135deg,#e0ac1b,#b8860b);
+  color:#fff;font-weight:800;border-radius:99px;padding:.16rem .8rem;font-size:.8rem;
+  box-shadow:0 4px 12px rgba(212,160,23,.45)}
+.step h3{margin-top:.45rem;font-size:1rem}
+.step p{font-size:.8rem;color:var(--ink-2);margin-top:.3rem}
+.prin-grid{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,272px),1fr))}
+.prin{background:#fff;border:1px solid var(--line);border-left:4px solid var(--green-2);
+  border-radius:12px;padding:1rem 1.1rem;transition:transform .22s,box-shadow .22s}
+.prin:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
+.prin h3{font-size:.95rem;display:flex;gap:.5rem;align-items:center}
+.prin p{font-size:.8rem;color:var(--ink-2);margin-top:.35rem}
+.live-grid{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,305px),1fr))}
+.live-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:1.05rem 1.15rem;transition:transform .22s,box-shadow .22s}
+.live-card:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
+.live-card h3{font-size:.95rem;margin-bottom:.55rem;display:flex;gap:.5rem;align-items:center}
+.cta-band{margin:0 auto;max-width:1280px;padding:0 clamp(1rem,3vw,1.8rem) clamp(1.8rem,4vw,2.8rem)}
+.cta-in{background:linear-gradient(135deg,#0a4a30 0%,#0e7a4d 70%,#12905d 100%);border-radius:18px;color:#fff;
+  text-align:center;padding:clamp(1.9rem,5vw,3.1rem) 1.2rem;position:relative;overflow:hidden}
+.cta-in::before{content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(420px 210px at 82% 8%,rgba(252,209,22,.22),transparent 60%),
+             radial-gradient(420px 220px at 12% 90%,rgba(0,163,221,.16),transparent 60%)}
+.cta-in h2{position:relative;font-size:clamp(1.2rem,3vw,1.85rem);margin-bottom:.55rem}
+.cta-in p{position:relative;color:#cfe6d8;max-width:680px;margin:0 auto 1.3rem;font-size:.93rem}
+.cta-in .hero-ctas{margin-bottom:0;position:relative}
+.lfoot{border-top:1px solid var(--line);background:#f7faf8;padding:1.7rem clamp(1rem,3vw,1.8rem) 2.3rem;
+  text-align:center;color:var(--ink-2);font-size:.8rem}
+.lfoot .flag-strip{max-width:220px;margin:0 auto .9rem}
+.lfoot b{color:var(--ink)}
+.reveal{opacity:0;transform:translateY(22px);transition:opacity .6s ease,transform .6s ease}
+.reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}}
+.pipe{display:flex;gap:.55rem;overflow-x:auto;padding:.45rem 0 .55rem;scrollbar-width:thin}
+.pipe .pnode{flex:1;min-width:132px;background:#fff;border:1px solid var(--line);border-radius:12px;
+  padding:.7rem .8rem;text-align:center;position:relative;transition:transform .2s,box-shadow .2s}
+.pipe .pnode:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
+.pipe .pnode .pn{font-size:1.3rem;font-weight:800;color:var(--ink)}
+.pipe .pnode .pl{font-size:.68rem;color:var(--ink-2);text-transform:uppercase;letter-spacing:.5px;font-weight:800;margin-top:.1rem}
+.pipe .pnode .pi{font-size:.72rem;color:var(--ink-3);margin-top:.15rem}
+.pipe .pnode::after{content:"→";position:absolute;right:-.58rem;top:50%;transform:translateY(-50%);
+  color:var(--ink-3);font-weight:800;z-index:1}
+.pipe .pnode:last-child::after{content:""}
+.kpi{transition:transform .22s,box-shadow .22s}
+.kpi:hover{transform:translateY(-3px);box-shadow:0 12px 26px rgba(6,42,26,.13)}
+
+/* ═══════════════ Responsive ═══════════════ */
+@media (max-width:960px){
+  #app{flex-direction:column}
+  .sidebar{width:100%;height:auto;position:static;overflow:visible}
+  .brand{display:none}
+  .nav-sec{display:none}
+  .nav{flex-direction:row;overflow-x:auto;padding:.5rem .6rem;scrollbar-width:thin;
+    position:sticky;top:0;background:#073523;z-index:50}
+  .nav a{white-space:nowrap;border:1px solid rgba(255,255,255,.14)}
+  .nav a .cnt{margin-left:.3rem}
+  .sidebar .foot{display:none}
+  .kv{grid-template-columns:110px 1fr}
+}
+@media (max-width:640px){
+  .topbar .t-sub{display:none}
+  .clockchip{display:none}
+  .view-head{align-items:stretch;flex-direction:column}
+  .kpi .k-value{font-size:1.35rem}
+  main{padding:.7rem}
+  .card{padding:.8rem}
+  .modal .m-body{max-height:60vh}
+}
+@media print{
+  .sidebar,.topbar,.view-actions,#toast{display:none!important}
+  body{background:#fff}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="flag"><i></i><i></i><i></i><i></i></div>
+      <h1><a href="#/nyumbani" style="color:inherit;text-decoration:none">Mfumo wa Uwajibikaji wa Rais</a></h1>
+      <p>PAS v2.2 · Jamhuri ya Muungano wa Tanzania</p>
+    </div>
+    <div class="nav-sec">Mwanzo</div>
+    <nav class="nav" id="nav">
+      <a href="#/nyumbani"><span class="ico">🏡</span>Nyumbani</a>
+      <a href="#/dashibodi"><span class="ico">📊</span>Dashibodi</a>
+      <div class="nav-sec">Nguzo za Msingi</div>
+      <a href="#/malalamiko"><span class="ico">📨</span>Malalamiko<span class="cnt" data-cnt="complaints"></span></a>
+      <a href="#/miradi"><span class="ico">🏗️</span>Miradi<span class="cnt" data-cnt="projects"></span></a>
+      <a href="#/tahadhari"><span class="ico">🚨</span>Radari ya Tahadhari<span class="cnt" data-cnt="alerts"></span></a>
+      <div class="nav-sec">Moduli Zote (v2.2)</div>
+      <a href="#/huduma"><span class="ico">🏥</span>Hali ya Huduma</a>
+      <a href="#/mali"><span class="ico">🚰</span>Mali Ndogondogo</a>
+      <a href="#/mbolea"><span class="ico">🌾</span>Mbolea &amp; Relefu</a>
+      <a href="#/wageni"><span class="ico">📓</span>Kitabu cha Wageni</a>
+      <a href="#/dharura"><span class="ico">🆘</span>Kituo cha Dharura</a>
+      <a href="#/ardhi"><span class="ico">🗺️</span>Migogoro ya Ardhi</a>
+      <a href="#/makandarasi"><span class="ico">📜</span>Makandarasi</a>
+      <a href="#/mapendekezo"><span class="ico">💡</span>Mapendekezo</a>
+      <div class="nav-sec">Utawala</div>
+      <a href="#/maeneo"><span class="ico">📍</span>Maeneo (Ngazi 5)</a>
+      <a href="#/ukaguzi"><span class="ico">🔗</span>Ukaguzi (Hash-Chain)</a>
+      <a href="#/ripoti"><span class="ico">📊</span>Ripoti za KPI</a>
+      <a href="#/watumiaji"><span class="ico">👥</span>Watumiaji &amp; Majukumu</a>
+      <a href="#/mipangilio"><span class="ico">⚙️</span>Mipangilio</a>
+    </nav>
+    <div class="foot">
+      Mfumo mmoja. Ngazi tano. Uwajibikaji uthibitishwa.<br>
+      Demo ya static — data zinahifadhiwa kwenye browser yako.
+    </div>
+  </aside>
+
+  <div class="main-col">
+    <div class="topbar">
+      <div>
+        <div class="t-title" id="tb-title">Dashibodi</div>
+        <div class="t-sub" id="tb-sub">Picha ya sekunde 60 — kila takwimu ina chanzo na tarehe</div>
+      </div>
+      <div class="spacer"></div>
+      <span class="clockchip" id="clock"></span>
+      <button class="btn gold sm" id="btn-radar" title="Endesha vipimo vyote vya radari">⚡ Anza Radari</button>
+      <select id="user-switch" title="Badilisha mtumiaji (demo)"></select>
+    </div>
+    <main id="view"></main>
+  </div>
+</div>
+
+<div id="modal-root"></div>
+<div id="toast"></div>
+
+<script>
+"use strict";
+/* ═══════════════ 1. Utilities ═══════════════ */
+const $=s=>document.querySelector(s), $$=s=>document.querySelectorAll(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const NOW=()=>Date.now();
+const DAY=86400000, HOUR=3600000;
+const MIEZI=["Jan","Feb","Mac","Apr","Mei","Jun","Jul","Ago","Sep","Okt","Nov","Des"];
+function fmtDate(ts){if(!ts)return"—";const d=new Date(ts);return `${String(d.getDate()).padStart(2,"0")} ${MIEZI[d.getMonth()]} ${d.getFullYear()}`;}
+function fmtDT(ts){if(!ts)return"—";const d=new Date(ts);return fmtDate(ts)+` ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`;}
+function timeAgo(ts){if(!ts)return"—";const s=(NOW()-ts)/1000;if(s<90)return"sasa hivi";if(s<HOUR)return`dakika ${Math.floor(s/60)} zilizopita`;if(s<DAY)return`saa ${Math.floor(s/HOUR)} zilizopita`;const ds=Math.floor(s/DAY);return ds===1?"jana":`siku ${ds} zilizopita`;}
+function daysUntil(ts){if(!ts)return null;return Math.ceil((ts-NOW())/DAY);}
+function fmtTZS(n){return "TSh "+Number(n||0).toLocaleString("en-US");}
+function pct(n){return (Math.round(n*10)/10)+"%";}
+function uid(list){return list.reduce((m,x)=>Math.max(m,x.id||0),0)+1;}
+function toast(msg,kind){const t=document.createElement("div");t.className="toast"+(kind==="err"?" err":kind==="warn"?" warn":"");t.textContent=msg;$("#toast").appendChild(t);setTimeout(()=>t.remove(),4200);}
+function openModal(title,body,foot){$("#modal-root").innerHTML=
+  `<div class="modal-back" onclick="if(event.target===this)A.closeModal()">
+     <div class="modal" role="dialog" aria-label="${esc(title)}">
+       <div class="m-head"><h3>${title}</h3><button class="x-btn" onclick="A.closeModal()">✕</button></div>
+       <div class="m-body">${body}</div>
+       ${foot?`<div class="m-foot">${foot}</div>`:""}
+     </div></div>`;}
+function closeModal(){$("#modal-root").innerHTML="";}
+function askConfirm(msg,yesLabel,onYes){openModal("Thibitisha",`<p>${msg}</p>`,
+  `<button class="btn ghost" onclick="A.closeModal()">Ghaira</button>
+   <button class="btn" id="cfm-yes">${esc(yesLabel||"Endelea")}</button>`);
+  $("#cfm-yes").onclick=()=>{closeModal();onYes();};}
+
+/* ═══════════════ 2. SHA-256 (pure JS — inayofanya kazi offline/file://) ═══════════════ */
+function sha256(str){
+  function rr(v,a){return(v>>>a)|(v<<(32-a));}
+  const maxWord=Math.pow(2,32),len="length";
+  let result="",words=[],i,j;
+  const bits=str[len]*8;
+  let hash=sha256.h=sha256.h||[],k=sha256.k=sha256.k||[];
+  let pc=k[len];const isC={};
+  for(let cand=2;pc<64;cand++){
+    if(!isC[cand]){
+      for(i=0;i<313;i+=cand)isC[i]=cand;
+      hash[pc]=(Math.pow(cand,.5)*maxWord)|0;
+      k[pc++]=(Math.pow(cand,1/3)*maxWord)|0;
+    }}
+  str+="\x80";while(str[len]%64-56)str+="\x00";
+  for(i=0;i<str[len];i++){j=str.charCodeAt(i);if(j>>8)return null;words[i>>2]|=j<<((3-i)%4)*8;}
+  words[words[len]]=(bits/maxWord)|0;words[words[len]]=bits;
+  for(j=0;j<words[len];){
+    const w=words.slice(j,(j+=16));const oldHash=hash;hash=hash.slice(0,8);
+    for(i=0;i<64;i++){
+      const w15=w[i-15],w2=w[i-2],a=hash[0],e=hash[4];
+      const t1=hash[7]+(rr(e,6)^rr(e,11)^rr(e,25))+((e&hash[5])^(~e&hash[6]))+k[i]
+        +(w[i]=i<16?w[i]:(w[i-16]+(rr(w15,7)^rr(w15,18)^(w15>>>3))+w[i-7]+(rr(w2,17)^rr(w2,19)^(w2>>>10)))|0);
+      const t2=(rr(a,2)^rr(a,13)^rr(a,22))+((a&hash[1])^(a&hash[2])^(hash[1]&hash[2]));
+      hash=[(t1+t2)|0].concat(hash);hash[4]=(hash[4]+t1)|0;
+    }
+    for(i=0;i<8;i++)hash[i]=(hash[i]+oldHash[i])|0;
+  }
+  for(i=0;i<8;i++)for(j=3;j+1;j--){const b=(hash[i]>>(j*8))&255;result+=(b<16?"0":"")+b.toString(16);}
+  return result;
+}
+function sha256Text(s){return sha256(unescape(encodeURIComponent(String(s))));}
+
+/* ═══════════════ 3. Labels (Kiswahili) ═══════════════ */
+const L={
+ status:{RECEIVED:"Imepokelewa",IN_PROGRESS:"Inafanyiwa Kazi",PENDING_VERIFICATION:"Inasubiri Uthibitisho",CLOSED_VERIFIED:"Imefungwa (Imethibitishwa)",REOPENED:"Imefunguliwa Upya"},
+ cat:{WATER:"Maji",ROADS:"Barabara",HEALTH:"Afya",EDUCATION:"Elimu",ELECTRICITY:"Umeme",SECURITY:"Usalama",LAND:"Ardhi",CORRUPTION:"Rushwa",AGRICULTURE:"Kilimo",ENVIRONMENT:"Mazingira",OTHER:"Nyingine"},
+ prio:{LOW:"Ndogo",NORMAL:"Kawaida",HIGH:"Kubwa",EMERGENCY:"Dharura"},
+ ch:{WHATSAPP:"WhatsApp",TELEGRAM:"Telegram",USSD:"USSD",SMS:"SMS",VOICE:"Simu",PWA:"PWA/App",WALK_IN:"Anaonana"},
+ vmethod:{CITIZEN:"Mwananchi mwenyewe",VILLAGE_TRUTH_NETWORK:"Village Truth Network",INDEPENDENT_REVIEWER:"Mkaguzi Huru",TIMEOUT_AUTO:"Muda Umepita (Auto)"},
+ pstat:{PLANNED:"Imepangwa",ONGOING:"Inaendelea",COMPLETED:"Imekamilika",HANDOVER:"Imepitishwa",STALLED:"Imesimama",SUSPENDED:"Imesimamishwa"},
+ atype:{WATER_POINT:"Kioski ya Maji",BOREHOLE:"Kisima",BRIDGE:"Daraja",CLASSROOM:"Chumba cha Darasa",CULVERT:"Culvert",VILLAGE_ROAD:"Barabara ya Kijiji",OTHER:"Nyingine"},
+ acond:{WORKING:"Inafanya Kazi",BROKEN:"Imevunjika",DRY:"Imekauka",NEEDS_REPAIR:"Inahitaji Matengenezo"},
+ ftype:{DISPENSARY:"Zahanati",HEALTH_CENTRE:"Kituo cha Afya",PRIMARY_SCHOOL:"Shule ya Msingi",SECONDARY_SCHOOL:"Shule ya Sekondari",OFFICE:"Ofisi"},
+ etype:{FLOOD:"Mafuriko",FIRE:"Moto",ACCIDENT:"Ajali",OUTBREAK:"Mlipuko wa Ugonjwa",OTHER:"Nyingine"},
+ estat:{OPEN:"Wazi",RESPONDING:"Wanajibu",RESOLVED:"Imetatuliwa"},
+ lstat:{LOGGED:"Imesajiliwa",REFERRED:"Imeelezwa",RESOLVED:"Imetatuliwa"},
+ sstat:{SUBMITTED:"Imetumwa",UNDER_REVIEW:"Inakaguliwa",ADOPTED:"Imepitishwa",REJECTED:"Imekataliwa"},
+ sub:{FERTILIZER:"Mbolea",SEEDS:"Mbegu",FOOD_RELIEF:"Chakula cha Relefu",CASH_TRANSFER:"Pesa Moja kwa Moja",OTHER:"Nyingine"},
+ atypeL:{MONEY_WORK_MISMATCH:"Fedha dhidi ya Kazi",DOC_REUSE:"Hati Imetumika Upya",SILENT_AREA:"Eneo Limenyama",SUBSIDY_GAP:"Tofauti ya Mbolea",SLA_BREACH:"SLA Imepita",BOTTLENECK:"Kizingiti",MISSING_REGISTER:"Kitabu hakijatumwa",REPEATED_ASSET_REPORT:"Ripoti Rudufu ya Mali",VERIFICATION_TIMEOUT:"Muda wa Uthibitisho Umepita"},
+ astat:{OPEN:"Wazi",UNDER_REVIEW:"Inakaguliwa",RESOLVED:"Imetatuliwa",DISMISSED:"Imekataliwa"},
+ trans:{L1_INTERNAL:"L1 — Ndani",L2_AGGREGATE:"L2 — Jumla",L3_OWN_TICKETS:"L3 — Tiketi Zake",L4_OPEN_DATA:"L4 — Open Data"},
+ role:{ADMIN:"Msimamizi",NATIONAL_OFFICER:"Afisa Kitaifa (eGA/OWM)",REGION_OFFICER:"Afisa Mkoa (RC/RAS)",COUNCIL_OFFICER:"Afisa Halmashauri (DED)",WEO:"Afisa Kata (WEO)",VEO:"Afisa Kijiji (VEO)",POLICE:"Polisi ya Kata",AUDITOR:"Mkaguzi Huru",CITIZEN:"Mwananchi"},
+ level:{VILLAGE:"Kijiji/Mtaa",WARD:"Kata",COUNCIL:"Halmashauri",REGION:"Mkoa",NATIONAL:"Kitaifa"},
+};
+const ROUTING={WATER:"Water Utility (AUWSA/ruvuna za maji)",ROADS:"TARURA / TANROADS",CORRUPTION:"PCCB (njia salama)"};
+
+/* ═══════════════ 4. Store (localStorage) ═══════════════ */
+const KEY="pas_v22_demo";
+let DB=null, ME=null;
+function save(){localStorage.setItem(KEY,JSON.stringify(DB));}
+function load(){
+  try{const raw=localStorage.getItem(KEY);if(raw){DB=JSON.parse(raw);if(DB&&DB.v===1)return;}}catch(e){}
+  DB=seedDB();runDetection();save();
+}
+function seedDB(){
+  const t=NOW();
+  const areas=[
+    {id:1,code:"TZ",name:"Tanzania",level:"NATIONAL",parentId:null},
+    {id:2,code:"REG-DOM",name:"Mkoa wa Dodoma",level:"REGION",parentId:1},
+    {id:3,code:"REG-MWA",name:"Mkoa wa Mwanza",level:"REGION",parentId:1},
+    {id:4,code:"CC-DOM",name:"Halmashauri ya Dodoma",level:"COUNCIL",parentId:2},
+    {id:5,code:"CC-NYA",name:"Halmashauri ya Nyamagana",level:"COUNCIL",parentId:3},
+    {id:6,code:"WRD-KK",name:"Kikwakumbi",level:"WARD",parentId:4},
+    {id:7,code:"VIL-MTU",name:"Mtumba",level:"VILLAGE",parentId:6},
+    {id:8,code:"VIL-CHI",name:"Chihanga",level:"VILLAGE",parentId:6},
+    {id:9,code:"WRD-MKL",name:"Makole",level:"WARD",parentId:4},
+    {id:10,code:"VIL-MTB",name:"Mtambani",level:"VILLAGE",parentId:9},
+    {id:11,code:"WRD-NYA",name:"Nyamagana Kati",level:"WARD",parentId:5},
+    {id:12,code:"VIL-MKLJ",name:"Mtaa wa Mkuyuni",level:"VILLAGE",parentId:11},
+  ];
+  const users=[
+    {id:1,name:"Admin Mfumo",phone:"+255700000001",role:"ADMIN",areaId:null},
+    {id:2,name:"Nelly Nchini",phone:"+255700000002",role:"NATIONAL_OFFICER",areaId:null},
+    {id:3,name:"Robert Mkoa",phone:"+255700000003",role:"REGION_OFFICER",areaId:2},
+    {id:4,name:"Diana Ded",phone:"+255700000004",role:"COUNCIL_OFFICER",areaId:4},
+    {id:5,name:"William Weo",phone:"+255700000005",role:"WEO",areaId:6},
+    {id:6,name:"Victor Veo",phone:"+255700000006",role:"VEO",areaId:7},
+    {id:7,name:"Pendo Polisi",phone:"+255700000007",role:"POLICE",areaId:6},
+    {id:8,name:"Amina Auditor",phone:"+255700000008",role:"AUDITOR",areaId:null},
+    {id:9,name:"Juma Mwananchi",phone:"+255710000001",role:"CITIZEN",areaId:7},
+    {id:10,name:"Neema Mwalimu",phone:"+255710000002",role:"CITIZEN",areaId:7},
+  ];
+  const settings={freshnessGreenDays:2,freshnessGreyDays:14,verificationTimeoutDays:14,
+    slaDays:{EMERGENCY:1,HIGH:3,NORMAL:7,LOW:7},moneyWorkGapThreshold:50,evidenceExpiryDays:180,
+    silentAreaDays:7,subsidyGapPct:20,assetReportThreshold:3,villageTruthRequired:true};
+  const db={v:1,settings,areas,users,
+    complaints:[],vault:{},projects:[],evidence:[],facilities:[],serviceReports:[],
+    assets:[],establishments:[],registerSubmissions:[],subsidies:[],emergencies:[],
+    landDisputes:[],contracts:[],suggestions:[],alerts:[],audit:[],seq:{complaint:0,alert:0,audit:0}};
+
+  /* ── Complaints kwa hali tofauti (mzunguko wa Sehemu ya 5) ── */
+  const mkC=(o)=>{db.seq.complaint++;const year=new Date().getFullYear();
+    return Object.assign({reference:`PAS-${year}-${String(db.seq.complaint).padStart(6,"0")}`,
+      status:"RECEIVED",channel:"PWA",priority:"NORMAL",isAnonymous:false,vaultRef:null,
+      routedTo:null,assignedToId:null,deadlineAt:null,firstResponseAt:null,clockPaused:false,
+      pausedSeconds:0,closedAt:null,verificationDeadlineAt:null,independentReviewDue:false,
+      reopenCount:0,actions:[],verifications:[]},o);};
+  const v1="VAULT-001",v2="VAULT-002";
+  db.vault[v1]={name:"Juma Mwananchi",phone:"+255710000001",unlocked:true,note:"Imefunguliwa kwenye demo"};
+  db.vault[v2]={name:"Neema Mwalimu",phone:"+255710000002",unlocked:false};
+  const c1=mkC({id:1,title:"Chimbiko la Mtumba limelahuka",description:"Chimbiko la maji la kijiji kimetoka maji tatu siku.",
+    category:"WATER",areaId:7,channel:"WHATSAPP",priority:"NORMAL",vaultRef:v1,
+    createdAt:t-3*DAY,updatedAt:t-.9*DAY,routedTo:ROUTING.WATER,assignedToId:6,
+    deadlineAt:t-3*DAY+7*DAY,firstResponseAt:t-2.9*DAY,
+    status:"CLOSED_VERIFIED",closedAt:t-.9*DAY,verificationDeadlineAt:t-1.1*DAY,
+    actions:[
+      {ts:t-3*DAY,actor:"Mwananchi",action:"COMPLAINT_RECEIVED",note:"Imepokelewa kutoka WhatsApp"},
+      {ts:t-2.9*DAY,actor:"William Weo",action:"ASSIGN",note:"Owner: Victor Veo",deadlineAt:t-2.9*DAY+7*DAY},
+      {ts:t-1*DAY,actor:"Victor Veo",action:"SUBMIT_OUTCOME",note:"Mabomba yanarekebishwa na maji yatarudi kesho asubuhi."}],
+    verifications:[{ts:t-.9*DAY,method:"VILLAGE_TRUTH_NETWORK",by:"VTN Mtumba (wanakijiji 5)",confirmed:true,notes:"Wanakijiji wamethibitisha maji yamerudi."}]});
+  const c2=mkC({id:2,title:"Barabara ya Chihanga imeharibika",description:"Sehemu ya barabara imefurika na hali ni hatari kwa wanafunzi.",
+    category:"ROADS",areaId:7,channel:"USSD",priority:"HIGH",vaultRef:v2,
+    createdAt:t-5*DAY,updatedAt:t-4.8*DAY,routedTo:ROUTING.ROADS,assignedToId:6,
+    deadlineAt:t-5*DAY+3*DAY,firstResponseAt:t-4.8*DAY,status:"IN_PROGRESS",
+    actions:[
+      {ts:t-5*DAY,actor:"Mwananchi",action:"COMPLAINT_RECEIVED",note:"Imepokelewa kutoka USSD"},
+      {ts:t-4.8*DAY,actor:"William Weo",action:"ASSIGN",note:"Owner: Victor Veo",deadlineAt:t-2*DAY}]});
+  const c3=mkC({id:3,title:"Duka la dawa la zahanati — dawa hazipo",description:"Mwananchi amefika zahanati akapata dawa hazipo wiki mbili.",
+    category:"HEALTH",areaId:7,channel:"PWA",createdAt:t-.2*DAY,updatedAt:t-.2*DAY,isAnonymous:true});
+  const c4=mkC({id:4,title:"Madarasa ya shule Chihanga yana vinyoo",description:"Vyoo vya shule vimejaa na wanafunzi wanatumia msituni.",
+    category:"EDUCATION",areaId:8,channel:"SMS",createdAt:t-12*DAY,updatedAt:t-12*DAY,
+    deadlineAt:t-12*DAY+7*DAY});
+  db.complaints=[c1,c2,c3,c4];
+
+  /* ── Miradi: mmoja salama, mmoja na red-flag 80/30 (Sehemu 7.2) ── */
+  db.projects=[
+    {id:1,code:"PRJ-2026-001",name:"Ujenzi wa madarasa 6 Mtumba",areaId:7,status:"ONGOING",
+     budget:250000000,expenditure:120000000,fundingSource:"Force Account + LGDG",physicalProgress:48,
+     contractor:"Kampuni ya Ujenzi K Ltd",responsibleOfficerId:4,plannedCompletion:t+120*DAY,
+     transparencyLevel:"L1_INTERNAL",createdAt:t-30*DAY,updatedAt:t-.5*DAY,
+     milestones:[{name:"Kumaliza msingi",dueDate:t-30*DAY,completedAt:t-25*DAY,progressAtCompletion:20},
+                {name:"Kumaliza ukuta",dueDate:t+20*DAY,completedAt:null,progressAtCompletion:null}],
+     feedbacks:[{ts:t-2*DAY,rating:4,comment:"Kazi inaendelea vizuri kwa sasa.",by:"Juma Mwananchi"}],
+     pol:[]},
+    {id:2,code:"PRJ-2026-002",name:"Mradi wa maji safi Chihanga",areaId:7,status:"ONGOING",
+     budget:400000000,expenditure:320000000,fundingSource:"RWSSP",physicalProgress:30,
+     contractor:"Maji Constructors Co.",responsibleOfficerId:4,plannedCompletion:t+60*DAY,
+     transparencyLevel:"L2_AGGREGATE",createdAt:t-90*DAY,updatedAt:t-6*DAY,
+     milestones:[{name:"Uchimbaji wa visima",dueDate:t-20*DAY,completedAt:null,progressAtCompletion:null}],
+     feedbacks:[{ts:t-5*DAY,rating:2,comment:"Kazi imesimama wiki nyingi.",by:"Neema Mwalimu"}],
+     pol:[]}];
+  db.evidence=[{id:1,projectId:1,kind:"PHOTO",fileHash:sha256Text("picha-madarasa-mtumba-"+(t-25*DAY)),
+    lat:-6.163,lon:35.7516,capturedAt:t-.5*DAY,usableUntil:t+180*DAY,
+    context:"Picha ya maendeleo ya madarasa Mtumba",by:"Victor Veo"}];
+
+  /* ── Hali ya siku ya huduma (6C.1) ── */
+  db.facilities=[
+    {id:1,code:"FAC-DSP-MTU",name:"Zahanati ya Mtumba",type:"DISPENSARY",areaId:7},
+    {id:2,code:"FAC-PS-MTU",name:"Shule ya Msingi Mtumba",type:"PRIMARY_SCHOOL",areaId:7}];
+  const d0=new Date(t);const today=d0.toISOString().slice(0,10);
+  db.serviceReports=[
+    {id:1,facilityId:1,date:today,ts:t-3*HOUR,by:"Victor Veo",isOpen:true,staffPresent:true,medicineAvailable:false,waterAvailable:true,electricityAvailable:true,note:"Dawa za malaria zimeisha."},
+    {id:2,facilityId:2,date:today,ts:t-4*HOUR,by:"Victor Veo",isOpen:true,staffPresent:true,medicineAvailable:true,waterAvailable:false,electricityAvailable:true,note:"Mbombao wa maji umeumia."}];
+
+  /* ── Mali ndogondogo (6C.2) ── */
+  db.assets=[
+    {id:1,assetCode:"AST-WP-001",name:"Kioski ya maji Mtumba",type:"WATER_POINT",condition:"DRY",areaId:7,lat:-6.163,lon:35.7516,lastVerifiedAt:t-1*DAY,
+     reports:[{ts:t-1*DAY,by:"Juma Mwananchi",condition:"DRY",note:"Kioski yamekauka wiki mbili."}]},
+    {id:2,assetCode:"AST-BR-001",name:"Daraja la mto Mtumba",type:"BRIDGE",condition:"NEEDS_REPAIR",areaId:7,lastVerifiedAt:t-8*DAY,reports:[]}];
+
+  /* ── Kitabu cha wageni (6B) ── */
+  db.establishments=[
+    {id:1,name:"Guest House Amani Mtumba",phone:"+255720000001",wardId:6},
+    {id:2,name:"Guest House Tumaini Makole",phone:"+255720000002",wardId:9}];
+  db.registerSubmissions=[
+    {id:1,establishmentId:1,date:today,ts:t-5*HOUR,imageHash:sha256Text("kitabu-wageni-amani-"+today),lat:-6.163,lon:35.7516,routedWardId:6}];
+
+  /* ── Mbolea na tofauti yake (6C.3) ── */
+  db.subsidies=[
+    {id:1,program:"Mbolea ya Serikali 2026",type:"FERTILIZER",item:"Mbolea ya Urea 50kg",quantity:200,
+     recipientsPlanned:200,recipientsReported:100,confirmations:40,areaId:7,officerId:6,distributedAt:t-9*DAY}];
+
+  /* ── Dharura, ardhi, mkandarasi, pendekezo ── */
+  db.emergencies=[{id:1,type:"FLOOD",areaId:7,description:"Mto umefurika karibu na daraja la mto Mtumba.",by:"Juma Mwananchi",status:"OPEN",ts:t-.6*DAY}];
+  db.landDisputes=[{id:1,description:"Mipaka ya shamba kati ya familia mbili imekuwa na utata.",areaId:7,by:"Juma Mwananchi",status:"LOGGED",ts:t-4*DAY}];
+  db.contracts=[{id:1,title:"Utengenezaji wa kisima Mtumba",contractor:"Kampuni ya Maji B Ltd",amount:45000000,scope:"Utengenezaji wa kisima na maji ya bomba 3",areaId:6,awardedAt:t-15*DAY,durationDays:90,transparencyLevel:"L2_AGGREGATE"}];
+  db.suggestions=[{id:1,title:"Kabati la dawa la zahanati",body:"Tungependa kabati maalumu ya kuhifadhia dawa za zahanati ili zisiharibike kwa joto.",areaId:7,by:"Neema Mwalimu",status:"SUBMITTED",integrityPoints:0,ts:t-3*DAY}];
+
+  /* ── Audit chain (genesis + matukio ya seed) ── */
+  const audit=(actor,action,entity,entityId,payload,ts)=>{db.seq.audit++;
+    const prev=db.audit.length?db.audit[db.audit.length-1].hash:"0".repeat(64);
+    const e={id:db.seq.audit,ts:ts||t,actor,action,entity,entityId:entityId??null,payload:payload||{},prevHash:prev};
+    e.hash=sha256Text([e.id,e.ts,e.actor,e.action,e.entity,e.entityId??"",JSON.stringify(e.payload),e.prevHash].join("|"));
+    db.audit.push(e);return e;};
+  audit("system:seed","GENESIS","system",null,{"mfumo":"PAS v2.2"},t-1);
+  db.complaints.forEach(c=>{audit("citizen:intake","COMPLAINT_RECEIVED","complaint",c.id,{reference:c.reference,category:c.category,area_id:c.areaId},c.createdAt);});
+  audit("WEO:William Weo","COMPLAINT_ASSIGNED","complaint",1,{owner:"Victor Veo"},t-2.9*DAY);
+  audit("VEO:Victor Veo","OUTCOME_SUBMITTED","complaint",1,{outcome:"Mabomba yanarekebishwa"},t-1*DAY);
+  audit("verify:VTN Mtumba","VERIFIED","complaint",1,{method:"VILLAGE_TRUTH_NETWORK"},t-.9*DAY);
+  audit("system:seed","DEMO_DATA_LOADED","system",null,{regions:2,councils:2,wards:3,villages:4});
+  db._audit=audit;
+  return db;
+}
+
+/* ═══════════════ 5. Kanuni (rules engine) ═══════════════ */
+function recordAudit(actor,action,entity,entityId,payload){
+  DB.seq.audit++;const t=NOW();
+  const prev=DB.audit.length?DB.audit[DB.audit.length-1].hash:"0".repeat(64);
+  const e={id:DB.seq.audit,ts:t,actor,action,entity,entityId:entityId??null,payload:payload||{},prevHash:prev};
+  e.hash=sha256Text([e.id,e.ts,e.actor,e.action,e.entity,e.entityId??"",JSON.stringify(e.payload),e.prevHash].join("|"));
+  DB.audit.push(e);return e;}
+function freshness(ts){if(!ts)return"GREY";const age=Math.floor((NOW()-ts)/DAY);
+  if(age<DB.settings.freshnessGreenDays)return"GREEN";
+  if(age<DB.settings.freshnessGreyDays)return"YELLOW";return"GREY";}
+function spendPct(p){if((p.budget||0)<=0)return 0;return Math.round(p.expenditure/p.budget*1000)/10;}
+function moneyWorkGap(p){return Math.round((spendPct(p)-p.physicalProgress)*10)/10;}
+function resolutionDeadline(priority,start){const d=DB.settings.slaDays[priority]??DB.settings.slaDays.NORMAL;return start+d*DAY;}
+function nextRef(){DB.seq.complaint++;const y=new Date().getFullYear();return`PAS-${y}-${String(DB.seq.complaint).padStart(6,"0")}`;}
+function areaById(id){return DB.areas.find(a=>a.id===id);}
+function areaName(id){const a=areaById(id);return a?a.name:"—";}
+function userById(id){return DB.users.find(u=>u.id===id)||null;}
+function areaPath(id){const parts=[];let a=areaById(id);while(a){parts.unshift(a.name);a=a.parentId?areaById(a.parentId):null;}return parts.join(" › ");}
+function descendants(id){const kids=DB.areas.filter(a=>a.parentId===id);let all=[id];kids.forEach(k=>{all=all.concat(descendants(k.id));});return all;}
+function villagesOf(){return DB.areas.filter(a=>a.level==="VILLAGE");}
+function badge(v,map){return`<span class="badge ${v?"b-"+esc(v):"b-neu"}">${esc((map||L.status)[v]||v||"—")}</span>`;}
+
+/* ═══════════════ 6. Radari ya tahadhari (Sehemu 10) ═══════════════ */
+function alertExists(type,entity,entityId){return DB.alerts.some(a=>a.alertType===type&&a.entity===entity&&a.entityId===entityId&&a.status!=="DISMISSED");}
+function mkAlert(o){DB.seq.alert++;
+  const a=Object.assign({id:DB.seq.alert,severity:"SOFT",status:"OPEN",areaId:null,entityId:null},o,{detectedAt:NOW()});
+  DB.alerts.push(a);return a;}
+function runDetection(){
+  const t=NOW(),created={};
+  const add=(k,a)=>{created[k]=(created[k]||0)+1;};
+  /* Silent areas (7.5) — vijiji vilivyo nyama */
+  villagesOf().forEach(v=>{
+    const last=DB.complaints.filter(c=>c.areaId===v.id).reduce((m,c)=>Math.max(m,c.updatedAt||c.createdAt),0);
+    if(!last)return;
+    if(t-last>DB.settings.silentAreaDays*DAY&&!alertExists("SILENT_AREA","area",v.id)){
+      mkAlert({alertType:"SILENT_AREA",severity:"SOFT",title:`Kijiji ${v.name} kimenyama`,
+        message:`Kijiji ${v.name} hakijaripoti tangu ${fmtDate(last)} (zaidi ya siku ${DB.settings.silentAreaDays}). Inahitaji kuangaliwa kwa ukarimu — labda kuna tatizo la uwezo (data bundles, mafunzo).`,
+        entity:"area",entityId:v.id,areaId:v.id});
+      add("silent_areas");}});
+  /* SLA breaches (Sehemu 5) */
+  DB.complaints.forEach(c=>{
+    const open=["RECEIVED","IN_PROGRESS","PENDING_VERIFICATION","REOPENED"].includes(c.status);
+    if(!open||!c.deadlineAt)return;
+    const overdue=Math.floor((t-c.deadlineAt)/DAY);
+    if(overdue<1||alertExists("SLA_BREACH","complaint",c.id))return;
+    mkAlert({alertType:"SLA_BREACH",severity:overdue>=15?"RED":"SOFT",
+      title:`Tiketi ${c.reference} imepita SLA (siku ${overdue})`,
+      message:`Tiketi ${c.reference} (${c.title.slice(0,80)}) imepitwa deadline ${fmtDate(c.deadlineAt)} kwa siku ${overdue}. Bottleneck radar: tathmini uwezo na njia ya ufumbuzi.`,
+      entity:"complaint",entityId:c.id,areaId:c.areaId});
+    add("sla_breaches");});
+  /* Subsidy gaps (6C.3) */
+  DB.subsidies.forEach(d=>{
+    if(d.recipientsReported<=0)return;
+    const pctGap=Math.round((1-d.confirmations/d.recipientsReported)*1000)/10;
+    if(pctGap>=DB.settings.subsidyGapPct&&!alertExists("SUBSIDY_GAP","subsidy_distribution",d.id)){
+      mkAlert({alertType:"SUBSIDY_GAP",severity:"RED",title:`Tofauti kubwa kwenye ${d.program}`,
+        message:`${d.program}: walioripotiwa ${d.recipientsReported} wakati waliyathibitisha ni ${d.confirmations} (tofauti ${pctGap}% ≥ ${DB.settings.subsidyGapPct}%). Mwaliko wa ukaguzi — sio shtaka.`,
+        entity:"subsidy_distribution",entityId:d.id,areaId:d.areaId});
+      add("subsidy_gaps");}});
+  /* Missing guest registers (6B) */
+  const today=new Date().toISOString().slice(0,10);
+  const submitted=new Set(DB.registerSubmissions.filter(s=>s.date===today).map(s=>s.establishmentId));
+  DB.establishments.forEach(e=>{
+    if(submitted.has(e.id)||alertExists("MISSING_REGISTER","establishment",e.id))return;
+    mkAlert({alertType:"MISSING_REGISTER",severity:"SOFT",title:`Kitabu cha wageni hajatumwa: ${e.name}`,
+      message:`${e.name} (simu ${e.phone}) hawajatuma picha ya kitabu cha wageni ya tarehe ${today}. Kituo cha polisi ${areaName(e.wardId)} kiangalie kwa upole — soft alert.`,
+      entity:"establishment",entityId:e.id,areaId:e.wardId});
+    add("missing_registers");});
+  /* Money vs work (7.2) */
+  DB.projects.forEach(p=>{
+    const gap=moneyWorkGap(p);
+    if(gap<DB.settings.moneyWorkGapThreshold||spendPct(p)<50)return;
+    if(alertExists("MONEY_WORK_MISMATCH","project",p.id))return;
+    mkAlert({alertType:"MONEY_WORK_MISMATCH",severity:"RED",title:`Fedha zikitangulia kazi: ${p.name}`,
+      message:`Mradi ${p.code}: ${pct(spendPct(p))} ya fedha imetumika lakini ${pct(p.physicalProgress)} pekee ya kazi imethibitishwa (tofauti ${gap} points). Huu ni mwaliko wa ukaguzi, sio shtaka — jukumu la wataalamu husika.`,
+      entity:"project",entityId:p.id,areaId:p.areaId});
+    add("money_work_mismatches");});
+  /* Verification timeouts (siku 14 → mkaguzi huru) */
+  DB.complaints.forEach(c=>{
+    if(c.status!=="PENDING_VERIFICATION"||c.independentReviewDue||!c.verificationDeadlineAt)return;
+    if(t-c.verificationDeadlineAt<0)return;
+    c.independentReviewDue=true;
+    mkAlert({alertType:"VERIFICATION_TIMEOUT",severity:"SOFT",
+      title:`Uthibitisho umepita siku ${DB.settings.verificationTimeoutDays}`,
+      message:`Tiketi ${c.reference} imepitwa muda wa uthibitisho; imeturnishwa kwa independent reviewer. Haitafungwa kimya.`,
+      entity:"complaint",entityId:c.id,areaId:c.areaId});
+    add("verification_timeouts");});
+  /* Repeated asset reports (6C.2) */
+  DB.assets.forEach(a=>{
+    if(a.reports.length>=DB.settings.assetReportThreshold&&!alertExists("REPEATED_ASSET_REPORT","asset",a.id)){
+      mkAlert({alertType:"REPEATED_ASSET_REPORT",severity:"RED",title:`Ripoti rudufu: ${a.name}`,
+        message:`${a.name} (${a.assetCode}) imeripotiwa mara ${a.reports.length} na wananchi. Inahitaji ukaguzi wa mtaalam.`,
+        entity:"asset",entityId:a.id,areaId:a.areaId});
+      add("repeated_asset_reports");}});
+  const total=Object.values(created).reduce((a,b)=>a+b,0);
+  if(total){recordAudit("system:radar","DETECTION_RUN","alert",null,{created:total});save();}
+  return{...created,total_created:total};
+}
+function verifyChain(){
+  let prev="0".repeat(64);
+  for(const e of DB.audit){
+    const h=sha256Text([e.id,e.ts,e.actor,e.action,e.entity,e.entityId??"",JSON.stringify(e.payload),e.prevHash].join("|"));
+    if(e.prevHash!==prev||h!==e.hash)return{ok:false,broken:e};
+    prev=e.hash;}
+  return{ok:true,count:DB.audit.length};
+}
+
+/* ═══════════════ 7. Mtiririko wa malalamiko (Sehemu 5) ═══════════════ */
+const OPEN_STATES=["RECEIVED","IN_PROGRESS","REOPENED"];
+function createComplaint(o){
+  const t=NOW();
+  const c={id:uid(DB.complaints),reference:nextRef(),title:o.title,description:o.description,
+    category:o.category,areaId:o.areaId,channel:o.channel,priority:o.priority||"NORMAL",
+    status:"RECEIVED",vaultRef:o.vaultRef||null,isAnonymous:!!o.isAnonymous,
+    routedTo:ROUTING[o.category]||null,assignedToId:null,deadlineAt:resolutionDeadline(o.priority||"NORMAL",t),
+    firstResponseAt:null,clockPaused:false,pausedSeconds:0,closedAt:null,verificationDeadlineAt:null,
+    independentReviewDue:false,reopenCount:0,createdAt:t,updatedAt:t,actions:[],verifications:[]};
+  DB.complaints.push(c);
+  logAction(c,"Mwananchi","COMPLAINT_RECEIVED",`Imepokelewa kutoka ${L.ch[o.channel]||o.channel}`);
+  recordAudit("citizen:intake","COMPLAINT_RECEIVED","complaint",c.id,{reference:c.reference,category:c.category,area_id:c.areaId});
+  save();return c;}
+function logAction(c,actor,action,note,extra){
+  c.actions.push(Object.assign({ts:NOW(),actor,action,note:note||""},extra||{}));
+  c.updatedAt=NOW();}
+function assignComplaint(c,ownerId){
+  if(!OPEN_STATES.includes(c.status))throw new Error("Tiketi imefungwa; fungua upya kwanza (reopen).");
+  const t=NOW();c.assignedToId=ownerId;c.status="IN_PROGRESS";
+  c.deadlineAt=resolutionDeadline(c.priority,t);
+  if(!c.firstResponseAt)c.firstResponseAt=t;
+  const owner=userById(ownerId);
+  logAction(c,ME.name,"ASSIGN",`Owner: ${owner?owner.name:ownerId}`,{deadlineAt:c.deadlineAt});
+  recordAudit(`${ME.role}:${ME.name}`,"COMPLAINT_ASSIGNED","complaint",c.id,{owner:owner&&owner.name,status:"IN_PROGRESS"});
+  save();}
+function submitOutcome(c,outcome){
+  if(c.status!=="IN_PROGRESS")throw new Error("Tiketi haitawi kufungwa bila mmiliki (assign kwanza).");
+  c.status="PENDING_VERIFICATION";
+  c.verificationDeadlineAt=NOW()+DB.settings.verificationTimeoutDays*DAY;
+  logAction(c,ME.name,"SUBMIT_OUTCOME",outcome);
+  recordAudit(`${ME.role}:${ME.name}`,"OUTCOME_SUBMITTED","complaint",c.id,{outcome:outcome.slice(0,200)});
+  save();}
+function verifyComplaint(c,method,confirmed,verifier,notes){
+  if(c.status!=="PENDING_VERIFICATION")throw new Error("Hali sio PENDING_VERIFICATION.");
+  if(confirmed&&DB.settings.villageTruthRequired&&c.priority==="HIGH"&&method==="CITIZEN")
+    throw new Error("Kesi za thamani kubwa (HIGH) hufungwa na Village Truth Network au independent reviewer tu — sio uthibitisho wa mzazi pekeake.");
+  c.verifications.push({ts:NOW(),method,by:verifier,confirmed,notes:notes||""});
+  if(confirmed){const t=NOW();c.status="CLOSED_VERIFIED";c.closedAt=t;
+    c.grossSeconds=(t-c.createdAt)/1000;c.netSeconds=c.grossSeconds-c.pausedSeconds;}
+  else c.status="IN_PROGRESS";
+  c.updatedAt=NOW();
+  recordAudit(`verify:${verifier}`,confirmed?"VERIFIED":"VERIFICATION_REJECTED","complaint",c.id,{method,notes:(notes||"").slice(0,200)});
+  save();}
+function reopenComplaint(c,reason){
+  if(c.status!=="CLOSED_VERIFIED")throw new Error("Tiketi haijafungwa; haitawi kufunguliwa upya.");
+  c.status="REOPENED";c.reopenCount++;c.closedAt=null;c.verificationDeadlineAt=null;
+  c.independentReviewDue=false;c.deadlineAt=resolutionDeadline(c.priority,NOW());c.updatedAt=NOW();
+  logAction(c,ME.name,"REOPEN","", {reason});
+  recordAudit(`${ME.role}:${ME.name}`,"COMPLAINT_REOPENED","complaint",c.id,{reason});
+  save();}
+/* ═══════════════ 8. Router & vitu vya kawaida ═══════════════ */
+const A={closeModal};
+const VIEWS={};
+function register(name,def){VIEWS[name]=def;}
+function updateCounts(){
+  const open=DB.complaints.filter(c=>c.status!=="CLOSED_VERIFIED").length;
+  const openAlerts=DB.alerts.filter(a=>a.status==="OPEN");
+  const red=openAlerts.filter(a=>a.severity==="RED").length;
+  const set=(k,v,cls)=>{const el=document.querySelector(`[data-cnt="${k}"]`);if(el){el.textContent=v;el.className="cnt"+(cls?" "+cls:"");}};
+  set("complaints",open);set("alerts",openAlerts.length,red?"red":"");set("projects",DB.projects.length);
+}
+function route(){
+  const raw=(location.hash||"#/nyumbani").replace(/^#\//,"")||"nyumbani";
+  const parts=raw.split("/");const name=parts[0];const arg=parts[1];
+  const def=VIEWS[name]||VIEWS.nyumbani;
+  $$("#nav a").forEach(a=>a.classList.toggle("active",a.getAttribute("href")==="#/"+name));
+  $("#tb-title").textContent=def.title;
+  $("#tb-sub").textContent=def.sub||"";
+  $("#view").classList.toggle("landing",name==="nyumbani");
+  $("#view").innerHTML=def.render(arg);
+  if(def.after)def.after(arg);
+  updateCounts();window.scrollTo(0,0);
+}
+function go(hash){location.hash=hash;}
+function staffOpts(sel){return DB.users.filter(u=>u.role!=="CITIZEN").map(u=>`<option value="${u.id}" ${sel===u.id?"selected":""}>${esc(u.name)} — ${esc(L.role[u.role])}</option>`).join("");}
+function villageOpts(){return villagesOf().map(v=>`<option value="${v.id}">${esc(v.name)}</option>`).join("");}
+
+/* ═══════════════ 8B. Nyumbani — Landing ═══════════════ */
+const MODULES=[
+ ["huduma","🏥","Hali ya Huduma",()=>"Ripoti ya kila siku ya zahanati na shule: dawa, maji, umeme, wafanyakazi.",()=>DB.facilities.length+" vituo"],
+ ["mali","🚰","Mali Ndogondogo",()=>"Vichangi, madaraja, kioski — hali na ripoti za wananchi.",()=>DB.assets.length+" mali"],
+ ["mbolea","🌾","Mbolea & Relefu",()=>"Ugavi dhidi ya uthibitisho wa walipokea — tofauti ≥ "+DB.settings.subsidyGapPct+"% ni RED.",()=>DB.subsidies.length+" programu"],
+ ["wageni","📓","Kitabu cha Wageni",()=>"Picha ya kila siku + SHA-256 → kumbukumbu ya polisi wa kata.",()=>DB.establishments.length+" establishments"],
+ ["dharura","🆘","Kituo cha Dharura",()=>"Maombi ya msaada wa haraka yanafuatiliwa hadi kutatuliwa.",()=>DB.emergencies.length+" dharura"],
+ ["ardhi","🗺️","Migogoro ya Ardhi",()=>"Kumbukumbu za migogoro kwa historia — uamuzi ni wa mamlaka husika.",()=>DB.landDisputes.length+" migogoro"],
+ ["makandarasi","📜","Makandarasi",()=>"Mikataba ya ndani + Transparency Ladder L1–L4.",()=>DB.contracts.length+" mikataba"],
+ ["mapendekezo","💡","Mapendekezo Chanya",()=>"Mapendekezo ya raia yenye Integrity Points.",()=>DB.suggestions.length+" mapendekezo"],
+];
+function modulesGrid(){return MODULES.map(m=>`<a class="mod-card" href="#/${m[0]}">
+  <div class="ichip">${m[1]}</div><h3>${m[2]}</h3><p>${m[3]()}</p><span class="mcnt">${m[4]()}</span></a>`).join("");}
+function coreGrid(){const s=stats();return`
+  <a class="mod-card" href="#/malalamiko" style="border-top:3px solid var(--blue)">
+    <div class="ichip">📨</div><h3>Malalamiko (Tiketi)</h3>
+    <p>Hali nne + uthibitisho wa kufunga — lalamiko halifungwi kimya. SLA: Dharura siku ${DB.settings.slaDays.EMERGENCY}, Kubwa ${DB.settings.slaDays.HIGH}, Kawaida ${DB.settings.slaDays.NORMAL}.</p>
+    <span class="mcnt">${s.open.length} wazi kati ya ${DB.complaints.length}</span></a>
+  <a class="mod-card" href="#/miradi" style="border-top:3px solid var(--green-2)">
+    <div class="ichip">🏗️</div><h3>Miradi — Fedha dhidi ya Kazi</h3>
+    <p>Kila maendeleo yanahitaji picha + GPS + SHA-256. Mradi wa fedha ${pct(80)}/kazi ${pct(30)} unaibua red-flag review.</p>
+    <span class="mcnt">${DB.projects.length} miradi · ${s.redFlags.length} red flag</span></a>
+  <a class="mod-card" href="#/tahadhari" style="border-top:3px solid var(--red)">
+    <div class="ichip">🚨</div><h3>Radari ya Tahadhari</h3>
+    <p>Vipimo 7 vya kutoshea: kijiji kimenyama, SLA imepita, tofauti ya mbolea, kitabu hakijatumwa… AI inaonya; binadamu anatumua.</p>
+    <span class="mcnt">${s.alertsOpen.length} wazi (${s.redOpen.length} RED)</span></a>`;}
+register("nyumbani",{title:"Nyumbani",sub:"Mfumo mmoja. Ngazi tano. Uwajibikaji uthibitishwa.",
+render(){
+  const s=stats();
+  const redFlag=DB.projects.slice().sort((a,b)=>moneyWorkGap(b)-moneyWorkGap(a))[0];
+  const recent=DB.complaints.slice().sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)).slice(0,3);
+  const reds=s.alertsOpen.filter(a=>a.severity==="RED").slice(0,3);
+  const lvls=[
+    ["1","Kijiji / Mtaa","VEO anapokea, anatekeleza, anaripoti hali ya siku ya huduma na mali.","Mf: Mtumba, Chihanga"],
+    ["2","Kata","WEO anakusanya na kukabidhi tiketi; polisi wa kata wanashika kumbukumbu za wageni.","Mf: Kikwakumbi, Makole"],
+    ["3","Halmashauri","DED na makuu wa idara: miradi, mikataba na KPI za halmashauri.","Mf: Dodoma MC, Nyamagana"],
+    ["4","Mkoa","RC/RAS: KPI za mkoa, ukaguzi wa bottlenecks na tahadhari za kanda.","Mf: Dodoma, Mwanza"],
+    ["5","Kitaifa","eGA / OWM command centre: vault ya PII, KPI kitaifa, uwazi wa data.","Mf: Tanzania nzima"]];
+  return`
+  <section class="hero"><div class="hero-in">
+    <span class="hero-badge">🇹🇿 Jamhuri ya Muungano wa Tanzania · eGA / OWM</span>
+    <h1>Mfumo wa <span class="grad">Uwajibikaji wa Rais</span></h1>
+    <p class="hero-tag">Mfumo mmoja. Ngazi tano. Uwajibikaji uthibitishwa.</p>
+    <p class="hero-sub">Kila takwimu ina chanzo na tarehe. Kila wajibu una mmiliki. Kila hatua ina deadline. Kila matokeo yanathibitishwa. Kila mradi unaonyesha maendeleo halisi yanayolingana na fedha halisi.</p>
+    <div class="hero-ctas">
+      <a class="btn gold big" href="#/dashibodi">📊 Anza Dashibodi</a>
+      <a class="btn ghost2 big" href="#/malalamiko">📨 Tuma Lalamiko</a>
+    </div>
+    <div class="hero-chips">
+      <span class="hchip">📨 Malalamiko wazi<b>${s.open.length}</b></span>
+      <span class="hchip">🚨 Tahadhari RED<b>${s.redOpen.length}</b></span>
+      <span class="hchip">🏗️ Miradi<b>${DB.projects.length}</b></span>
+      <span class="hchip">🔗 Entries za ukaguzi<b>${DB.audit.length}</b></span>
+      <span class="hchip">📍 Vijiji<b>${villagesOf().length}</b></span>
+    </div>
+  </div></section>
+  <section class="stats-band reveal">
+    <div class="sb"><div class="count" data-n="${DB.complaints.length}">0</div><div class="sb-l">Malalamiko yote</div></div>
+    <div class="sb"><div class="count" data-n="${DB.projects.length}">0</div><div class="sb-l">Miradi inayofuatiliwa</div></div>
+    <div class="sb"><div class="count" data-n="${DB.alerts.length}">0</div><div class="sb-l">Tahadhari zilizogunduliwa</div></div>
+    <div class="sb"><div class="count" data-n="${DB.audit.length}">0</div><div class="sb-l">Entries za audit (hash-chain)</div></div>
+    <div class="sb"><div class="count" data-n="${MODULES.length+3}">0</div><div class="sb-l">Moduli za mfumo</div></div>
+  </section>
+  <section class="lsec"><div>
+    <span class="eyebrow">Muundo</span><h2 class="sec">Ngazi Tano za Uwajibikaji</h2>
+    <p class="sec-sub">Taarifa zinapanda kwa moja kwa moja kutoka kijiji hadi kitaifa — ripoti za juu ni matokeo ya data za chini. <i>Write once, use everywhere.</i></p>
+    <div class="lvl-grid reveal">${lvls.map(l=>`<div class="lvl"><span class="n">${l[0]}</span><h3>${l[1]}</h3><p>${l[2]}</p><div class="ex">📍 ${l[3]}</div></div>`).join("")}</div>
+  </div></section>
+  <section class="lsec alt"><div class="alt-in">
+    <span class="eyebrow">Mfumo</span><h2 class="sec">Nguzo Tatu za Msingi + Moduli Nane</h2>
+    <p class="sec-sub">V2.2 ina moduli ${MODULES.length+3} zinazofanya kazi pamoja — kila moja inaripoti kwenye mfumo mmoja, si kwenye daftari la sarafu.</p>
+    <div class="core-grid reveal">${coreGrid()}</div>
+    <div class="mod-grid reveal">${modulesGrid()}</div>
+  </div></section>
+  <section class="lsec"><div>
+    <span class="eyebrow">Mtiririko</span><h2 class="sec">Jinsi Lalamiko Linavyofanya Kazi</h2>
+    <p class="sec-sub">Kutoka kwa mzawa hadi kwenye uthibitisho — hakuna hatua iliyo bila mmiliki, deadline na uthibitisho.</p>
+    <div class="step-grid reveal">
+      <div class="step"><span class="s-n">Hatua 1</span><h3>📥 Pokea</h3><p>Njia 7: WhatsApp, Telegram, USSD, SMS, simu, PWA na anaonana. Ref inatolewa papo hapo (PAS-YYYY-######) na kuelezwa kwa mamlaka husika kwa kategoria.</p></div>
+      <div class="step"><span class="s-n">Hatua 2</span><h3>🔧 Tekeleza</h3><p>Tiketi ina mmiliki mmoja, hatua moja na deadline moja. SLA: Dharura siku ${DB.settings.slaDays.EMERGENCY} · Kubwa ${DB.settings.slaDays.HIGH} · Kawaida ${DB.settings.slaDays.NORMAL}. Kusimamisha saa kunahitaji sababu na supervisor ≠ mmiliki.</p></div>
+      <div class="step"><span class="s-n">Hatua 3</span><h3>🔎 Thibitisha</h3><p>Matokeo hayaungiwa CLOSED moja kwa moja — raia, Village Truth Network au mkaguzi huru anathibitisha. Baada ya siku ${DB.settings.verificationTimeoutDays} bila uthibitisho, kesi inaenda kwa mkaguzi huru.</p></div>
+      <div class="step"><span class="s-n">Hatua 4</span><h3>⚖️ Wajibika</h3><p>Radari inaonya, KPI zinapima (uzito 30/25/25/20, GREY imetengwa), na kila kitendo kinaingia kwenye hash-chain ya SHA-256 isiyoharibika kimya.</p></div>
+    </div>
+  </div></section>
+  <section class="lsec alt"><div class="alt-in">
+    <span class="eyebrow">Kanuni</span><h2 class="sec">Misingi Isiyovunjika</h2>
+    <p class="sec-sub">Kanuni sita zinazoongoza kila uamuzi wa mfumo — kutoka kwenye proposal ya v2.2.</p>
+    <div class="prin-grid reveal">
+      <div class="prin"><h3>📌 Kila takwimu ina chanzo na tarehe</h3><p>Freshness: GREEN &lt; siku ${DB.settings.freshnessGreenDays} (inatumika kikamilifu), YELLOW (uangalizi), GREY ≥ siku ${DB.settings.freshnessGreyDays} (inatengwa na KPI).</p></div>
+      <div class="prin"><h3>🤐 Lalamiko halifungwi kimya</h3><p>Uthibitisho wa raia, VTN au mkaguzi huru ni lazima. "Non-response is never treated as satisfaction."</p></div>
+      <div class="prin"><h3>💰 Fedha dhidi ya kazi</h3><p>Fedha ${pct(80)} na kazi ${pct(30)} = mwaliko wa ukaguzi — si shtaka. Jukumu la wataalamu husika.</p></div>
+      <div class="prin"><h3>🔐 Faragha kwa muundo</h3><p>Taarifa za PII ziko kwenye vault iliyofungwa; zinafunguliwa na mamlaka ya kitaifa tu — na kila kufungua kumeandikwa.</p></div>
+      <div class="prin"><h3>🔗 Audit isiyoharibika kimya</h3><p>Hash-chain ya SHA-256: kubadilisha entry moja kunaivunja chain nzima — uvunjaji unaonekana papo hapo.</p></div>
+      <div class="prin"><h3>🧹 Data ya zamani si taarifa</h3><p>Out-of-date data is never used in comparisons or KPIs — GREY inatengwa kabisa na kulinganisha.</p></div>
+    </div>
+  </div></section>
+  <section class="lsec"><div>
+    <span class="eyebrow">Sasa Hivi</span><h2 class="sec">Data ya Moja kwa Moja kutoka kwenye Demo</h2>
+    <p class="sec-sub">Hii si mockup — kadi hizi zinaonyesha data halisi ya demo inayoendelea kwenye browser yako. Bofya kufungua.</p>
+    <div class="live-grid reveal">
+      <div class="live-card"><h3>🏗️ Fedha dhidi ya Kazi — ${redFlag?esc(redFlag.name):"—"}</h3>
+        ${redFlag?`<dl class="kv" style="grid-template-columns:130px 1fr">
+          <dt>Fedha zilizotumika</dt><dd><div class="bar"><i style="width:${Math.min(spendPct(redFlag),100)}%;background:#0e7a4d"></i></div> ${pct(spendPct(redFlag))} ya ${fmtTZS(redFlag.budget)}</dd>
+          <dt>Kazi iliyothibitishwa</dt><dd><div class="bar"><i class="amber" style="width:${redFlag.physicalProgress}%"></i></div> ${pct(redFlag.physicalProgress)}</dd>
+          <dt>Tofauti</dt><dd><span class="badge ${moneyWorkGap(redFlag)>=DB.settings.moneyWorkGapThreshold?"b-RED":"b-GREEN"}">${moneyWorkGap(redFlag)} pts</span>
+          ${moneyWorkGap(redFlag)>=DB.settings.moneyWorkGapThreshold?' <small>⚠️ mwaliko wa ukaguzi</small>':""}</dd></dl>
+          <a class="btn sec sm" href="#/miradi">Fungua Miradi ↗</a>`:"<p class='mini'>Hakuna miradi.</p>"}</div>
+      <div class="live-card"><h3>📨 Malalamiko ya Karibuni</h3>
+        ${recent.map(c=>`<div style="display:flex;gap:.5rem;align-items:center;padding:.32rem 0;border-bottom:1px solid var(--line-2)">
+          <span class="ref">${c.reference}</span><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(c.title)}</span>${badge(c.status,L.status)}</div>`).join("")}
+        <a class="btn sec sm" href="#/malalamiko" style="margin-top:.6rem">Malalamiko Yote ↗</a></div>
+      <div class="live-card"><h3>🚨 RED Zinazoisubiri Maamuzi</h3>
+        ${reds.length?reds.map(a=>`<div style="padding:.32rem 0;border-bottom:1px solid var(--line-2)"><b>${esc(a.title)}</b><br><small>${esc(L.atypeL[a.alertType]||a.alertType)} · ${timeAgo(a.detectedAt)}</small></div>`).join(""):`<p class="mini">Hakuna RED wazi kwa sasa ✅</p>`}
+        <a class="btn sec sm" href="#/tahadhari" style="margin-top:.6rem">Fungua Radari ↗</a></div>
+    </div>
+  </div></section>
+  <section class="cta-band"><div class="cta-in reveal">
+    <h2>Uwajibikaji ni huduma, si tishio</h2>
+    <p>Mfumo unafuatilia na kuratibu — hautoi hukumu wala adhabu. Kila tahadhari ni mwaliko wa ukaguzi, na kila uamuzi ni wa binadamu.</p>
+    <div class="hero-ctas">
+      <a class="btn gold big" href="#/dashibodi">📊 Anza Dashibodi</a>
+      <a class="btn ghost2 big" href="#/ukaguzi">🔗 Angalia Hash-Chain</a>
+    </div>
+  </div></section>
+  <footer class="lfoot">
+    <div class="flag-strip"><i></i><i></i><i></i><i></i></div>
+    <b>PAS v2.2 — Mfumo wa Uwajibikaji wa Rais</b><br>
+    Demo ya static (faili moja ya index.html — HTML, CSS na JS vyote ndani). Data zinahifadhiwa kwenye browser yako.<br>
+    Imejengwa kwenye proposal ya Presidential Accountability System v2.2 (enhanced) — kila namba ina chanzo na tarehe ya kuonyeshwa upya.
+  </footer>`;
+},
+after(){
+  $$(".count").forEach(el=>{
+    const target=Number(el.dataset.n)||0;const t0=performance.now();
+    const step=t=>{const p=Math.min(1,(t-t0)/1100);const eased=1-Math.pow(1-p,3);
+      el.textContent=Math.round(target*eased).toLocaleString("en-US");
+      if(p<1)requestAnimationFrame(step);};
+    requestAnimationFrame(step);});
+  if("IntersectionObserver" in window){
+    const io=new IntersectionObserver(es=>es.forEach(x=>{
+      if(x.isIntersecting){x.target.classList.add("in");io.unobserve(x.target);}}),{threshold:.08});
+    $$(".reveal").forEach(el=>io.observe(el));
+  }else $$(".reveal").forEach(el=>el.classList.add("in"));
+}});
+
+/* ═══════════════ 9. Dashibodi ═══════════════ */
+function stats(){
+  const open=DB.complaints.filter(c=>c.status!=="CLOSED_VERIFIED");
+  const closed=DB.complaints.filter(c=>c.status==="CLOSED_VERIFIED");
+  const rate=DB.complaints.length?Math.round(closed.length/DB.complaints.length*100):0;
+  const redFlags=DB.projects.filter(p=>moneyWorkGap(p)>=DB.settings.moneyWorkGapThreshold&&spendPct(p)>=50);
+  const alertsOpen=DB.alerts.filter(a=>a.status==="OPEN");
+  const redOpen=alertsOpen.filter(a=>a.severity==="RED");
+  const fresh=villagesOf().map(v=>{
+    const last=DB.complaints.filter(c=>c.areaId===v.id).reduce((m,c)=>Math.max(m,c.updatedAt||c.createdAt||0),0);
+    return{v,last,f:freshness(last)};});
+  return{open,closed,rate,redFlags,alertsOpen,redOpen,fresh};
+}
+register("dashibodi",{title:"Dashibodi",sub:"Picha ya sekunde 60 — kila takwimu ina chanzo na tarehe",
+render(){
+  const s=stats();
+  const rows=DB.complaints.slice().sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0)).slice(0,6).map(c=>`
+    <tr class="clickable" onclick="go('#/malalamiko/${c.id}')">
+      <td><span class="ref">${c.reference}</span></td>
+      <td><span class="strong">${esc(c.title)}</span><br><small>${esc(L.cat[c.category])}</small></td>
+      <td>${esc(areaName(c.areaId))}</td>
+      <td>${badge(c.status,L.status)}</td>
+      <td class="num">${slaCell(c)}</td></tr>`).join("");
+  const al=s.alertsOpen.slice(0,5).map(a=>alertCard(a,true)).join("")||`<div class="empty"><div class="big">✅</div>Hakuna tahadhari wazi kwa sasa.</div>`;
+  const freshC={GREEN:0,YELLOW:0,GREY:0};s.fresh.forEach(f=>freshC[f.f]++);
+  const pending=DB.complaints.filter(c=>c.status==="PENDING_VERIFICATION");
+  const overdue=s.open.filter(c=>c.deadlineAt&&c.deadlineAt<NOW()&&!c.clockPaused);
+  return `
+  <div class="flag-strip"><i></i><i></i><i></i><i></i></div>
+  ${s.redOpen.length?`<div class="pill-note red">🚨 <b>Tahadhari ${s.redOpen.length} za RED</b> zinahitaji maamuzi ya maandishi ya mkaguzi — <a href="#/tahadhari">fungua radari</a>. AI inaonya; binadamu anatumua.</div>`:""}
+  <div class="grid kpi4">
+    <div class="kpi ${s.open.length?"warn":""}"><span class="k-ico">📨</span>
+      <div class="k-label">Malalamiko Wazi</div><div class="k-value">${s.open.length}</div>
+      <div class="k-note">${s.closed.length} imefungwa kwa uthibitisho</div></div>
+    <div class="kpi ${s.rate>=60?"good":""}"><span class="k-ico">✅</span>
+      <div class="k-label">Kiwango cha Kufunga Kwa Uthibitisho</div><div class="k-value">${s.rate}%</div>
+      <div class="k-note">Lalamiko halifungwi kimya — raia/VTN/mkaguzi anathibitisha</div></div>
+    <div class="kpi ${pending.length?"":"good"}"><span class="k-ico">🔎</span>
+      <div class="k-label">Zinasubiri Uthibitisho</div><div class="k-value">${pending.length}</div>
+      <div class="k-note">Siku ${DB.settings.verificationTimeoutDays} bila uthibitisho → mkaguzi huru</div></div>
+    <div class="kpi ${overdue.length?"bad":""}"><span class="k-ico">⏰</span>
+      <div class="k-label">SLA Zilizopitwa</div><div class="k-value">${overdue.length}</div>
+      <div class="k-note">Deadline imepita bila kufungwa (saa zimesimama hazihesabiwi)</div></div>
+    <div class="kpi ${s.redFlags.length?"bad":""}"><span class="k-ico">🏗️</span>
+      <div class="k-label">Miradi yenye Red Flag</div><div class="k-value">${s.redFlags.length}</div>
+      <div class="k-note">Fedha ≥${DB.settings.moneyWorkGapThreshold}pts mbele ya kazi iliyothibitishwa</div></div>
+    <div class="kpi ${s.redOpen.length?"bad":""}"><span class="k-ico">🚨</span>
+      <div class="k-label">Tahadhari Wazi (RED / SOFT)</div>
+      <div class="k-value">${s.alertsOpen.length}</div>
+      <div class="k-note">${s.redOpen.length} RED · ${s.alertsOpen.length-s.redOpen.length} SOFT/INFO</div></div>
+  </div>
+  <div class="grid two">
+    <div class="card"><h3>Fedha dhidi ya Kazi (Miradi)</h3>
+      <p class="sub">Kila mradi: % ya fedha iliyotumika vs % ya kazi iliyothibitishwa kwa ushahidi. Tofauti inapofikia ${DB.settings.moneyWorkGapThreshold} = red flag.</p>
+      <canvas id="ch-money" height="150"></canvas>
+      <div class="gap-legend">
+        <span><b style="background:#0e7a4d"></b>Fedha iliyotumika %</span>
+        <span><b style="background:#f0a92e"></b>Kazi iliyothibitishwa %</span>
+      </div></div>
+    <div class="card"><h3>Malalamiko kwa Hali</h3>
+      <p class="sub">Hali nne + kufunguliwa upya. Kufunga kunahitaji uthibitisho.</p>
+      <div style="display:flex;gap:1rem;align-items:center;flex-wrap:wrap">
+        <canvas id="ch-status" width="150" height="150"></canvas>
+        <div id="ch-status-legend" style="flex:1;min-width:130px"></div>
+      </div></div>
+  </div>
+  <div class="sect-title"><h2>Mtiririko wa Tiketi</h2>
+    <a class="btn sec sm" href="#/malalamiko">Malalamiko ↗</a></div>
+  <div class="pipe">
+    ${[["📥","RECEIVED","Imepokelewa","ref imetolewa"],
+       ["🔧","IN_PROGRESS","Inafanyiwa Kazi","SLA inawaka"],
+       ["🔎","PENDING_VERIFICATION","Inasubiri Uthibitisho","siku "+DB.settings.verificationTimeoutDays+" kwa raia"],
+       ["✅","CLOSED_VERIFIED","Imethibitishwa","uthibitisho kamili"],
+       ["↩️","REOPENED","Imefunguliwa Upya","historia imehifadhiwa"]]
+      .map(x=>{const n=DB.complaints.filter(c=>c.status===x[1]).length;
+        return`<div class="pnode"><div class="pn">${n}</div><div class="pl">${x[0]} ${x[2]}</div><div class="pi">${x[3]}</div></div>`;}).join("")}
+  </div>
+  <div class="sect-title"><h2>Moduli Zote (v2.2) — Karata za Mfumo</h2>
+    <a class="btn sec sm" href="#/nyumbani">Nyumbani ↗</a></div>
+  <div class="mod-grid">${modulesGrid()}</div>
+  <div class="sect-title"><h2>Malalamiko ya Karibuni</h2>
+    <a class="btn sec sm" href="#/malalamiko">Yote ↗</a></div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Ref</th><th>Kichwa</th><th>Eneo</th><th>Hali</th><th class="num">SLA</th></tr></thead>
+    <tbody>${rows||`<tr><td colspan="5" class="empty">Hakuna data.</td></tr>`}</tbody></table></div>
+  <div class="sect-title"><h2>Tahadhari Zinazosubiri Maamuzi</h2>
+    <a class="btn sec sm" href="#/tahadhari">Radari ↗</a></div>
+  ${al}
+  <div class="sect-title"><h2>Ubora wa Data (Freshness) kwa Vijiji</h2></div>
+  <div class="card flat"><div class="gap-legend" style="margin:0 0 .6rem">
+    <span><b class="dot GREEN"></b>GREEN &lt; siku ${DB.settings.freshnessGreenDays} — inatumika kikamilifu</span>
+    <span><b class="dot YELLOW"></b>YELLOW — tumia kwa uangalizi</span>
+    <span><b class="dot GREY"></b>GREY ≥ siku ${DB.settings.freshnessGreyDays} — inatengwa na KPI</span></div>
+    <div class="table-wrap"><table style="min-width:420px"><thead><tr><th>Kijiji</th><th>Shughuli ya Mwisho</th><th>Hali</th></tr></thead><tbody>
+    ${s.fresh.map(f=>`<tr><td>${esc(f.v.name)}</td><td>${f.last?timeAgo(f.last):"— (haijawahi ripoti)"}</td>
+      <td>${f.last?`<span class="dot ${f.f}"></span>${f.f}`:`<span class="badge b-GREY">GREY</span>`}</td></tr>`).join("")}
+    </tbody></table></div></div>`;
+},
+after(){
+  const cv=$("#ch-money");
+  if(cv){const projects=DB.projects;const dpr=window.devicePixelRatio||1;
+    cv.style.width="100%";const w=cv.clientWidth||320;
+    cv.width=w*dpr;cv.height=150*dpr;cv.style.height="150px";
+    const g=cv.getContext("2d");g.scale(dpr,dpr);
+    const maxVal=100,pad=26,bw=Math.min(46,(w-pad*2)/projects.length/2-8);
+    g.font="11px Segoe UI, sans-serif";
+    projects.forEach((p,i)=>{
+      const x0=pad+i*((w-pad*2)/projects.length);
+      const groupW=(w-pad*2)/projects.length;
+      const cx=x0+groupW/2;
+      const hb=(groupW-14)/2;
+      const draw=(val,xx,color)=>{
+        const h=(val/maxVal)*(150-46);
+        g.fillStyle=color;g.fillRect(xx,150-24-h,bw,h);
+        g.fillStyle="#4a5a64";g.textAlign="center";g.fillText(Math.round(val)+"%",xx+bw/2,150-28-h);};
+      draw(spendPct(p),cx-hb-7,"#0e7a4d");draw(p.physicalProgress,cx+7,"#f0a92e");
+      g.fillStyle="#17252e";g.font="10.5px Segoe UI, sans-serif";
+      const label=p.name.length>24?p.name.slice(0,23)+"…":p.name;
+      g.fillText(label,cx,140);g.font="11px Segoe UI, sans-serif";});
+    g.strokeStyle="#dfe6e1";g.beginPath();g.moveTo(pad-10,150-24);g.lineTo(w-pad+10,150-24);g.stroke();}
+  const dn=$("#ch-status");
+  if(dn){const order=["RECEIVED","IN_PROGRESS","PENDING_VERIFICATION","CLOSED_VERIFIED","REOPENED"];
+    const colors={RECEIVED:"#1f6feb",IN_PROGRESS:"#b45309",PENDING_VERIFICATION:"#6d28d9",CLOSED_VERIFIED:"#0e7a4d",REOPENED:"#b3261e"};
+    const counts=order.map(st=>DB.complaints.filter(c=>c.status===st).length);
+    const total=counts.reduce((a,b)=>a+b,0);
+    const g=dn.getContext("2d");const dpr=window.devicePixelRatio||1;
+    dn.width=150*dpr;dn.height=150*dpr;g.scale(dpr,dpr);
+    let start=-Math.PI/2;
+    if(!total){g.strokeStyle="#eceef1";g.lineWidth=16;g.beginPath();g.arc(75,75,55,0,Math.PI*2);g.stroke();}
+    order.forEach((st,i)=>{if(!counts[i])return;
+      const ang=counts[i]/total*Math.PI*2;
+      g.strokeStyle=colors[st];g.lineWidth=18;g.beginPath();
+      g.arc(75,75,54,start+.02,start+ang-.02);g.stroke();start+=ang;});
+    g.fillStyle="#17252e";g.font="bold 20px Segoe UI";g.textAlign="center";g.fillText(String(total),75,72);
+    g.fillStyle="#7b8a93";g.font="10px Segoe UI";g.fillText("JUMLA",75,86);
+    $("#ch-status-legend").innerHTML=order.map((st,i)=>`<div style="display:flex;align-items:center;gap:.45rem;margin:.22rem 0">
+      <b style="width:.75rem;height:.75rem;border-radius:3px;background:${colors[st]};flex-shrink:0"></b>
+      <span style="flex:1">${esc(L.status[st])}</span><b>${counts[i]}</b></div>`).join("");}
+}});
+
+/* ═══════════════ 10. Malalamiko ═══════════════ */
+let CF={status:"",cat:"",q:""};
+function slaCell(c){
+  if(c.status==="CLOSED_VERIFIED")return`<small>Imefungwa ${fmtDate(c.closedAt)}</small>`;
+  const d=daysUntil(c.deadlineAt);
+  const paused=c.clockPaused?` <span title="Saa imesimamishwa">⏸</span>`:"";
+  if(d===null)return"—";
+  if(d<0)return`<span class="badge b-RED">IMEPITA ${-d}s</span>${paused}`;
+  if(d<=1)return`<span class="badge b-SOFT">siku ${d} tu</span>${paused}`;
+  return`<small>siku ${d} zimebaki</small>${paused}`;}
+function alertCard(a,mini,actions){
+  return`<div class="alert-card ${a.severity}">
+    <div style="display:flex;gap:.5rem;align-items:flex-start;flex-wrap:wrap">
+      <span class="badge b-${a.severity}">${a.severity}</span>
+      <span class="badge b-neu">${esc(L.atypeL[a.alertType]||a.alertType)}</span>
+      ${a.status!=="OPEN"?`<span class="badge b-neu">${esc(L.astat[a.status])}</span>`:""}
+      <div style="flex:1;min-width:200px"><b>${esc(a.title)}</b>
+        <p class="mini">${esc(a.message)}</p>
+        <small>${esc(areaName(a.areaId))} · ${timeAgo(a.detectedAt)}${a.decisionNote?` · Maamuzi: ${esc(a.decisionNote)}`:""}</small></div>
+      ${mini?`<button class="btn ghost sm" onclick="go('#/tahadhari')">Fungua</button>`:""}
+    </div>
+    ${actions?`<div style="margin-top:.45rem;display:flex;gap:.4rem;flex-wrap:wrap;align-items:center">${actions}
+       <span class="mini">AI inaonya; binadamu anatumua.</span></div>`:""}
+  </div>`;}
+function complaintTable(){
+  const list=DB.complaints.filter(c=>
+    (!CF.status||c.status===CF.status)&&(!CF.cat||c.category===CF.cat)&&
+    (!CF.q||(c.title+c.reference+c.description).toLowerCase().includes(CF.q.toLowerCase())))
+    .sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+  return`<div class="table-wrap"><table style="min-width:760px">
+   <thead><tr><th>Ref</th><th>Kichwa / Eneo</th><th>Kategoria</th><th>Njia</th><th>Kipaumbele</th><th>Hali</th><th class="num">SLA</th></tr></thead>
+   <tbody>${list.map(c=>`
+     <tr class="clickable" onclick="go('#/malalamiko/${c.id}')">
+       <td><span class="ref">${c.reference}</span></td>
+       <td><span class="strong">${esc(c.title)}</span><br><small>📍 ${esc(areaName(c.areaId))}</small></td>
+       <td>${esc(L.cat[c.category])}${c.routedTo?`<br><small>→ ${esc(c.routedTo)}</small>`:""}</td>
+       <td>${esc(L.ch[c.channel]||c.channel)}</td>
+       <td>${badge(c.priority,L.prio)}</td>
+       <td>${badge(c.status,L.status)}</td>
+       <td class="num">${slaCell(c)}</td></tr>`).join("")||`<tr><td colspan="7" class="empty">Hakuna lalamiko linalolingana.</td></tr>`}
+   </tbody></table></div>`;}
+register("malalamiko",{title:"Malalamiko (Tiketi)",sub:"Hali nne + kufunguliwa upya — lalamiko halifungwi kimya",
+render(id){
+  if(id)return complaintDetail(id);
+  const chips=[["","Yote"],...Object.entries(L.status)].map(([v,t])=>
+    `<button class="chip ${CF.status===v?"on":""}" onclick="CF.status='${v}';refreshC()">${t}</button>`).join("");
+  const cats=[["","Kategoria zote"],...Object.entries(L.cat)].map(([v,t])=>
+    `<option value="${v}" ${CF.cat===v?"selected":""}>${t}</option>`).join("");
+  return`
+  <div class="view-head"><div class="grow"><h1>Malalamiko</h1>
+    <p>Kila tiketi ina mmiliki mmoja, hatua moja na deadline moja. Kufunga kunahitaji uthibitisho wa raia, Village Truth Network au mkaguzi huru — "kutowajibu kamwe hakutazamiwa kama kuridhika."</p></div>
+    <div class="view-actions"><button class="btn" onclick="A.newComplaint()">＋ Lalamiko Jipya</button></div></div>
+  <div class="search">
+    <input placeholder="Tafuta kwa ref, kichwa au maelezo…" value="${esc(CF.q)}"
+      oninput="CF.q=this.value;refreshC()">
+    <select onchange="CF.cat=this.value;refreshC()">${cats}</select></div>
+  <div class="chips">${chips}</div>
+  <div id="c-list">${complaintTable()}</div>`;
+}});
+function refreshC(){const el=$("#c-list");if(el)el.innerHTML=complaintTable();}
+register("tiketi",{title:"Tiketi ya Lalamiko",sub:"",render(id){return complaintDetail(id);}});
+function complaintDetail(id){
+  const c=DB.complaints.find(x=>x.id===Number(id));
+  if(!c)return`<div class="empty"><div class="big">🔍</div>Tiketi haipatikani. <a href="#/malalamiko">Rudi orodha</a></div>`;
+  const owner=userById(c.assignedToId);
+  const net=c.grossSeconds?Math.round(c.grossSeconds-c.pausedSeconds):null;
+  const acts=c.actions.slice().reverse().map(a=>`<li>
+     <div class="t-when">${fmtDT(a.ts)}</div>
+     <span class="t-act">${esc(a.action)}</span> — ${esc(a.actor)}
+     ${a.note?`<br><span class="mini">${esc(a.note)}</span>`:""}
+     ${a.reason?`<br><small><b>Sababu:</b> ${esc(a.reason)}</small>`:""}</li>`).join("");
+  const vs=c.verifications.map(v=>`<div class="alert-card INFO" style="margin:.4rem 0">
+     <b>${v.confirmed?"✅ Imethibitishwa":"❌ Imekataliwa"}</b> — ${esc(L.vmethod[v.method]||v.method)}
+     <p class="mini">${esc(v.by)}: ${esc(v.notes||"—")}</p><small>${fmtDT(v.ts)}</small></div>`).join("");
+  const vault=c.vaultRef&&DB.vault[c.vaultRef]?(()=>{
+    const vv=DB.vault[c.vaultRef];
+    return vv.unlocked?`🔓 ${esc(vv.name)} (${esc(vv.phone)})`
+      :`🔒 ${c.vaultRef} — taarifa za PII zimefichwa <button class="btn ghost sm" onclick="A.unlockVault('${c.vaultRef}',${c.id})">Fungua (kitaifa tu)</button>`;})()
+    :`<span class="mini">Hakuna (bila jina / jenerali)</span>`;
+  let buttons="";
+  if(OPEN_STATES.includes(c.status))
+    buttons+=`<button class="btn" onclick="A.assign(${c.id})">👥 Kabidhi (Assign)</button>`;
+  if(c.status==="IN_PROGRESS")
+    buttons+=`<button class="btn gold" onclick="A.outcome(${c.id})">📤 Toa Matokeo</button>`;
+  if(c.status==="PENDING_VERIFICATION")
+    buttons+=`<button class="btn" onclick="A.verify(${c.id})">🔎 Thibitisha Matokeo</button>`;
+  if(c.status==="CLOSED_VERIFIED")
+    buttons+=`<button class="btn danger" onclick="A.reopen(${c.id})">↩️ Fungua Upya</button>`;
+  if(c.status==="IN_PROGRESS"&&!c.clockPaused)
+    buttons+=`<button class="btn ghost" onclick="A.pauseClock(${c.id})">⏸ Simamisha Saa</button>`;
+  if(c.status==="IN_PROGRESS"&&c.clockPaused)
+    buttons+=`<button class="btn ghost" onclick="A.resumeClock(${c.id})">▶️ Endeleza Saa</button>`;
+  return`
+  <div class="view-head"><div class="grow">
+    <a class="mini" href="#/malalamiko">← Malalamiko yote</a>
+    <h1 class="ref">${c.reference} — ${esc(c.title)}</h1></div>
+    <div class="view-actions">${buttons}</div></div>
+  <div class="grid two">
+    <div class="card"><h3>Taarifa za Tiketi</h3>
+      <dl class="kv">
+        <dt>Kichwa</dt><dd><b>${esc(c.title)}</b></dd>
+        <dt>Maelezo</dt><dd>${esc(c.description)}</dd>
+        <dt>Kategoria</dt><dd>${esc(L.cat[c.category])}${c.routedTo?` <span class="badge b-neu">→ ${esc(c.routedTo)}</span>`:""}</dd>
+        <dt>Eneo</dt><dd>${esc(areaPath(c.areaId))}</dd>
+        <dt>Njia</dt><dd>${esc(L.ch[c.channel]||c.channel)}</dd>
+        <dt>Kipaumbele</dt><dd>${badge(c.priority,L.prio)}</dd>
+        <dt>Hali</dt><dd>${badge(c.status,L.status)}</dd>
+        <dt>Mmiliki</dt><dd>${owner?esc(owner.name)+` <small>(${esc(L.role[owner.role])})</small>`:"— bado —"}</dd>
+        <dt>Mlalamikaji</dt><dd>${c.isAnonymous?"Huru (bila jina)":vault}</dd>
+        <dt>Ilipokelewa</dt><dd>${fmtDT(c.createdAt)}</dd>
+      </dl></div>
+    <div class="card"><h3>Saa ya SLA (Gross / Net)</h3>
+      <dl class="kv">
+        <dt>Deadline</dt><dd>${fmtDT(c.deadlineAt)} ${c.deadlineAt&&daysUntil(c.deadlineAt)<0?`<span class="badge b-RED">IMEPITA ${-daysUntil(c.deadlineAt)}s</span>`:c.status!=="CLOSED_VERIFIED"?`<span class="badge b-GREEN">siku ${daysUntil(c.deadlineAt)}</span>`:""}</dd>
+        <dt>Jibu la kwanza</dt><dd>${c.firstResponseAt?fmtDT(c.firstResponseAt):"— bado —"}</dd>
+        <dt>Saa zilizosimama</dt><dd>${c.clockPaused?"⏸ IMESIMAMA":Math.round(c.pausedSeconds/60)+" dakika"}</dd>
+        <dt>Muda wa jumla (gross)</dt><dd>${c.grossSeconds?Math.round(c.grossSeconds/HOUR)+" saa":c.status!=="CLOSED_VERIFIED"?Math.round((NOW()-c.createdAt)/HOUR)+" saa (inaendelea)":"—"}</dd>
+        <dt>Muda halisi (net)</dt><dd>${net?Math.round(net/HOUR)+" saa":"—"}</dd>
+        <dt>Kufunguliwa upya</dt><dd>mara ${c.reopenCount}</dd>
+        <dt>Deadline ya uthibitisho</dt><dd>${c.verificationDeadlineAt?fmtDT(c.verificationDeadlineAt):"—"}${c.independentReviewDue?` <span class="badge b-SOFT">→ Mkaguzi Huru</span>`:""}</dd>
+      </dl>
+      ${c.status==="PENDING_VERIFICATION"?`<div class="pill-note blue">Matokeo yametolewa. Kwa siku ${DB.settings.verificationTimeoutDays} bila uthibitisho, kesi inaenda kwa mkaguzi huru —haitafungwa kimya.</div>`:""}
+      ${c.status==="RECEIVED"?`<div class="pill-note">Inasubiri kukabidhiwa (assign). Deadline imewekwa kulingana na kipaumbele: Dharura siku ${DB.settings.slaDays.EMERGENCY}, Kubwa siku ${DB.settings.slaDays.HIGH}, Kawaida siku ${DB.settings.slaDays.NORMAL}.</div>`:""}
+    </div></div>
+  <div class="grid two">
+    <div class="card"><h3>Historia ya Matukio</h3><ul class="timeline">${acts||"<li>Hakuna matukio.</li>"}</ul></div>
+    <div class="card"><h3>Uthibitisho</h3>${vs||`<div class="empty"><div class="big">🔎</div>Hakuna uthibitisho bado.<br><small>Tiketi haitajifunga yenyewe.</small></div>`}</div>
+  </div>`;
+}
+/* ── Fomu & hatua za tiketi ── */
+A.newComplaint=()=>{
+  const cats=Object.entries(L.cat).map(([v,t])=>`<option value="${v}">${t}</option>`).join("");
+  const chs=Object.entries(L.ch).map(([v,t])=>`<option value="${v}">${t}</option>`).join("");
+  const prios=Object.entries(L.prio).map(([v,t])=>`<option value="${v}">${t}</option>`).join("");
+  openModal("Lalamiko Jipya",`
+    <form class="frm-grid" onsubmit="return false" id="f-new">
+      <label class="frm">Kichwa<input id="f-title" required maxlength="200" placeholder="Mf: Hakuna maji ya kunywa kijijini"></label>
+      <label class="frm">Kategoria<select id="f-cat">${cats}</select></label>
+      <label class="frm">Eneo (kijiji)<select id="f-area">${villageOpts()}</select></label>
+      <label class="frm">Njia<select id="f-ch">${chs}</select></label>
+      <label class="frm">Kipaumbele<select id="f-prio">${prios}</select></label>
+      <label class="frm">Jina la mlalamikaji<input id="f-name" placeholder="Mama Asha"></label>
+      <label class="frm">Simu<input id="f-phone" placeholder="+2557…"></label>
+      <label class="frm full">Maelezo<textarea id="f-desc" required placeholder="Eleza tatizo…"></textarea></label>
+    </form>`,
+    `<button class="btn ghost" onclick="A.closeModal()">Ghaira</button>
+     <button class="btn" onclick="A.saveComplaint()">Tuma Lalamiko</button>`);
+  $("#f-ch").onchange=()=>{const v=$("#f-ch").value;$("#f-title").placeholder=v==="WHATSAPP"?"Mf: Hakuna maji ya kunywa kijiji cha Mtumba":"";};
+};
+A.saveComplaint=()=>{
+  const title=$("#f-title").value.trim(),desc=$("#f-desc").value.trim();
+  if(!title||!desc){toast("Jaza kichwa na maelezo.","warn");return;}
+  const name=$("#f-name").value.trim(),phone=$("#f-phone").value.trim();
+  let ref=null;
+  if(name||phone){ref="VAULT-"+String(Object.keys(DB.vault).length+1).padStart(3,"0");
+    DB.vault[ref]={name:name||"—",phone:phone||"—",unlocked:false};}
+  const c=createComplaint({title,description:desc,category:$("#f-cat").value,areaId:Number($("#f-area").value),
+    channel:$("#f-ch").value,priority:$("#f-prio").value,vaultRef:ref});
+  closeModal();toast(`${c.reference} imepokelewa${c.routedTo?` na kuelezwa → ${c.routedTo}`:""}.`);
+  go("#/malalamiko/"+c.id);route();};
+A.assign=id=>{const c=DB.complaints.find(x=>x.id===id);
+  openModal("Kabidhi Tiketi — "+c.reference,`
+   <p class="mini">Mmiliki mmoja, hatua moja, deadline moja. Hali inaenda <b>IN_PROGRESS</b>.</p>
+   <form class="frm-grid"><label class="frm">Mmiliki (owner)<select id="f-owner">${staffOpts(c.assignedToId)}</select></label></form>`,
+   `<button class="btn ghost" onclick="A.closeModal()">Ghaira</button><button class="btn" onclick="A.doAssign(${id})">Kabidhi</button>`);};
+A.doAssign=id=>{const c=DB.complaints.find(x=>x.id===id);
+  try{assignComplaint(c,Number($("#f-owner").value));closeModal();toast("Imekabidhiwa — hali: IN_PROGRESS.");}
+  catch(e){toast(e.message,"err");return;}
+  route();};
+A.outcome=id=>{const c=DB.complaints.find(x=>x.id===id);
+  openModal("Toa Matokeo — "+c.reference,`
+   <p class="mini">Matokeo hayaendi moja kwa moja kwenye CLOSED — kwanza uthibitisho wa raia/VTN/mkaguzi huru.</p>
+   <form class="frm-grid"><label class="frm full">Matokeo ya kazi iliyofanyika
+   <textarea id="f-outcome" required placeholder="Mf: Mabomba yanarekebishwa na maji yatarudi kesho asubuhi."></textarea></label></form>`,
+   `<button class="btn ghost" onclick="A.closeModal()">Ghaira</button><button class="btn gold" onclick="A.doOutcome(${id})">Wasilisha Matokeo</button>`);};
+A.doOutcome=id=>{const c=DB.complaints.find(x=>x.id===id);const txt=$("#f-outcome").value.trim();
+  if(!txt){toast("Andika matokeo kwanza.","warn");return;}
+  try{submitOutcome(c,txt);}catch(e){toast(e.message,"err");return;}
+  closeModal();toast("Matokeo umewasilishwa — hali: PENDING_VERIFICATION.");route();};
+A.verify=id=>{const c=DB.complaints.find(x=>x.id===id);
+  const ms=Object.entries(L.vmethod).map(([v,t])=>`<option value="${v}">${t}</option>`).join("");
+  openModal("Thibitisha Matokeo — "+c.reference,`
+   ${c.priority==="HIGH"?`<div class="pill-note">⚠️ Kesi ya HIGH hufungwa na <b>Village Truth Network</b> au <b>mkaguzi huru</b> tu — sio uthibitisho wa mzazi pekeake.</div>`:""}
+   <form class="frm-grid">
+     <label class="frm">Njia ya uthibitisho<select id="f-method">${ms}</select></label>
+     <label class="frm">Matokeo<select id="f-conf"><option value="1">✅ Yamekamilika — funga</option><option value="0">❌ Hayajakamilika — rudi kazini</option></select></label>
+     <label class="frm">Anayethibitisha<input id="f-verifier" value="${esc(ME.name)}" required></label>
+     <label class="frm full">Maelezo<textarea id="f-vnotes" placeholder="Maoni ya uthibitisho…"></textarea></label>
+   </form>`,
+   `<button class="btn ghost" onclick="A.closeModal()">Ghaira</button><button class="btn" onclick="A.doVerify(${id})">Thibitisha</button>`);};
+A.doVerify=id=>{const c=DB.complaints.find(x=>x.id===id);
+  try{verifyComplaint(c,$("#f-method").value,$("#f-conf").value==="1",$("#f-verifier").value.trim()||ME.name,$("#f-vnotes").value.trim());}
+  catch(e){toast(e.message,"err");return;}
+  closeModal();toast(c.status==="CLOSED_VERIFIED"?"Imefungwa kwa uthibitisho ✅":"Imekataliwa — inarudi IN_PROGRESS.");route();};
+A.reopen=id=>{const c=DB.complaints.find(x=>x.id===id);
+  openModal("Fungua Upya — "+c.reference,`
+   <div class="pill-note red">Kufunguliwa upya kunahifadhi historia yote — kufunga hakufuti matukio.</div>
+   <form class="frm-grid"><label class="frm full">Sababu ya kufungua upya<textarea id="f-reason" required></textarea></label></form>`,
+   `<button class="btn ghost" onclick="A.closeModal()">Ghaira</button><button class="btn danger" onclick="A.doReopen(${id})">Fungua Upya</button>`);};
+A.doReopen=id=>{const c=DB.complaints.find(x=>x.id===id);const r=$("#f-reason").value.trim();
+  if(!r){toast("Sababu inahitajika.","warn");return;}
+  try{reopenComplaint(c,r);}catch(e){toast(e.message,"err");return;}
+  closeModal();toast("Imefunguliwa upya — hali: REOPENED.");route();};
+A.pauseClock=id=>{const c=DB.complaints.find(x=>x.id===id);
+  openModal("Simamisha Saa ya SLA — "+c.reference,`
+   <div class="pill-note">Kusimamisha saa kunahitaji <b>sababu ya maandishi</b> na <b>msimamizi asiye mmiliki</b> wa tiketi. Gross na net zinahifadhiwa zote.</div>
+   <form class="frm-grid">
+     <label class="frm">Msimamizi (≠ mmiliki)<select id="f-sup">${staffOpts(c.assignedToId)}</select></label>
+     <label class="frm full">Sababu<textarea id="f-preason" required></textarea></label></form>`,
+   `<button class="btn ghost" onclick="A.closeModal()">Ghaira</button><button class="btn" onclick="A.doPause(${id})">Simamisha</button>`);};
+A.doPause=id=>{const c=DB.complaints.find(x=>x.id===id);
+  const supId=Number($("#f-sup").value),reason=$("#f-preason").value.trim();
+  if(!reason){toast("Sababu ya maandishi inahitajika.","warn");return;}
+  if(supId===c.assignedToId){toast("Supervisor lazima awe tofauti na mmiliki wa tiketi.","err");return;}
+  c.clockPaused=true;c.updatedAt=NOW();
+  c.actions.push({ts:NOW(),actor:userById(supId)?.name||"Supervisor",action:"PAUSE_CLOCK",reason});
+  recordAudit("supervisor:"+(userById(supId)?.name||""),"CLOCK_PAUSED","complaint",c.id,{reason});
+  save();closeModal();toast("Saa imesimamishwa ⏸ (sababu imehifadhiwa).");route();};
+A.resumeClock=id=>{const c=DB.complaints.find(x=>x.id===id);
+  c.clockPaused=false;c.updatedAt=NOW();
+  c.actions.push({ts:NOW(),actor:ME.name,action:"RESUME_CLOCK",note:""});
+  recordAudit(`${ME.role}:${ME.name}`,"CLOCK_RESUMED","complaint",c.id,{});
+  save();toast("Saa inaendelea ▶️");route();};
+A.unlockVault=(ref,cid)=>{
+  if(!["ADMIN","NATIONAL_OFFICER","AUDITOR"].includes(ME.role)){
+    toast("Taarifa za PII zinawekwa chini ya funguo za kitaifa tu. ("+L.role[ME.role]+" hana kibali — demo.)","err");return;}
+  const v=DB.vault[ref];if(!v)return;
+  v.unlocked=true;v.unlockedAt=NOW();v.unlockedBy=ME.name;
+  recordAudit(`${ME.role}:${ME.name}`,"VAULT_UNLOCKED","vault",null,{ref});
+  save();toast("Vault imefunguliwa — kitendo kimeingizwa kwenye audit chain.");route();};
+/* ═══════════════ 11. Miradi (Sehemu 7) ═══════════════ */
+function projectCard(p){
+  const gap=moneyWorkGap(p),sp=spendPct(p);
+  const red=gap>=DB.settings.moneyWorkGapThreshold&&sp>=50;
+  const fbAvg=p.feedbacks.length?Math.round(p.feedbacks.reduce((a,f)=>a+f.rating,0)/p.feedbacks.length*10)/10:null;
+  return`<div class="card ${red?"flat":""}" ${red?'style="border-left:4px solid var(--red)"':""}>
+    <div style="display:flex;gap:.6rem;align-items:flex-start;flex-wrap:wrap">
+      <div style="flex:1;min-width:200px"><span class="ref">${esc(p.code)}</span> <b>${esc(p.name)}</b>
+        <br><small>📍 ${esc(areaName(p.areaId))} · ${esc(p.contractor||"—")} · ${esc(p.fundingSource||"—")}</small></div>
+      ${badge(p.status,L.pstat)}</div>
+    <div class="kv" style="grid-template-columns:150px 1fr">
+      <dt>Bajeti</dt><dd>${fmtTZS(p.budget)}</dd>
+      <dt>Matumizi</dt><dd>${fmtTZS(p.expenditure)} <b>(${pct(sp)})</b></dd>
+      <dt>Kazi iliyothibitishwa</dt><dd><div class="bar"><i style="width:${Math.min(p.physicalProgress,100)}%"></i></div> ${pct(p.physicalProgress)}</dd>
+      <dt>Tofauti (fedha − kazi)</dt><dd>${gap>0?`<span class="badge ${red?"b-RED":"b-SOFT"}">${gap} pts</span>`:`<span class="badge b-GREEN">${gap} pts</span>`}
+        ${red?` <small>⚠️ fedha zikitangulia kazi — mwaliko wa ukaguzi</small>`:""}</dd>
+      <dt>Ukomo wa kukamilisha</dt><dd>${fmtDate(p.plannedCompletion)}</dd>
+      <dt>Uwazi</dt><dd>${badge(p.transparencyLevel,L.trans)}</dd>
+      <dt>Maoni ya raia</dt><dd>${fbAvg?`<span class="stars">★</span> ${fbAvg}/5 (${p.feedbacks.length} maoni)`:"— bado —"}</dd>
+      <dt>Ushahidi (picha+GPS+SHA-256)</dt><dd>${DB.evidence.filter(e=>e.projectId===p.id).length} ·
+        <small>maisha ya ushahidi: siku ${DB.settings.evidenceExpiryDays} (anti-gaming)</small></dd>
+    </div>
+    ${p.milestones.length?`<div class="mini" style="margin-top:.4rem"><b>Milestones:</b> ${p.milestones.map(m=>`<span class="badge ${m.completedAt?"b-COMPLETED":(m.dueDate&&m.dueDate<NOW()?"b-REOPENED":"b-PLANNED")}">${esc(m.name)}${m.completedAt?" ✓":m.dueDate&&m.dueDate<NOW()?" (IMEPITA)":""}</span>`).join(" ")}</div>`:""}
+    <div style="display:flex;gap:.45rem;flex-wrap:wrap;margin-top:.75rem">
+      <button class="btn sec sm" onclick="A.updateProgress(${p.id})">📷 Sasa maendeleo (ushahidi lazima)</button>
+      <button class="btn ghost sm" onclick="A.feedback(${p.id})">💬 Toa maoni (raia)</button>
+      <button class="btn ghost sm" onclick="A.pol(${p.id})">🫀 Proof-of-Life</button></div></div>`;}
+register("miradi",{title:"Miradi — Fedha dhidi ya Kazi",sub:"Kila maendeleo yanahitaji picha + GPS + SHA-256 (ushahidi unao muda wa kuisha)",
+render(){
+  return`<div class="view-head"><div class="grow"><h1>Miradi</h1>
+    <p>Mradi uliotumia ${pct(80)} ya fedha wenye ${pct(30)} ya kazi iliyothibitishwa unaibua red-flag review — mwaliko wa ukaguzi, sio shtaka.</p></div>
+    <div class="view-actions"><button class="btn" onclick="A.newProject()">＋ Mradi Mpya</button></div></div>
+  <div class="grid two">${DB.projects.map(projectCard).join("")||`<div class="empty">Hakuna miradi.</div>`}</div>`}});
+A.newProject=()=>{
+  const pstats=Object.entries(L.pstat).map(([v,t])=>`<option value="${v}">${t}</option>`).join("");
+  const trans=Object.entries(L.trans).map(([v,t])=>`<option value="${v}">${t}</option>`).join("");
+  openModal("Mradi Mpya",`<form class="frm-grid">
+    <label class="frm">Code<input id="p-code" value="PRJ-2026-00${DB.projects.length+1}" required></label>
+    <label class="frm">Jina<input id="p-name" required placeholder="Mf: Ujenzi wa madarasa 3"></label>
+    <label class="frm">Eneo<select id="p-area">${villageOpts()}</select></label>
+    <label class="frm">Hali<select id="p-status">${pstats}</select></label>
+    <label class="frm">Bajeti (TSh)<input id="p-budget" type="number" min="0" value="100000000"></label>
+    <label class="frm">Matumizi (TSh)<input id="p-expend" type="number" min="0" value="0"></label>
+    <label class="frm">Kazi iliyothibitishwa %<input id="p-progress" type="number" min="0" max="100" value="0"></label>
+    <label class="frm">Mkandarasi<input id="p-contractor" placeholder="Kampuni…"></label>
+    <label class="frm">Chanzo cha fedha<input id="p-funding" placeholder="LGDG / RWSSP…"></label>
+    <label class="frm">Ukomo wa kukamilisha<input id="p-completion" type="date" value="${new Date(NOW()+90*DAY).toISOString().slice(0,10)}"></label>
+    <label class="frm">Ngazi ya uwazi<select id="p-trans">${trans}</select></label>
+    <label class="frm full">Maelezo mafupi<textarea id="p-desc"></textarea></label></form>`,
+    `<button class="btn ghost" onclick="A.closeModal()">Ghaira</button><button class="btn" onclick="A.saveProject()">Hifadhi</button>`);};
+A.saveProject=()=>{
+  const code=$("#p-code").value.trim(),name=$("#p-name").value.trim();
+  if(!code||!name){toast("Code na jina vinahitajika.","warn");return;}
+  DB.projects.push({id:uid(DB.projects),code,name,areaId:Number($("#p-area").value),status:$("#p-status").value,
+    budget:Number($("#p-budget").value)||0,expenditure:Number($("#p-expend").value)||0,
+    physicalProgress:Math.min(100,Math.max(0,Number($("#p-progress").value)||0)),
+    contractor:$("#p-contractor").value.trim(),fundingSource:$("#p-funding").value.trim(),
+    responsibleOfficerId:ME.id,plannedCompletion:new Date($("#p-completion").value).getTime()||null,
+    transparencyLevel:$("#p-trans").value,createdAt:NOW(),updatedAt:NOW(),milestones:[],feedbacks:[],pol:[]});
+  recordAudit(`${ME.role}:${ME.name}`,"PROJECT_CREATED","project",DB.projects[DB.projects.length-1].id,{code});
+  save();closeModal();toast("Mradi umehifadhiwa.");route();};
+A.updateProgress=id=>{const p=DB.projects.find(x=>x.id===id);
+  openModal("Sasisha Maendeleo — "+esc(p.name),`
+   <div class="pill-note blue">Maendeleo ya kimwili yanahitaji <b>picha/video yenye GPS</b>. Ushahidi una muda wa siku ${DB.settings.evidenceExpiryDays} — hati ya zamani inakataliwa (anti-gaming).</div>
+   <form class="frm-grid">
+     <label class="frm">Kazi iliyothibitishwa %<input id="u-progress" type="number" min="0" max="100" value="${p.physicalProgress}"></label>
+     <label class="frm">Matumizi sasa (TSh)<input id="u-expend" type="number" min="0" value="${p.expenditure}"></label>
+     <label class="frm">Aina ya ushahidi<select id="u-kind"><option value="PHOTO">Picha</option><option value="VIDEO">Video</option><option value="RECEIPT">Risiti</option></select></label>
+     <label class="frm">GPS lat<input id="u-lat" type="number" step="0.0001" value="-6.1630"></label>
+     <label class="frm">GPS lon<input id="u-lon" type="number" step="0.0001" value="35.7516"></label>
+     <label class="frm full">Maelezo ya picha<textarea id="u-ctx" placeholder="Mf: Picha ya msingi umaliziwa…"></textarea></label></form>`,
+   `<button class="btn ghost" onclick="A.closeModal()">Ghaira</button><button class="btn" onclick="A.doUpdateProgress(${id})">Wasilisha na Ushahidi</button>`);};
+A.doUpdateProgress=id=>{const p=DB.projects.find(x=>x.id===id);
+  const kind=$("#u-kind").value,lat=Number($("#u-lat").value),lon=Number($("#u-lon").value);
+  if((kind==="PHOTO"||kind==="VIDEO")&&(!lat||!lon)){toast("Picha/video lazima iwe na GPS (lat/lon).","err");return;}
+  if(!$("#u-ctx").value.trim()){toast("Maelezo ya ushahidi yanahitajika.","warn");return;}
+  const t=NOW();
+  const ev={id:uid(DB.evidence),projectId:p.id,kind,fileHash:sha256Text(kind+$("#u-ctx").value+lat+lon+t),
+    lat,lon,capturedAt:t,usableUntil:t+DB.settings.evidenceExpiryDays*DAY,context:$("#u-ctx").value.trim(),by:ME.name};
+  DB.evidence.push(ev);
+  p.physicalProgress=Math.min(100,Math.max(0,Number($("#u-progress").value)||0));
+  p.expenditure=Number($("#u-expend").value)||0;p.updatedAt=t;
+  recordAudit(`${ME.role}:${ME.name}`,"PROGRESS_UPDATED","project",p.id,{progress:p.physicalProgress,evidence:ev.fileHash.slice(0,16)+"…"});
+  const gap=moneyWorkGap(p);
+  if(gap>=DB.settings.moneyWorkGapThreshold&&spendPct(p)>=50&&!alertExists("MONEY_WORK_MISMATCH","project",p.id)){
+    mkAlert({alertType:"MONEY_WORK_MISMATCH",severity:"RED",title:`Fedha zikitangulia kazi: ${p.name}`,
+      message:`Mradi ${p.code}: ${pct(spendPct(p))} ya fedha imetumika lakini ${pct(p.physicalProgress)} pekee ya kazi imethibitishwa (tofauti ${gap} points). Huu ni mwaliko wa ukaguzi, sio shtaka — jukumu la wataalamu husika.`,
+      entity:"project",entityId:p.id,areaId:p.areaId});
+    recordAudit("system:rules","MONEY_WORK_ALERT","project",p.id,{gap,spent_pct:spendPct(p),progress:p.physicalProgress});
+    toast("RED FLAG: fedha "+pct(spendPct(p))+" vs kazi "+pct(p.physicalProgress)+" — mwaliko wa ukaguzi umeundwa.","warn");}
+  else toast("Maendeleo yamesasishwa na ushahidi (SHA-256) umehifadhiwa.");
+  save();closeModal();route();};
+A.feedback=id=>{const p=DB.projects.find(x=>x.id===id);
+  openModal("Maoni ya Mradi — "+esc(p.name),`<form class="frm-grid">
+    <label class="frm">Kadirio (1–5)<select id="fb-rating">${[5,4,3,2,1].map(n=>`<option value="${n}">${"★".repeat(n)} (${n})</option>`).join("")}</select></label>
+    <label class="frm full">Maoni<textarea id="fb-comment" placeholder="Mf: Kazi inaendelea vizuri kwa sasa."></textarea></label></form>`,
+    `<button class="btn ghost" onclick="A.closeModal()">Ghaira</button><button class="btn" onclick="A.doFeedback(${id})">Tuma Maoni</button>`);};
+A.doFeedback=id=>{const p=DB.projects.find(x=>x.id===id);
+  p.feedbacks.push({ts:NOW(),rating:Number($("#fb-rating").value),comment:$("#fb-comment").value.trim(),by:ME.name});
+  p.updatedAt=NOW();save();closeModal();toast("Maoni ya raia yamerekodiwa.");route();};
+A.pol=id=>{const p=DB.projects.find(x=>x.id===id);
+  openModal("Proof-of-Life Check — "+esc(p.name),`
+   <div class="pill-note">Ukaguzi wa bahati nasibu miezi 6–12 baada ya kukabidhiwa: huduma bado inafanya kazi?</div>
+   <form class="frm-grid">
+    <label class="frm">Bado inafanya kazi?<select id="pol-ok"><option value="1">✅ Ndiyo</option><option value="0">❌ Hapana</option></select></label>
+    <label class="frm">Walioulizwa<input id="pol-resp" type="number" min="1" value="5"></label>
+    <label class="frm full">Maelezo<textarea id="pol-note"></textarea></label></form>`,
+   `<button class="btn ghost" onclick="A.closeModal()">Ghaira</button><button class="btn" onclick="A.doPol(${id})">Hifadhi Ukaguzi</button>`);};
+A.doPol=id=>{const p=DB.projects.find(x=>x.id===id);
+  p.pol.push({ts:NOW(),stillWorking:$("#pol-ok").value==="1",respondents:Number($("#pol-resp").value)||1,note:$("#pol-note").value.trim()});
+  recordAudit(`${ME.role}:${ME.name}`,"PROOF_OF_LIFE","project",p.id,{still_working:$("#pol-ok").value==="1"});
+  save();closeModal();toast("Proof-of-Life umerekodiwa.");route();};
+
+/* ═══════════════ 12. Radari ya Tahadhari (Sehemu 10) ═══════════════ */
+let AF={status:"OPEN",sev:""};
+function alertList(){
+  const list=DB.alerts.filter(a=>(!AF.status||a.status===AF.status)&&(!AF.sev||a.severity===AF.sev))
+    .sort((a,b)=>(b.severity==="RED")-(a.severity==="RED")||(b.detectedAt-a.detectedAt));
+  return list.map(a=>{let btns="";
+    if(a.status==="OPEN")btns=`<button class="btn ghost sm" onclick="A.reviewAlert(${a.id})">👀 Anza Kukagua</button>`;
+    if(a.status==="UNDER_REVIEW")btns=`<button class="btn gold sm" onclick="A.decideAlert(${a.id})">⚖️ Toa Maamuzi</button>`;
+    return alertCard(a,false,btns);}).join("")
+    ||`<div class="empty"><div class="big">🛡️</div>Hakuna tahadhari kwenye kichungi hiki.</div>`;}
+register("tahadhari",{title:"Radari ya Tahadhari",sub:"Kila alert inahitaji maamuzi ya maandishi ya mkaguzi — mwaliko, sio shtaka",
+render(){
+  return`<div class="view-head"><div class="grow"><h1>Radari ya Tahadhari</h1>
+    <p>Vipimo (deterministic rules — tabaka la AI linaweza kuongezwa baadaye): kijiji kimenyama, SLA imepita, tofauti ya mbolea, kitabu cha wageni hakijatumwa, fedha dhidi ya kazi, ripoti rudufu ya mali, na muda wa uthibitisho umepita.</p></div>
+    <div class="view-actions"><button class="btn gold" onclick="A.runRadar()">⚡ Anza Vipimo Vyote</button></div></div>
+  <div class="chips">
+    ${["OPEN","UNDER_REVIEW","RESOLVED","DISMISSED",""].map(s=>`<button class="chip ${AF.status===s?"on":""}" onclick="AF.status='${s}';refreshA()">${s?esc(L.astat[s]):"Zote"}</button>`).join("")}
+    <span style="width:.6rem"></span>
+    ${["RED","SOFT","INFO",""].map(s=>`<button class="chip ${AF.sev===s?"on":""}" onclick="AF.sev='${s}';refreshA()">${s||"Ukali wote"}</button>`).join("")}</div>
+  <div id="a-list">${alertList()}</div>`}});
+function refreshA(){const el=$("#a-list");if(el)el.innerHTML=alertList();}
+A.runRadar=()=>{const res=runDetection();const n=res.total_created;
+  toast(n?`Radari: tahadhari ${n} mpya zimeundwa.`:"Radari: hakuna kipyo kipya (zote zipo au zimesuluhishwa).");
+  route();};
+A.reviewAlert=id=>{const a=DB.alerts.find(x=>x.id===id);a.status="UNDER_REVIEW";a.reviewedBy=ME.name;
+  recordAudit(`${ME.role}:${ME.name}`,"ALERT_UNDER_REVIEW","alert",a.id,{alert_type:a.alertType});
+  save();toast("Ukaguzi umeanza — maamuzi ya maandishi yanahitajika.");refreshA();updateCounts();};
+A.decideAlert=id=>{const a=DB.alerts.find(x=>x.id===id);
+  openModal("Maamuzi ya Mkaguzi — "+esc(a.title),`
+   <p class="mini">${esc(a.message)}</p>
+   <form class="frm-grid">
+    <label class="frm">Maamuzi<select id="d-decision"><option value="RESOLVED">✅ Imetatuliwa</option><option value="DISMISSED">⏹️ Imekataliwa (haikuwa jambo)</option></select></label>
+    <label class="frm full">Sababu ya maandishi (inahitajika)<textarea id="d-note" required></textarea></label></form>`,
+   `<button class="btn ghost" onclick="A.closeModal()">Ghaira</button><button class="btn" onclick="A.doDecide(${id})">Hifadhi Maamuzi</button>`);};
+A.doDecide=id=>{const a=DB.alerts.find(x=>x.id===id);const note=$("#d-note").value.trim();
+  if(!note){toast("Maamuzi ya maandishi ni lazima — AI haitumui peke yake.","warn");return;}
+  a.status=$("#d-decision").value;a.decisionNote=note;a.reviewedBy=ME.name;
+  recordAudit(`${ME.role}:${ME.name}`,"ALERT_"+a.status,"alert",a.id,{decision:note.slice(0,200)});
+  save();closeModal();toast("Maamuzi yamehifadhiwa kwenye audit chain.");refreshA();updateCounts();};
+
+/* ═══════════════ 13. Maeneo — Ngazi Tano (Sehemu 4) ═══════════════ */
+function areaCounts(id){
+  const ids=descendants(id);
+  const complaints=DB.complaints.filter(c=>ids.includes(c.areaId));
+  const projects=DB.projects.filter(p=>ids.includes(p.areaId));
+  const openAlerts=DB.alerts.filter(a=>a.status==="OPEN"&&ids.includes(a.areaId));
+  return{complaints:complaints.filter(c=>c.status!=="CLOSED_VERIFIED").length,
+    complaintsAll:complaints.length,projects:projects.length,
+    red:projects.filter(p=>moneyWorkGap(p)>=DB.settings.moneyWorkGapThreshold&&spendPct(p)>=50).length,
+    alerts:openAlerts.length};}
+function areaNode(a,depth=0){
+  const c=areaCounts(a.id);
+  const kids=DB.areas.filter(x=>x.parentId===a.id);
+  return`<div class="area-node" style="margin-left:${depth*0}">
+    <div style="display:flex;gap:.5rem;align-items:center;flex-wrap:wrap">
+      <span class="badge b-neu">${esc(L.level[a.level])}</span>
+      <b>${esc(a.name)}</b> <small class="ref">${esc(a.code)}</small>
+      <span style="flex:1"></span>
+      <span class="mini">📨 wazi ${c.complaints} · 🏗️ ${c.projects}${c.red?` <span class="badge b-RED">${c.red} red flag</span>`:""} · 🚨 ${c.alerts}</span>
+      <button class="btn ghost sm" onclick="A.picture(${a.id})">📸 Sekunde 60</button>
+    </div>
+    ${kids.length?`<div class="tree">${kids.map(k=>areaNode(k,depth+1)).join("")}</div>`:""}</div>`;}
+register("maeneo",{title:"Maeneo — Ngazi Tano",sub:"Taarifa zinapanda kwa moja kwa moja — ripoti za juu ni matokeo ya data za chini (write once, use everywhere)",
+render(){
+  return`<div class="view-head"><div class="grow"><h1>Maeneo (Ngazi Tano)</h1>
+    <p>Kijiji/Mtaa → Kata → Halmashauri → Mkoa → Kitaifa. Hakuna kurudisha ripoti mara mbili — kila ngazi ya juu inajumuisha data za ngazi ya chini.</p></div></div>
+  ${areaNode(DB.areas[0])}`}});
+A.picture=id=>{
+  const a=areaById(id);const ids=descendants(id);
+  const complaints=DB.complaints.filter(c=>ids.includes(c.areaId));
+  const projects=DB.projects.filter(p=>ids.includes(p.areaId));
+  const facilities=DB.facilities.filter(f=>ids.includes(f.areaId));
+  const assets=DB.assets.filter(x=>ids.includes(x.areaId));
+  const alerts=DB.alerts.filter(x=>x.status==="OPEN"&&ids.includes(x.areaId));
+  const today=new Date().toISOString().slice(0,10);
+  const lastUp=Math.max(NOW()-2*HOUR,...complaints.map(c=>c.updatedAt||0),...projects.map(p=>p.updatedAt||0));
+  const f=freshness(lastUp);
+  openModal("📸 Picha ya Sekunde 60 — "+esc(a.name),`
+   <dl class="kv">
+     <dt>Eneo</dt><dd>${esc(areaPath(a.id))} — ${esc(L.level[a.level])}</dd>
+     <dt>Malalamiko</dt><dd>Wazi <b>${complaints.filter(c=>c.status!=="CLOSED_VERIFIED").length}</b> · Yote ${complaints.length} · Imethibitishwa kufungwa ${complaints.filter(c=>c.status==="CLOSED_VERIFIED").length}</dd>
+     <dt>Miradi</dt><dd>${projects.map(p=>`${esc(p.code)}: fedha ${pct(spendPct(p))} vs kazi ${pct(p.physicalProgress)} ${moneyWorkGap(p)>=DB.settings.moneyWorkGapThreshold&&spendPct(p)>=50?'<span class="badge b-RED">GAP</span>':""}`).join("<br>")||"—"}</dd>
+     <dt>Huduma (leo)</dt><dd>${facilities.map(fl=>{const r=DB.serviceReports.find(s=>s.facilityId===fl.id&&s.date===today);
+       return`${esc(fl.name)}: ${r?(r.isOpen?"🟢 wazi":"🔴 imefungwa")+" · dawa "+(r.medicineAvailable?"✓":"✗")+" · maji "+(r.waterAvailable?"✓":"✗"):'<span class="badge b-GREY">GREY — hakuna ripoti</span>'}`;}).join("<br>")||"—"}</dd>
+     <dt>Mali</dt><dd>${assets.map(x=>`${esc(x.name)} — ${esc(L.acond[x.condition])}`).join("<br>")||"—"}</dd>
+     <dt>Tahadhari wazi</dt><dd>${alerts.length?alerts.map(x=>esc(x.title)).join("<br>"):"— hakuna —"}</dd>
+     <dt>Ubora wa data</dt><dd><span class="dot ${f}"></span>${f} (mara ya mwisho: ${timeAgo(lastUp)})</dd>
+   </dl>`,
+   `<button class="btn ghost" onclick="A.closeModal()">Funga</button>`);};
+
+/* ═══════════════ 14. Hali ya Huduma (6C.1) ═══════════════ */
+register("huduma",{title:"Hali ya Siku ya Huduma",sub:"Zahanati, shule, vituo — ripoti ya kila siku: wazi? wafanyakazi? dawa? maji? umeme?",
+render(){
+  const today=new Date().toISOString().slice(0,10);
+  const yn=(v,t)=>`<span class="badge ${v?"b-GREEN":"b-RED"}">${v?"✓ "+t:"✗ "+t}</span>`;
+  return`<div class="view-head"><div class="grow"><h1>Hali ya Siku ya Huduma</h1>
+    <p>Ripoti ya kila siku kutoka kwa VEO kwa kila kituo. Ikosa kuripoti siku moja — inaonekana (GREY inatengwa na KPI).</p></div>
+    <div class="view-actions"><button class="btn" onclick="A.newService()">＋ Ripoti ya Leo</button></div></div>
+  <div class="table-wrap"><table style="min-width:820px">
+   <thead><tr><th>Kituo</th><th>Aina</th><th>Eneo</th><th>Hali ya Leo</th><th>Wafanyakazi</th><th>Dawa</th><th>Maji</th><th>Umeme</th><th>Ubora</th></tr></thead>
+   <tbody>${DB.facilities.map(fl=>{const r=DB.serviceReports.find(s=>s.facilityId===fl.id&&s.date===today);
+     return`<tr><td><span class="strong">${esc(fl.name)}</span><br><small class="ref">${esc(fl.code)}</small></td>
+       <td>${esc(L.ftype[fl.type])}</td><td>${esc(areaName(fl.areaId))}</td>
+       <td>${r?(r.isOpen?'<span class="badge b-GREEN">Wazi</span>':'<span class="badge b-REOPENED">Imefungwa</span>'):'<span class="badge b-GREY">GREY</span>'}</td>
+       <td>${r?yn(r.staffPresent,""): '<span class="badge b-GREY">—</span>'}</td>
+       <td>${r?yn(r.medicineAvailable,""): '<span class="badge b-GREY">—</span>'}</td>
+       <td>${r?yn(r.waterAvailable,""): '<span class="badge b-GREY">—</span>'}</td>
+       <td>${r?yn(r.electricityAvailable,""): '<span class="badge b-GREY">—</span>'}</td>
+       <td>${r?`<span class="dot ${freshness(r.ts)}"></span>${timeAgo(r.ts)}${r.note?`<br><small>${esc(r.note)}</small>`:""}`:'<span class="badge b-GREY">Hakuna ripoti leo</span>'}</td></tr>`;}).join("")}
+   </tbody></table></div>`}});
+A.newService=()=>{
+  const fs=DB.facilities.map(f=>`<option value="${f.id}">${esc(f.name)} — ${esc(L.ftype[f.type])}</option>`).join("");
+  openModal("Ripoti ya Hali ya Huduma — Leo",`<form class="frm-grid">
+    <label class="frm">Kituo<select id="s-facility">${fs}</select></label>
+    <label class="frm">Kituo kimefunguliwa?<select id="s-open"><option value="1">Ndiyo</option><option value="0">Hapana</option></select></label>
+    <label class="frm">Wafanyakazi wapo?<select id="s-staff"><option value="1">Ndiyo</option><option value="0">Hapana</option></select></label>
+    <label class="frm">Dawa zipo?<select id="s-med"><option value="1">Ndiyo</option><option value="0">Hapana</option></select></label>
+    <label class="frm">Maji yapo?<select id="s-water"><option value="1">Ndiyo</option><option value="0">Hapana</option></select></label>
+    <label class="frm">Umeme upo?<select id="s-elec"><option value="1">Ndiyo</option><option value="0">Hapana</option></select></label>
+    <label class="frm full">Maelezo<textarea id="s-note"></textarea></label></form>`,
+   `<button class="btn ghost" onclick="A.closeModal()">Ghaira</button><button class="btn" onclick="A.saveService()">Tuma Ripoti</button>`);};
+A.saveService=()=>{
+  const today=new Date().toISOString().slice(0,10);
+  const facId=Number($("#s-facility").value);
+  let r=DB.serviceReports.find(s=>s.facilityId===facId&&s.date===today);
+  const vals={isOpen:$("#s-open").value==="1",staffPresent:$("#s-staff").value==="1",medicineAvailable:$("#s-med").value==="1",
+    waterAvailable:$("#s-water").value==="1",electricityAvailable:$("#s-elec").value==="1",note:$("#s-note").value.trim()};
+  if(r)Object.assign(r,vals,{ts:NOW(),by:ME.name});
+  else DB.serviceReports.push({id:uid(DB.serviceReports),facilityId:facId,date:today,ts:NOW(),by:ME.name,...vals});
+  recordAudit(`${ME.role}:${ME.name}`,"SERVICE_STATUS_REPORTED","facility",facId,{date:today});
+  save();closeModal();toast("Ripoti ya leo imerekodiwa.");route();};
+
+/* ═══════════════ 15. Mali Ndogondogo (6C.2) ═══════════════ */
+register("mali",{title:"Mali Ndogondogo",sub:"Maji, madaraja, vichangi — mali ya kijiji, ukaguzi wa wananchi",
+render(){
+  return`<div class="view-head"><div class="grow"><h1>Mali Ndogondogo</h1>
+    <p>Kila mali ina hali (inatumika / imevunjika / imekauka / inahitaji matengenezo). Ripoti rudufu ≥ ${DB.settings.assetReportThreshold} kutoka kwa wananchi zinaibua alert ya ukaguzi.</p></div>
+    <div class="view-actions"><button class="btn" onclick="A.newAsset()">＋ Mali Mpya</button></div></div>
+  <div class="grid three">${DB.assets.map(a=>`
+    <div class="card"><div style="display:flex;gap:.5rem;align-items:flex-start">
+      <div style="flex:1"><b>${esc(a.name)}</b><br><small class="ref">${esc(a.assetCode)}</small></div>
+      ${badge(a.condition,L.acond)}</div>
+      <dl class="kv" style="margin-top:.5rem">
+        <dt>Aina</dt><dd>${esc(L.atype[a.type])}</dd>
+        <dt>Eneo</dt><dd>${esc(areaName(a.areaId))}</dd>
+        <dt>GPS</dt><dd>${a.lat?`${a.lat}, ${a.lon}`:"—"}</dd>
+        <dt>Imethibitishwa</dt><dd><span class="dot ${freshness(a.lastVerifiedAt)}"></span>${timeAgo(a.lastVerifiedAt)}</dd>
+        <dt>Ripoti za wananchi</dt><dd>${a.reports.length}${a.reports.length?` — ya mwisho: <small>${esc(a.reports[a.reports.length-1].note)}</small>`:""}</dd></dl>
+      <div style="display:flex;gap:.4rem;margin-top:.5rem;flex-wrap:wrap">
+        <button class="btn ghost sm" onclick="A.assetReport(${a.id})">⚠️ Ripoti Uharibifu (raia)</button></div></div>`).join("")||`<div class="empty">Hakuna mali.</div>`}</div>`}});
+A.newAsset=()=>{
+  const types=Object.entries(L.atype).map(([v,t])=>`<option value="${v}">${t}</option>`).join("");
+  const conds=Object.entries(L.acond).map(([v,t])=>`<option value="${v}">${t}</option>`).join("");
+  openModal("Mali Mpya",`<form class="frm-grid">
+    <label class="frm">Jina<input id="as-name" required placeholder="Mf: Kioski ya maji Chihanga"></label>
+    <label class="frm">Code<input id="as-code" value="AST-${String(DB.assets.length+1).padStart(3,"0")}"></label>
+    <label class="frm">Aina<select id="as-type">${types}</select></label>
+    <label class="frm">Hali<select id="as-cond">${conds}</select></label>
+    <label class="frm">Eneo<select id="as-area">${villageOpts()}</select></label></form>`,
+   `<button class="btn ghost" onclick="A.closeModal()">Ghaira</button><button class="btn" onclick="A.saveAsset()">Hifadhi</button>`);};
+A.saveAsset=()=>{
+  DB.assets.push({id:uid(DB.assets),assetCode:$("#as-code").value.trim()||"AST-000",name:$("#as-name").value.trim(),
+    type:$("#as-type").value,condition:$("#as-cond").value,areaId:Number($("#as-area").value),
+    lat:null,lon:null,lastVerifiedAt:NOW(),reports:[]});
+  save();closeModal();toast("Mali imeongezwa.");route();};
+A.assetReport=id=>{const a=DB.assets.find(x=>x.id===id);
+  openModal("Ripoti Uharibifu — "+esc(a.name),`<form class="frm-grid">
+    <label class="frm">Hali niliyoyoona<select id="ar-cond">${Object.entries(L.acond).map(([v,t])=>`<option value="${v}" ${v===a.condition?"selected":""}>${t}</option>`).join("")}</select></label>
+    <label class="frm full">Maelezo<textarea id="ar-note" placeholder="Mf: Kioski yamekauka wiki mbili."></textarea></label></form>`,
+   `<button class="btn ghost" onclick="A.closeModal()">Ghaira</button><button class="btn" onclick="A.doAssetReport(${id})">Tuma Ripoti</button>`);};
+A.doAssetReport=id=>{const a=DB.assets.find(x=>x.id===id);
+  a.reports.push({ts:NOW(),by:ME.name,condition:$("#ar-cond").value,note:$("#ar-note").value.trim()});
+  a.updatedAt=NOW();
+  if(a.reports.length>=DB.settings.assetReportThreshold&&!alertExists("REPEATED_ASSET_REPORT","asset",a.id)){
+    mkAlert({alertType:"REPEATED_ASSET_REPORT",severity:"RED",title:`Ripoti rudufu: ${a.name}`,
+      message:`${a.name} (${a.assetCode}) imeripotiwa mara ${a.reports.length} na wananchi. Inahitaji ukaguzi wa mtaalam.`,
+      entity:"asset",entityId:a.id,areaId:a.areaId});
+    toast(`Alert ya RED: ripoti rudufu ${a.reports.length} zimefika — radar itaiona.`,"warn");}
+  save();closeModal();toast("Ripoti ya mwananchi imerekodiwa.");route();};
+
+/* ═══════════════ 16. Mbolea & Relefu (6C.3) ═══════════════ */
+register("mbolea",{title:"Mbolea & Relefu",sub:"Ugavi dhidi ya uthibitisho wa walipokea — tofauti ≥ 20% inaibua RED",
+render(){
+  return`<div class="view-head"><div class="grow"><h1>Mbolea na Relefu</h1>
+    <p>Kila ugavi una walioripotiwa na waliothibitisha kupokea (via USSD/SMS). Tofauti ya <b>${DB.settings.subsidyGapPct}%+</b> ni RED alert — mwaliko wa ukaguzi, sio shtaka.</p></div>
+    <div class="view-actions"><button class="btn" onclick="A.newSubsidy()">＋ Ugavi Mpya</button></div></div>
+  <div class="grid two">${DB.subsidies.map(d=>{
+    const confPct=d.recipientsReported?Math.round(d.confirmations/d.recipientsReported*1000)/10:0;
+    const gapPct=Math.round((100-confPct)*10)/10;
+    return`<div class="card" ${gapPct>=DB.settings.subsidyGapPct?'style="border-left:4px solid var(--red)"':""}>
+      <div style="display:flex;gap:.5rem;align-items:flex-start"><div style="flex:1">
+        <b>${esc(d.program)}</b><br><small>${esc(d.item)} · ${esc(L.sub[d.type])} · ${esc(areaName(d.areaId))}</small></div>
+        ${gapPct>=DB.settings.subsidyGapPct?'<span class="badge b-RED">GAP '+gapPct+'%</span>':`<span class="badge b-GREEN">GAP ${gapPct}%</span>`}</div>
+      <dl class="kv" style="margin-top:.5rem">
+        <dt>Walipangwa</dt><dd>${d.recipientsPlanned}</dd>
+        <dt>Walioripotiwa kufika</dt><dd>${d.recipientsReported}</dd>
+        <dt>Waliyathibitisha</dt><dd><div class="bar"><i style="width:${confPct}%;${confPct<80?"background:#d84a3d":""}"></i></div> ${d.confirmations} (${pct(confPct)})</dd>
+        <dt>Imesambazwa</dt><dd>${fmtDate(d.distributedAt)}</dd></dl>
+      <button class="btn sec sm" onclick="A.confirmSub(${d.id})">📲 Thibitisha kupokea (USSD)</button></div>`;}).join("")||`<div class="empty">Hakuna ugavi.</div>`}</div>`}});
+A.newSubsidy=()=>{
+  const types=Object.entries(L.sub).map(([v,t])=>`<option value="${v}">${t}</option>`).join("");
+  openModal("Ugavi wa Mbolea Mpya",`<form class="frm-grid">
+    <label class="frm">Programu<input id="sb-program" required placeholder="Mf: Mbolea ya Serikali 2027"></label>
+    <label class="frm">Aina<select id="sb-type">${types}</select></label>
+    <label class="frm">Kipengele<input id="sb-item" placeholder="Mbolea ya Urea 50kg"></label>
+    <label class="frm">Idadi<input id="sb-qty" type="number" min="1" value="100"></label>
+    <label class="frm">Walipangwa<input id="sb-planned" type="number" min="0" value="100"></label>
+    <label class="frm">Walioripotiwa kufika<input id="sb-reported" type="number" min="0" value="0"></label>
+    <label class="frm">Eneo<select id="sb-area">${villageOpts()}</select></label></form>`,
+   `<button class="btn ghost" onclick="A.closeModal()">Ghaira</button><button class="btn" onclick="A.saveSubsidy()">Hifadhi</button>`);};
+A.saveSubsidy=()=>{
+  const d={id:uid(DB.subsidies),program:$("#sb-program").value.trim(),type:$("#sb-type").value,item:$("#sb-item").value.trim(),
+    quantity:Number($("#sb-qty").value)||0,recipientsPlanned:Number($("#sb-planned").value)||0,
+    recipientsReported:Number($("#sb-reported").value)||0,confirmations:0,areaId:Number($("#sb-area").value),
+    officerId:ME.id,distributedAt:NOW()};
+  if(!d.program){toast("Jina la programu linahitajika.","warn");return;}
+  DB.subsidies.push(d);save();closeModal();toast("Ugavi umerekodiwa.");route();};
+A.confirmSub=id=>{const d=DB.subsidies.find(x=>x.id===id);d.confirmations=Math.min(d.recipientsReported,d.confirmations+1);
+  recordAudit("citizen:USSD","SUBSIDY_CONFIRMED","subsidy_distribution",d.id,{confirmed:d.confirmations});
+  save();toast("Uthibitisho wa mwananchi umerekodiwa ✔");route();};
+
+/* ═══════════════ 17. Kitabu cha Wageni (6B) ═══════════════ */
+register("wageni",{title:"Kitabu cha Wageni",sub:"Picha ya kila siku + SHA-256 → kumbukumbu ya polisi wa kata; siku iliyokosekana = soft alert",
+render(){
+  const today=new Date().toISOString().slice(0,10);
+  return`<div class="view-head"><div class="grow"><h1>Kitabu cha Wageni (Guest Houses)</h1>
+    <p>Establishments zinatuma picha ya ukurasa wa kitabu cha wageni kila siku. Picha inapewa hash ya SHA-256 na kuhamishiwa kwenye kituo cha polisi cha kata. Siku iliyokosekana inaleta soft alert ya kukagua kwa upole.</p></div></div>
+  <div class="table-wrap"><table style="min-width:760px">
+   <thead><tr><th>Establishment</th><th>Simu</th><th>Kata (Polisi)</th><th>Picha ya Leo</th><th>Hash (SHA-256)</th><th>Hali</th><th></th></tr></thead>
+   <tbody>${DB.establishments.map(e=>{
+     const s=DB.registerSubmissions.find(x=>x.establishmentId===e.id&&x.date===today);
+     return`<tr><td><span class="strong">${esc(e.name)}</span></td><td>${esc(e.phone)}</td><td>${esc(areaName(e.wardId))}</td>
+       <td>${s?`✅ ${fmtDT(s.ts)}<br><small>GPS ${s.lat}, ${s.lon}</small>`:"—"}</td>
+       <td class="mono">${s?esc(s.imageHash.slice(0,20))+"…":"—"}</td>
+       <td>${s?'<span class="badge b-GREEN">Imetumwa</span>':'<span class="badge b-SOFT">Siku imekosekana</span>'}</td>
+       <td><button class="btn sec sm" onclick="A.submitRegister(${e.id})">📷 Tuma Picha ya Leo</button></td></tr>`;}).join("")}
+   </tbody></table></div>
+  <div class="mini">Kumbukumbu zote: ${DB.registerSubmissions.length} · Zinazowekwa kwenye audit chain kila kituo.</div>`}});
+A.submitRegister=id=>{const e=DB.establishments.find(x=>x.id===id);
+  const today=new Date().toISOString().slice(0,10);
+  if(DB.registerSubmissions.some(s=>s.establishmentId===id&&s.date===today)){toast("Picha ya leo imeshatumwa.","warn");return;}
+  const hash=sha256Text("kitabu-wageni-"+e.name+"-"+today);
+  DB.registerSubmissions.push({id:uid(DB.registerSubmissions),establishmentId:id,date:today,ts:NOW(),
+    imageHash:hash,lat:-6.163,lon:35.7516,routedWardId:e.wardId});
+  recordAudit("establishment:"+e.name,"GUEST_REGISTER_SUBMITTED","establishment",id,{date:today,hash:hash.slice(0,16)+"…"});
+  save();toast("Picha imetumwa — hash imewekwa kwenye audit chain.");route();};
+
+/* ═══════════════ 18. Dharura · Ardhi · Makandarasi · Mapendekezo ═══════════════ */
+register("dharura",{title:"Kituo cha Dharura",sub:"Maombi ya msaada wa haraka — yanapokelewa, yanajibiwa, yanatatuliwa",
+render(){return`<div class="view-head"><div class="grow"><h1>Kituo cha Dharura</h1>
+    <p>Maombi ya msaada wa haraka yanaingia kwenye mfumo na yanafuatiliwa hadi kutatuliwa.</p></div>
+    <div class="view-actions"><button class="btn danger" onclick="A.newEmergency()">🆘 Dharura Jipya</button></div></div>
+  <div class="grid three">${DB.emergencies.map(e=>`
+    <div class="card"><div style="display:flex;gap:.5rem"><div style="flex:1">
+      <b>${esc(L.etype[e.type])}</b> ${badge(e.status,L.estat)}<br>
+      <small>📍 ${esc(areaName(e.areaId))} · ${timeAgo(e.ts)}</small></div></div>
+      <p class="mini" style="margin:.45rem 0">${esc(e.description)}</p>
+      <small>Ripoti: ${esc(e.by)}</small>
+      ${e.status!=="RESOLVED"?`<div style="margin-top:.5rem;display:flex;gap:.4rem;flex-wrap:wrap">
+        ${e.status==="OPEN"?`<button class="btn sec sm" onclick="A.emergencyAct(${e.id},'RESPONDING')">▶️ Jibu</button>`:""}
+        <button class="btn sm" onclick="A.emergencyAct(${e.id},'RESOLVED')">✅ Imetatuliwa</button></div>`:""}</div>`).join("")||`<div class="empty">Hakuna dharura.</div>`}</div>`}});
+A.newEmergency=()=>{openModal("Dharura Jipya",`<form class="frm-grid">
+    <label class="frm">Aina<select id="em-type">${Object.entries(L.etype).map(([v,t])=>`<option value="${v}">${t}</option>`).join("")}</select></label>
+    <label class="frm">Eneo<select id="em-area">${villageOpts()}</select></label>
+    <label class="frm full">Maelezo<textarea id="em-desc" required></textarea></label></form>`,
+   `<button class="btn ghost" onclick="A.closeModal()">Ghaira</button><button class="btn danger" onclick="A.saveEmergency()">Tuma</button>`);};
+A.saveEmergency=()=>{const desc=$("#em-desc").value.trim();if(!desc){toast("Maelezo yanahitajika.","warn");return;}
+  DB.emergencies.push({id:uid(DB.emergencies),type:$("#em-type").value,areaId:Number($("#em-area").value),description:desc,by:ME.name,status:"OPEN",ts:NOW()});
+  recordAudit(`${ME.role}:${ME.name}`,"EMERGENCY_REPORTED","emergency",DB.emergencies[DB.emergencies.length-1].id,{type:$("#em-type").value});
+  save();closeModal();toast("Dharura imesajiliwa.");route();};
+A.emergencyAct=(id,status)=>{const e=DB.emergencies.find(x=>x.id===id);e.status=status;
+  recordAudit(`${ME.role}:${ME.name}`,"EMERGENCY_"+status,"emergency",id,{});save();toast(status==="RESOLVED"?"Dharura imetatuliwa ✅":"Wanajibu sasa…");route();};
+
+register("ardhi",{title:"Migogoro ya Ardhi",sub:"Kumbukumbu za migogoro — ya kumbukumbu, sio ya mahakama",
+render(){return`<div class="view-head"><div class="grow"><h1>Migogoro ya Ardhi</h1>
+    <p>Mfumo huhifadhi kumbukumbu za migogoro ya ardhi kwa historia — uamuzi ni wa mamlaka husika, sio wa mfumo.</p></div>
+    <div class="view-actions"><button class="btn" onclick="A.newDispute()">＋ Mgogoro Jipya</button></div></div>
+  <div class="table-wrap"><table style="min-width:700px"><thead><tr><th>Maelezo</th><th>Eneo</th><th>Aliyewasilisha</th><th>Hali</th><th>Tarehe</th><th></th></tr></thead>
+  <tbody>${DB.landDisputes.map(d=>`<tr><td style="max-width:340px">${esc(d.description)}</td><td>${esc(areaName(d.areaId))}</td>
+    <td>${esc(d.by)}</td><td>${badge(d.status,L.lstat)}</td><td>${fmtDate(d.ts)}</td>
+    <td>${d.status==="LOGGED"?`<button class="btn ghost sm" onclick="A.disputeAct(${d.id},'REFERRED')">↗ Eeza</button>`:d.status==="REFERRED"?`<button class="btn sm" onclick="A.disputeAct(${d.id},'RESOLVED')">✅ Imetatuliwa</button>`:""}</td></tr>`).join("")||`<tr><td colspan="6" class="empty">Hakuna migogoro.</td></tr>`}</tbody></table></div>`}});
+A.newDispute=()=>{openModal("Mgogoro wa Ardhi Jipya",`<form class="frm-grid">
+    <label class="frm">Eneo<select id="ld-area">${villageOpts()}</select></label>
+    <label class="frm full">Maelezo<textarea id="ld-desc" required></textarea></label></form>`,
+   `<button class="btn ghost" onclick="A.closeModal()">Ghaira</button><button class="btn" onclick="A.saveDispute()">Wasilisha</button>`);};
+A.saveDispute=()=>{const desc=$("#ld-desc").value.trim();if(!desc){toast("Maelezo yanahitajika.","warn");return;}
+  DB.landDisputes.push({id:uid(DB.landDisputes),description:desc,areaId:Number($("#ld-area").value),by:ME.name,status:"LOGGED",ts:NOW()});
+  save();closeModal();toast("Mgogoro umesajiliwa.");route();};
+A.disputeAct=(id,status)=>{const d=DB.landDisputes.find(x=>x.id===id);d.status=status;save();toast(status==="RESOLVED"?"Imetatuliwa.":"Imeelezwa kwa mamlaka husika.");route();};
+
+register("makandarasi",{title:"Makandarasi wa Ndani",sub:"Notisi za mikataba ya ngazi ya kata — na ngazi za uwazi (Transparency Ladder)",
+render(){
+  return`<div class="view-head"><div class="grow"><h1>Makandarasi (Mikataba ya Ndani)</h1>
+    <p>Transparency Ladder: L1 Ndani → L2 Jumla → L3 Tiketi Zake → L4 Open Data. Mkataba unapoonyesha kazi inayolingana na pesa, ukweli huuonyeshwi.</p></div>
+    <div class="view-actions"><button class="btn" onclick="A.newContract()">＋ Mkataba Mpya</button></div></div>
+  <div class="table-wrap"><table style="min-width:820px"><thead><tr><th>Kichwa</th><th>Mkandarasi</th><th class="num">Kiasi</th><th>Wigo</th><th>Kata</th><th>Uwazi</th><th>Ukomo</th></tr></thead>
+  <tbody>${DB.contracts.map(c=>`<tr><td><span class="strong">${esc(c.title)}</span></td><td>${esc(c.contractor)}</td>
+    <td class="num">${fmtTZS(c.amount)}</td><td style="max-width:260px">${esc(c.scope)}</td><td>${esc(areaName(c.areaId))}</td>
+    <td>${badge(c.transparencyLevel,L.trans)}</td><td>${c.durationDays}s (kuanzia ${fmtDate(c.awardedAt)})</td></tr>`).join("")||`<tr><td colspan="7" class="empty">Hakuna mikataba.</td></tr>`}</tbody></table></div>`}});
+A.newContract=()=>{openModal("Mkataba Mpya",`<form class="frm-grid">
+    <label class="frm">Kichwa<input id="ct-title" required></label>
+    <label class="frm">Mkandarasi<input id="ct-contractor" required></label>
+    <label class="frm">Kiasi (TSh)<input id="ct-amount" type="number" min="0" value="10000000"></label>
+    <label class="frm">Muda (siku)<input id="ct-days" type="number" min="1" value="90"></label>
+    <label class="frm">Eneo (kata)<select id="ct-area">${DB.areas.filter(a=>a.level==="WARD").map(a=>`<option value="${a.id}">${esc(a.name)}</option>`).join("")}</select></label>
+    <label class="frm">Uwazi<select id="ct-trans">${Object.entries(L.trans).map(([v,t])=>`<option value="${v}">${t}</option>`).join("")}</select></label>
+    <label class="frm full">Wigo<textarea id="ct-scope"></textarea></label></form>`,
+   `<button class="btn ghost" onclick="A.closeModal()">Ghaira</button><button class="btn" onclick="A.saveContract()">Hifadhi</button>`);};
+A.saveContract=()=>{const title=$("#ct-title").value.trim(),contractor=$("#ct-contractor").value.trim();
+  if(!title||!contractor){toast("Kichwa na mkandarasi vinahitajika.","warn");return;}
+  DB.contracts.push({id:uid(DB.contracts),title,contractor,amount:Number($("#ct-amount").value)||0,
+    scope:$("#ct-scope").value.trim(),areaId:Number($("#ct-area").value),awardedAt:NOW(),
+    durationDays:Number($("#ct-days").value)||90,transparencyLevel:$("#ct-trans").value});
+  recordAudit(`${ME.role}:${ME.name}`,"CONTRACT_AWARDED","contract",DB.contracts[DB.contracts.length-1].id,{title});
+  save();closeModal();toast("Mkataba umerekodiwa.");route();};
+
+register("mapendekezo",{title:"Mapendekezo Chanya",sub:"Mapendekezo yenye Integrity Points — sauti ya raia kwenye mfumo",
+render(){return`<div class="view-head"><div class="grow"><h1>Mapendekezo Chanya</h1>
+    <p>Pendekezo linalopitishwa linapata <b>Integrity Points</b> — thamani ya michango ya raia kwenye uwajibikaji.</p></div>
+    <div class="view-actions"><button class="btn" onclick="A.newSuggestion()">💡 Pendekezo Jipya</button></div></div>
+  <div class="grid three">${DB.suggestions.map(s=>`
+    <div class="card"><div style="display:flex;gap:.5rem;align-items:flex-start"><div style="flex:1">
+      <b>${esc(s.title)}</b><br><small>${esc(s.by)} · ${timeAgo(s.ts)}</small></div>${badge(s.status,L.sstat)}</div>
+      <p class="mini" style="margin:.45rem 0">${esc(s.body)}</p>
+      ${s.integrityPoints?`<div class="pill-note" style="margin:.4rem 0">🏅 Integrity Points: <b>${s.integrityPoints}</b></div>`:""}
+      ${s.status==="SUBMITTED"?`<button class="btn ghost sm" onclick="A.sugAct(${s.id},'UNDER_REVIEW')">👀 Anza Kukagua</button>`:""}
+      ${s.status==="UNDER_REVIEW"?`<button class="btn sec sm" onclick="A.sugAct(${s.id},'ADOPTED')">✅ Pitisha (+10 pts)</button>
+        <button class="btn danger sm" onclick="A.sugAct(${s.id},'REJECTED')">⏹ Katala</button>`:""}</div>`).join("")||`<div class="empty">Hakuna mapendekezo.</div>`}</div>`}});
+A.newSuggestion=()=>{openModal("Pendekezo Jipya",`<form class="frm-grid">
+    <label class="frm">Kichwa<input id="sg-title" required placeholder="Mf: Kabati la dawa la zahanati"></label>
+    <label class="frm">Eneo<select id="sg-area">${villageOpts()}</select></label>
+    <label class="frm full">Pendekezo<textarea id="sg-body" required></textarea></label></form>`,
+   `<button class="btn ghost" onclick="A.closeModal()">Ghaira</button><button class="btn" onclick="A.saveSuggestion()">Tuma</button>`);};
+A.saveSuggestion=()=>{const title=$("#sg-title").value.trim(),body=$("#sg-body").value.trim();
+  if(!title||!body){toast("Kichwa na pendekezo vinahitajika.","warn");return;}
+  DB.suggestions.push({id:uid(DB.suggestions),title,body,areaId:Number($("#sg-area").value),by:ME.name,status:"SUBMITTED",integrityPoints:0,ts:NOW()});
+  recordAudit(`citizen:${ME.name}`,"SUGGESTION_SUBMITTED","suggestion",DB.suggestions[DB.suggestions.length-1].id,{title});
+  save();closeModal();toast("Pendekezo limetumwa — asante! 🏅");route();};
+A.sugAct=(id,status)=>{const s=DB.suggestions.find(x=>x.id===id);s.status=status;
+  if(status==="ADOPTED")s.integrityPoints+=10;
+  recordAudit(`${ME.role}:${ME.name}`,"SUGGESTION_"+status,"suggestion",id,{});
+  save();toast(status==="ADOPTED"?"Pendekezo limepitishwa — +10 Integrity Points 🏅":"Hali imewekwa.");route();};
+/* ═══════════════ 19. Ukaguzi — Hash-Chain ═══════════════ */
+register("ukaguzi",{title:"Ukaguzi (Hash-Chain)",sub:"Audit log nzima iko kwenye hash-chain isiyoweza kuharibiwa kimya — kila entry inashikilia ile ya nyuma",
+render(){
+  const rows=DB.audit.slice().reverse().map(e=>`
+    <tr><td class="num">#${e.id}</td><td>${fmtDT(e.ts)}</td><td>${esc(e.actor)}</td>
+    <td><span class="badge b-neu">${esc(e.action)}</span></td>
+    <td>${esc(e.entity)}${e.entityId?" #"+e.entityId:""}</td>
+    <td class="mono" style="max-width:220px;overflow-wrap:anywhere">${esc(JSON.stringify(e.payload)).slice(0,120)}</td>
+    <td class="mono">${esc(e.prevHash.slice(0,10))}…</td>
+    <td class="mono"><b>${esc(e.hash.slice(0,10))}…</b></td></tr>`).join("");
+  return`<div class="view-head"><div class="grow"><h1>Ukaguzi — Ukurasa wa Hash-Chain</h1>
+    <p>Kila kitendo (create, assign, verify, alert, vault-unlock…) kinaingizwa kwenye audit log chenye hash ya SHA-256 inayofunga entry iliyotangulia. Kubadilisha entry moja kunaivunja chain nzima — kwenye backend pia (kama demo hii) kila kitu kinahakikiwa kwa <span class="mono">/api/v1/audit/verify</span>.</p></div>
+    <div class="view-actions"><button class="btn" onclick="A.verifyChain()">🔗 Hakiki Chain</button></div></div>
+  <div id="chain-result"></div>
+  <div class="table-wrap"><table style="min-width:900px">
+   <thead><tr><th>#</th><th>Muda</th><th>Aliyefanya</th><th>Kitendo</th><th>Entity</th><th>Payload</th><th>prev_hash</th><th>hash</th></tr></thead>
+   <tbody>${rows||`<tr><td colspan="8" class="empty">Hakuna matukio.</td></tr>`}</tbody></table></div>
+  <div class="mini">Jumla: ${DB.audit.length} entries · Genesis: <span class="mono">${DB.audit[0]?esc(DB.audit[0].hash.slice(0,24)):"—"}…</span></div>`}});
+A.verifyChain=()=>{const res=verifyChain();const el=$("#chain-result");
+  el.innerHTML=res.ok
+    ?`<div class="pill-note" style="background:var(--green-soft);border-color:#bfe3cd;color:#0b5d3b">✅ <b>Chain iko kamili</b> — entries ${res.count} zote zimehakikiwa (SHA-256: kila hash inalingana na entry iliyotangulia).</div>`
+    :`<div class="pill-note red">🚨 <b>CHAIN IMEVAMIKA kwenye entry #${res.broken.id}</b> — ${esc(res.broken.action)} na ${esc(res.broken.actor)}. Data imeharibiwa baada ya kuandikwa.</div>`;};
+
+/* ═══════════════ 20. Ripoti za KPI (Sehemu 11) ═══════════════ */
+function kpi(){
+  const cs=DB.complaints.filter(c=>freshness(c.updatedAt||c.createdAt)!=="GREY");
+  const openN=cs.filter(c=>c.status!=="CLOSED_VERIFIED");
+  const notOverdue=openN.filter(c=>!c.deadlineAt||c.deadlineAt>=NOW()).length;
+  const a1=openN.length?Math.round(notOverdue/openN.length*100):100;
+  const withFR=cs.filter(c=>c.firstResponseAt);
+  const fast=withFR.filter(c=>c.firstResponseAt-c.createdAt<=24*HOUR).length;
+  const a2=withFR.length?Math.round(fast/withFR.length*100):100;
+  const A=Math.round((a1+a2)/2);
+  const closed=cs.filter(c=>c.status==="CLOSED_VERIFIED").length;
+  const B=cs.length?Math.round(closed/cs.length*100):100;
+  const ps=DB.projects;
+  const withEv=ps.filter(p=>DB.evidence.some(e=>e.projectId===p.id&&e.usableUntil>NOW())).length;
+  const c1=ps.length?Math.round(withEv/ps.length*100):100;
+  const noRed=ps.filter(p=>!(moneyWorkGap(p)>=DB.settings.moneyWorkGapThreshold&&spendPct(p)>=50)).length;
+  const c2=ps.length?Math.round(noRed/ps.length*100):100;
+  const C=Math.round((c1+c2)/2);
+  const vil=villagesOf();
+  const green=vil.filter(v=>freshness(DB.complaints.filter(c=>c.areaId===v.id).reduce((m,c)=>Math.max(m,c.updatedAt||c.createdAt||0),0))==="GREEN").length;
+  const d1=vil.length?Math.round(green/vil.length*100):100;
+  const today=new Date().toISOString().slice(0,10);
+  const facToday=DB.facilities.length?Math.round(DB.facilities.filter(f=>DB.serviceReports.some(s=>s.facilityId===f.id&&s.date===today)).length/DB.facilities.length*100):100;
+  const D=Math.round((d1+facToday)/2);
+  const overall=Math.round(.3*A+.25*B+.25*C+.2*D);
+  return{A,a1,a2,B,closed,cs,C,c1,c2,D,d1,facToday,overall,excluded:DB.complaints.length-cs.length};
+}
+register("ripoti",{title:"Ripoti za KPI",sub:"Makundi 4, uzito 30/25/25/20 — data za GREY zinatengwa kabisa (out-of-date data is never used in KPIs)",
+render(){
+  const k=kpi();
+  const bar=(v,w)=>`<div class="bar" style="margin:.3rem 0"><i style="width:${v}%;${v<50?"background:#d84a3d":v<75?"background:#f0a92e":""}"></i></div>`;
+  return`<div class="view-head"><div class="grow"><h1>Ripoti za KPI</h1>
+    <p>Kila cluster ina vipimo vinavyotokana na data halisi ya mfumo huu (si takwimu za nje). Uzito: Kasi 30% · Uthibitisho 25% · Uwazi 25% · Ubora wa Data 20%.</p></div>
+    <div class="view-actions"><button class="btn ghost" onclick="A.exportCSV()">⬇️ Malalamiko CSV</button>
+    <button class="btn ghost" onclick="A.exportJSON()">⬇️ Data Zote (JSON)</button></div></div>
+  ${k.excluded?`<div class="pill-note">⚠️ Malalamiko ${k.excluded} yenye data za GREY (≥ siku ${DB.settings.freshnessGreyDays}) zimetengwa na hesabu hizi — data ya zamani si taarifa.</div>`:""}
+  <div class="card" style="text-align:center;background:linear-gradient(135deg,#0a4a30,#0e7a4d);color:#fff;border:none">
+    <div style="font-size:.78rem;letter-spacing:1.5px;text-transform:uppercase;opacity:.85">Alama Kuu ya Uwajibikaji</div>
+    <div style="font-size:clamp(2.2rem,6vw,3.4rem);font-weight:800">${k.overall}<small style="font-size:1.2rem">%</small></div>
+    <div style="opacity:.85">uzito 30/25/25/20 · GREY imetengwa · picha ya sekunde 60 kwa kila kundi</div></div>
+  <div class="grid two">
+    <div class="card"><h3>1 · Kasi ya Majibu na Ufumbuzi — uzito 30%</h3>
+      ${bar(k.A)}<div class="mini">Alama: <b>${k.A}%</b></div>
+      <ul class="mini" style="margin:.5rem 0 0 1.1rem">
+        <li>Tiketi wazi zisizopitwa deadline: <b>${k.a1}%</b></li>
+        <li>Jibu la kwanza ndani ya saa 24: <b>${k.a2}%</b> (jibu la kwanza ≠ ufumbuzi)</li></ul></div>
+    <div class="card"><h3>2 · Uthibitisho wa Kufunga — uzito 25%</h3>
+      ${bar(k.B)}<div class="mini">Alama: <b>${k.B}%</b> · Imefungwa kwa uthibitisho: ${k.closed}/${k.cs.length} (non-GREY)</div>
+      <p class="mini" style="margin-top:.4rem">"Non-response is never treated as satisfaction" — kila kufunga kina verification record.</p></div>
+    <div class="card"><h3>3 · Uwazi wa Miradi — uzito 25%</h3>
+      ${bar(k.C)}<div class="mini">Alama: <b>${k.C}%</b></div>
+      <ul class="mini" style="margin:.5rem 0 0 1.1rem">
+        <li>Miradi yenye ushahidi halali (picha+GPS, bado ndani ya siku ${DB.settings.evidenceExpiryDays}): <b>${k.c1}%</b></li>
+        <li>Miradi bila red flag ya fedha-vs-kazi: <b>${k.c2}%</b></li></ul></div>
+    <div class="card"><h3>4 · Ubora wa Data — uzito 20%</h3>
+      ${bar(k.D)}<div class="mini">Alama: <b>${k.D}%</b></div>
+      <ul class="mini" style="margin:.5rem 0 0 1.1rem">
+        <li>Vijiji GREEN (&lt; siku ${DB.settings.freshnessGreenDays}): <b>${k.d1}%</b></li>
+        <li>Vituo vilivyoripoti leo: <b>${k.facToday}%</b></li></ul></div>
+  </div>
+  <div class="card flat"><h3>Ukumbusho wa kanuni</h3>
+    <div class="gap-legend" style="flex-direction:column;gap:.4rem">
+      <span>• Kila takwimu ina chanzo na tarehe ya kuonyeshwa upya.</span>
+      <span>• Data za GREY hazitumiki kwenye KPI wala kulinganisha.</span>
+      <span>• KPI za ngazi ya juu ni matokeo ya data za ngazi ya chini (write once, use everywhere).</span></div></div>`}});
+function download(name,text,mime){const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([text],{type:mime||"text/plain;charset=utf-8"}));
+  a.download=name;document.body.appendChild(a);a.click();a.remove();}
+A.exportCSV=()=>{const head=["reference","title","category","channel","priority","status","area","deadline","created","updated"];
+  const rows=DB.complaints.map(c=>[c.reference,c.title,c.category,c.channel,c.priority,c.status,areaName(c.areaId).replace(/,/g,";"),c.deadlineAt?new Date(c.deadlineAt).toISOString():"",new Date(c.createdAt).toISOString(),c.updatedAt?new Date(c.updatedAt).toISOString():""].join(","));
+  download("pas-malalamiko.csv",[head.join(","),...rows].join("\n"),"text/csv;charset=utf-8");
+  toast("CSV ya malalamiko imeshushwa.");};
+A.exportJSON=()=>{download("pas-data.json",JSON.stringify(DB,null,2),"application/json");toast("Data zote (JSON) zimeshushwa — hii ni backup kamili.");};
+
+/* ═══════════════ 21. Watumiaji & Majukumu ═══════════════ */
+const PERMS=[["CITIZEN","Atuma malalamiko (njia zote), kuthibitisha matokeo, kupendekeza, kuripoti mali/dharura"],["VEO","Kila kitu cha kijiji: kupokea, kutekeleza, kuripoti hali ya huduma na mali"],["WEO","Kukabidhi tiketi, kusimamisha saa (kama supervisor ≠ owner), picha ya sekunde 60 ya kata"],["COUNCIL_OFFICER","Miradi na mikataba ya halmashauri, KPI za ngazi ya halmashauri"],["REGION_OFFICER","KPI na tahadhari za mkoa, ukaguzi wa bottlenecks"],["NATIONAL_OFFICER","Command centre: KPI kitaifa, kufungua vault ya PII (kimeandikwa)"],["POLICE","Kumbukumbu za vitabu cha wageni (6B) za kata yake"],["AUDITOR","Uhuru nje ya mnyororo: kuona kila kitu, kutathmini uthibitisho, kutengua tahadhari — bila kubadilisha tiketi ya mtu"],["ADMIN","Usimamizi wa mfumo na mipangilio"]];
+register("watumiaji",{title:"Watumiaji & Majukumu",sub:"Role-based access (privacy by design) — demo: badilisha mtumiaji pale topbar",
+render(){
+  return`<div class="view-head"><div class="grow"><h1>Watumiaji & Majukumu</h1>
+    <p>Mfumo unatumia majukumu 9 (RBAC). Kwenye demo hii, badilisha mtumiaji kwenye topbar ili kuona mfumo kwa macho yake. Nywila ya demo zote: <span class="mono">Demo1234!</span></p></div></div>
+  <div class="table-wrap"><table style="min-width:720px"><thead><tr><th>Jina</th><th>Simu</th><th>Jukumu</th><th>Eneo</th><th>Demo</th></tr></thead>
+  <tbody>${DB.users.map(u=>`<tr style="${u.id===ME.id?"background:var(--green-soft)":""}">
+    <td><span class="strong">${esc(u.name)}</span></td><td class="mono">${esc(u.phone)}</td>
+    <td><span class="badge b-neu">${esc(L.role[u.role])}</span></td>
+    <td>${u.areaId?esc(areaName(u.areaId)):"Kitaifa"}</td>
+    <td>${u.id===ME.id?"<b>✓ Wewe</b>":""}</td></tr>`).join("")}</tbody></table></div>
+  <div class="grid two">${PERMS.map(([r,d])=>`<div class="card flat"><h3>${esc(L.role[r])} <span class="ref">${r}</span></h3><p class="mini">${esc(d)}.</p></div>`).join("")}</div>`}});
+
+/* ═══════════════ 22. Mipangilio ═══════════════ */
+register("mipangilio",{title:"Mipangilio",sub:"Kila kanuni ya mfumo ni namba inayobadilika — kama .env ya backend (Steering Committee inaweza kuituna bila kugusa code)",
+render(){
+  const s=DB.settings;const f=(id,label,val,hint)=>`<label class="frm">${label}
+    <input id="st-${id}" type="number" min="0" value="${val}"><span class="hint">${hint}</span></label>`;
+  return`<div class="view-head"><div class="grow"><h1>Mipangilio ya Mfumo</h1>
+    <p>Namba hizi zinaambatana na proposal (kwenye backend ziko <span class="mono">.env</span> / <span class="mono">app/core/config.py</span>). Zikibadilishwa, kanuni zote — SLA, freshness, radari — zinabadilika pamoja.</p></div></div>
+  <div class="card"><h3>Namba za Kanuni</h3><div class="frm-grid">
+    ${f("green","Freshness: GREEN chini ya siku",s.freshnessGreenDays,"< siku hii → GREEN (inatumika kikamilifu)")}
+    ${f("grey","Freshness: GREY kuanzia siku",s.freshnessGreyDays,"≥ siku hii → GREY (inatengwa na KPI)")}
+    ${f("timeout","Muda wa uthibitisho (siku)",s.verificationTimeoutDays,"Baada ya siku hizi bila uthibitisho → mkaguzi huru")}
+    ${f("slaE","SLA: Dharura (siku)",s.slaDays.EMERGENCY,"Kipaumbele EMERGENCY")}
+    ${f("slaH","SLA: Kubwa (siku)",s.slaDays.HIGH,"Kipaumbele HIGH")}
+    ${f("slaN","SLA: Kawaida (siku)",s.slaDays.NORMAL,"Kipaumbele NORMAL/LOW")}
+    ${f("gap","Fedha-vs-kazi: kizingiti (points)",s.moneyWorkGapThreshold,"tofauti ≥ hii & fedha ≥ 50% → RED")}
+    ${f("evd","Maisha ya ushahidi (siku)",s.evidenceExpiryDays,"anti-gaming: hati ya zamani inakataliwa")}
+    ${f("silent","Kijiji kimenyama (siku)",s.silentAreaDays,"hakuna shughuli kwa siku hizi → SOFT")}
+    ${f("subgap","Tofauti ya mbolea (%)",s.subsidyGapPct,"gap ≥ hii → RED")}
+    ${f("asset","Ripoti rudufu ya mali",s.assetReportThreshold,"ripoti za wananchi ≥ hii → RED")}
+    <label class="frm">Kesi za HIGH zinahitaji VTN/mkaguzi huru
+      <select id="st-vtn"><option value="1" ${s.villageTruthRequired?"selected":""}>Ndiyo (kanuni ya v2.2)</option>
+      <option value="0" ${!s.villageTruthRequired?"selected":""}>Hapana (mzazi anatosha)</option></select></label>
+  </div>
+  <div style="margin-top:.8rem"><button class="btn" onclick="A.saveSettings()">💾 Hifadhi Mipangilio</button></div></div>
+  <div class="grid two">
+    <div class="card"><h3>Data & Backup</h3>
+      <p class="sub">Demo hii inahifadhi data kwenye localStorage ya browser hii. Backend halisi inatumia PostgreSQL + PostGIS.</p>
+      <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+        <button class="btn ghost" onclick="A.exportJSON()">⬇️ Pakua JSON</button>
+        <button class="btn ghost" onclick="A.importJSON()">⬆️ Weka JSON</button>
+        <button class="btn danger" onclick="A.resetData()">♻️ Anza Upya (seed mpya)</button></div></div>
+    <div class="card"><h3>Kuhusu Demo Hii</h3>
+      <p class="mini">Hii ni <b>demo ya static</b> ya Presidential Accountability System v2.2 — faili moja ya <span class="mono">index.html</span> (HTML+CSS+JS vyote ndani), inayofunguka na browser yoyote bila server. Inakamilisha repository ya GitHub (FastAPI backend + tests 39). Kanuni zote za proposal zimewekwa: hali nne + uthibitisho, SLA gross/net, freshness GREEN/YELLOW/GREY, fedha-dhidi-ya-kazi, radari ya tahadhari, hash-chain ya ukaguzi, na moduli zote nane.</p>
+      <p class="mini" style="margin-top:.4rem">"Mfumo unafuatilia na kuratibu; hautoi hukumu wala adhabu."</p></div>
+  </div>`}});
+A.saveSettings=()=>{
+  const g=id=>Number($("#st-"+id).value);const s=DB.settings;
+  if([g("green"),g("grey"),g("timeout"),g("gap")].some(x=>!Number.isFinite(x)||x<0)){toast("Namba batili.","err");return;}
+  s.freshnessGreenDays=g("green");s.freshnessGreyDays=g("grey");s.verificationTimeoutDays=g("timeout");
+  s.slaDays={EMERGENCY:g("slaE"),HIGH:g("slaH"),NORMAL:g("slaN"),LOW:g("slaN")};
+  s.moneyWorkGapThreshold=g("gap");s.evidenceExpiryDays=g("evd");s.silentAreaDays=g("silent");
+  s.subsidyGapPct=g("subgap");s.assetReportThreshold=g("asset");s.villageTruthRequired=$("#st-vtn").value==="1";
+  recordAudit(`${ME.role}:${ME.name}`,"SETTINGS_UPDATED","system",null,{});
+  save();toast("Mipangilio imehifadhiwa — kanuni zote za sasa zinatumia namba mpya.");route();};
+A.resetData=()=>askConfirm("Hii itafuta data zote za demo (malalamiko, miradi, tahadhari…) na kuanza upya na seed mpya. Endelea?","Anza Upya",()=>{
+  localStorage.removeItem(KEY);DB=seedDB();DB.me=ME.id;save();
+  toast("Data mpya ya demo imewekwa.");route();});
+A.importJSON=()=>openModal("Weka Data (JSON)",`
+   <p class="mini">Bandika JSON kamili uliyoinunua (Backup) hapa chini. Itachukua nafasi ya data ya sasa.</p>
+   <form class="frm-grid"><label class="frm full">JSON<textarea id="im-json" style="min-height:140px" placeholder='{"v":1,"areas":…}'></textarea></label></form>`,
+   `<button class="btn ghost" onclick="A.closeModal()">Ghaira</button><button class="btn" onclick="A.doImport()">Weka &amp; Hifadhi</button>`);
+A.doImport=()=>{try{const d=JSON.parse($("#im-json").value);if(!d||d.v!==1||!Array.isArray(d.areas))throw new Error("Muundo si wa PAS demo (v:1).");
+    DB=d;DB.me=ME.id||DB.users[0].id;save();closeModal();toast("Data zimeingizwa ✔");route();}
+  catch(e){toast("JSON batili: "+e.message,"err");}};
+
+/* ═══════════════ 23. Boot ═══════════════ */
+load();
+ME=userById(DB.me)||DB.users[0];
+function tickClock(){const d=new Date();
+  $("#clock").textContent=`🕒 ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}:${String(d.getSeconds()).padStart(2,"0")} · ${fmtDate(NOW())}`;}
+tickClock();setInterval(tickClock,1000);
+$("#user-switch").innerHTML=DB.users.map(u=>`<option value="${u.id}">${esc(u.name)} — ${esc(L.role[u.role])}</option>`).join("");
+$("#user-switch").value=ME.id;
+$("#user-switch").onchange=e=>{ME=userById(Number(e.target.value));DB.me=ME.id;save();
+  toast(`Karibu, ${ME.name} (${L.role[ME.role]}). Unatazama kama ${L.role[ME.role]}.`);route();};
+$("#btn-radar").onclick=()=>{const res=runDetection();const n=res.total_created;
+  toast(n?`⚡ Radari: tahadhari ${n} mpya (silent ${res.silent_areas||0} · SLA ${res.sla_breaches||0} · mbolea ${res.subsidy_gaps||0} · wageni ${res.missing_registers||0} · fedha-kazi ${res.money_work_mismatches||0}).`:"⚡ Radari imekimbia: hakuna kipya.");
+  route();};
+window.addEventListener("hashchange",route);
+route();
+</script>
+</body>
+</html>
