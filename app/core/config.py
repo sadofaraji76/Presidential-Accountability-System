@@ -37,10 +37,21 @@ class Settings(BaseSettings):
     subsidy_gap_alert_pct: int = Field(default=20, ge=0, le=100)
     asset_report_threshold: int = Field(default=3, ge=1)
 
+    # Emergency Fast Call: no number is provisioned until an authority confirms it.
+    kidnapping_emergency_number: str = ""
+    emergency_cancel_window_seconds: int = Field(default=20, ge=0, le=120)
+    emergency_duplicate_window_seconds: int = Field(default=120, ge=1, le=3600)
+    emergency_rate_limit_count: int = Field(default=8, ge=1, le=100)
+    emergency_rate_limit_window_seconds: int = Field(default=600, ge=1, le=86400)
+    emergency_acknowledgement_timeout_seconds: int = Field(default=120, ge=1, le=3600)
+
     @model_validator(mode="after")
     def validate_environment(self):
         if self.freshness_grey_days <= self.freshness_green_days:
             raise ValueError("freshness_grey_days must exceed freshness_green_days")
+        number = self.kidnapping_emergency_number.strip()
+        if number and not number.replace("+", "").replace(" ", "").replace("-", "").isdigit():
+            raise ValueError("PAS_KIDNAPPING_EMERGENCY_NUMBER must contain a valid dialable number")
         if self.env.lower() == "production":
             forbidden = {"dev-only-secret-change-before-deployment", "change-me", ""}
             if self.jwt_secret.get_secret_value() in forbidden:
