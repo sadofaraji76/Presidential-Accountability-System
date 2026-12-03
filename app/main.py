@@ -9,6 +9,8 @@ from app.api.v1 import api_router
 from app.core.config import settings
 from app.db.base import Base
 from app.db.session import engine
+from app.step3.api import router as step3_router
+
 import app.models  # noqa: F401 — register ORM tables with Base.metadata
 
 
@@ -21,6 +23,7 @@ async def lifespan(_: FastAPI):
 
 app = FastAPI(title=settings.app_name, version=__version__, debug=settings.debug, lifespan=lifespan)
 app.include_router(api_router)
+app.include_router(step3_router, prefix="/api/v1/step3")
 
 
 @app.get("/health", tags=["system"])
