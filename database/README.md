@@ -1,25 +1,20 @@
-# PAS v2.0 database migrations / Uhamishaji wa hifadhidata
+# PostgreSQL/PostGIS data layer
 
-This directory contains the first PostgreSQL 16 + PostGIS migration and a
-transactional verification suite. It is designed for a fresh development or
-CI database. The test file deliberately corrupts one audit row only inside a
-transaction and rolls everything back.
+For the PAS business-engine migration details, initialization and safe test
+procedure, see `docs/STEP3_BUSINESS_LOGIC.md` and the migration notes below.
 
-```sh
-export DATABASE_URL='postgresql://pas:pas_dev_only@localhost:5432/pas'
-psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f database/migrations/001_pas_v2_schema.sql
-psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f database/tests/verify_schema.sql
-```
+## Migrations / Uhamisho
 
-Migration includes Ngazi tano (five area levels), Nguzo sita za kila siku (six
-daily reporting pillars), ticket state and verification guards, 14-day
-independent-review routing, identity-vault RLS hooks, immutable records,
-document anti-reuse constraints, and the append-only SHA-256 audit chain.
+1. Apply `database/migrations/001_pas_v2_schema.sql` to a new PostgreSQL 16
+   database with PostGIS and pgcrypto available.
+2. Apply `database/migrations/002_step3_business_engines.sql` next.
+3. Run SQL verification scripts only on disposable databases.
 
-**Important / Muhimu:** Run the verification script as the schema owner on a
-disposable database. Its controlled chain-tampering test temporarily disables
-one trigger and needs table-owner privileges. Never run that test against
-production data. Application roles should not own tables, should not have
-TRUNCATE/ALTER privileges, and should set `pas.actor_role`,
-`pas.actor_subject`, and `pas.identity_access` transaction-locally only after
-application authorization.
+Step 3 adds provenance snapshots, configurable engine settings, case SLA and
+pause history, escalation history, immutable project observations, review
+alerts/events, and document submission/reuse-review records. It preserves the
+constraints in migration 001.
+
+Use a least-privilege runtime DB role. The runtime role should not own schema
+objects or have ALTER, TRUNCATE, or unrestricted audit access. Schedule SLA
+sweeps through a trusted worker identity.
