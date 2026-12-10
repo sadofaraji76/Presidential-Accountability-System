@@ -27,7 +27,7 @@ def test_step3_mounts_and_does_not_duplicate():
     mount_step3_on_host(
         app, database_dependency=db_dependency, actor_dependency=actor_dependency
     )
-    assert any(getattr(route, "path", "").startswith("/api/v1/step3") for route in app.routes)
+    assert any(path.startswith("/api/v1/step3") for path in app.openapi()["paths"])
     try:
         mount_step3_on_host(
             app, database_dependency=db_dependency, actor_dependency=actor_dependency

@@ -29,3 +29,11 @@ app.include_router(step3_router, prefix="/api/v1/step3")
 @app.get("/health", tags=["system"])
 def health() -> dict[str, str]:
     return {"status": "ok", "version": __version__}
+
+
+@app.get("/", tags=["system"])
+def root() -> dict[str, str]:
+    return {
+        "system": "Presidential Accountability System",
+        "api": "/api/v1",
+    }

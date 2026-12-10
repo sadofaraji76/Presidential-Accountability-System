@@ -425,6 +425,7 @@ main.landing{padding:0;max-width:none}
       <a href="#/ukaguzi"><span class="ico">🔗</span>Ukaguzi (Hash-Chain)</a>
       <a href="#/ripoti"><span class="ico">📊</span>Ripoti za KPI</a>
       <a href="#/watumiaji"><span class="ico">👥</span>Watumiaji &amp; Majukumu</a>
+      <a href="#/uboreshaji"><span class="ico">📈</span>Uboreshaji wa PAS</a>
       <a href="#/mipangilio"><span class="ico">⚙️</span>Mipangilio</a>
     </nav>
     <div class="foot">
@@ -914,6 +915,9 @@ render(){
     <h1>Mfumo wa <span class="grad">Uwajibikaji wa Rais</span></h1>
     <p class="hero-tag">Mfumo mmoja. Ngazi tano. Uwajibikaji uthibitishwa.</p>
     <p class="hero-sub">Kila takwimu ina chanzo na tarehe. Kila wajibu una mmiliki. Kila hatua ina deadline. Kila matokeo yanathibitishwa. Kila mradi unaonyesha maendeleo halisi yanayolingana na fedha halisi.</p>
+
+
+
     <div class="hero-ctas">
       <a class="btn gold big" href="#/dashibodi">📊 Anza Dashibodi</a>
       <a class="btn ghost2 big" href="#/malalamiko">📨 Tuma Lalamiko</a>
@@ -2005,6 +2009,89 @@ A.importJSON=()=>openModal("Weka Data (JSON)",`
 A.doImport=()=>{try{const d=JSON.parse($("#im-json").value);if(!d||d.v!==1||!Array.isArray(d.areas))throw new Error("Muundo si wa PAS demo (v:1).");
     DB=d;DB.me=ME.id||DB.users[0].id;save();closeModal();toast("Data zimeingizwa ✔");route();}
   catch(e){toast("JSON batili: "+e.message,"err");}};
+
+
+/* ═══════════════ PAS Upgrade Progress ═══════════════ */
+register("uboreshaji",{
+  title:"Uboreshaji wa PAS",
+  sub:"National Citizen Feedback & Accountability Platform — maendeleo ya utekelezaji",
+  render(){
+    const steps=[
+      ["01","Product Architecture & Functional Requirements","BASELINE","green","Msingi wa bidhaa na mahitaji rasmi umewekwa."],
+      ["02","Comprehensive Read-Only Technical Audit","IN PROGRESS","amber","Ukaguzi wa kiufundi unaendelea."],
+      ["03","Uthibitishaji wa Findings na Evidence","IN PROGRESS","amber","Matokeo yanathibitishwa kabla ya remediation."],
+      ["04","Security & Core Integrity Remediation","IN REVIEW","amber","F-016/F-016a zinasubiri mapitio na idhini."],
+      ["05","Technical Architecture ya Phase 2","PENDING","grey","Inafuata baada ya audit kuthibitishwa."],
+      ["06","Phase 2A — Citizen Intake","PLANNED","grey","Upokeaji wa maoni ya wananchi."],
+      ["07","Phase 2B — AI Intelligence","PLANNED","grey","Uainishaji, tafsiri na uchambuzi wa mifumo."],
+      ["08","Phase 2C — Department & HR Workflow","PLANNED","grey","Ufuatiliaji wa majibu, hatua na ushahidi."],
+      ["09","Phase 2D — National Dashboard","PLANNED","grey","Dashibodi ya kitaifa na mipaka ya data."],
+      ["10","Phase 2E — Multi-channel Integration","PLANNED","grey","Web, WhatsApp, Voice, SMS na USSD."],
+      ["11","Phase 2F — Security, Testing & Production Readiness","PLANNED","grey","Majaribio na maandalizi ya uzalishaji."]
+    ];
+    const decisions=[
+      ["Uhuru wa mwananchi","Maoni yapokelewe bila sharti la jina, akaunti, simu au OTP."],
+      ["Ujumbe wa asili","Ujumbe uhifadhiwe kama ulivyotumwa; uchambuzi wa AI uwe tofauti."],
+      ["AI ni msaidizi","AI isikatae maoni, isitengeneze ushahidi, isiamue hatia wala kufunga kesi."],
+      ["Uelekezaji wa taasisi","Idara na HR zipokee masuala yanayohusika na kurekodi majibu na hatua."],
+      ["Auditor","Auditor awe na ruhusa ya kusoma tu."],
+      ["Dashibodi ya kitaifa","Idadi ya malalamiko itofautishwe na kiwango cha tatizo kwa wananchi wote."],
+      ["Hakuna escrow","Malipo na escrow si sehemu ya MVP."]
+    ];
+    const colors={green:"#16845b",amber:"#b7791f",grey:"#667085"};
+    return `
+      <style>
+        .pas-progress{display:grid;gap:16px}
+        .pas-progress .pp-card,.pas-progress .pp-intro{padding:16px;border:1px solid var(--line,#ddd);border-radius:12px;background:var(--card,#fff)}
+        .pas-progress .pp-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+        @media(min-width:760px){.pas-progress .pp-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+        .pas-progress .pp-step{display:grid;grid-template-columns:34px 1fr;gap:10px;padding:13px 0;border-bottom:1px solid var(--line,#ddd)}
+        .pas-progress .pp-step:last-child{border:0}
+        .pas-progress .pp-muted{color:var(--muted,#667085);font-size:13px}
+        .pas-progress .pp-status{font-size:11px;font-weight:800}
+        .pas-progress h3{margin:0 0 10px}
+        .pas-progress h4{margin:0 0 5px;font-size:14px}
+        .pas-progress li{margin:8px 0}
+        .pas-progress .pp-warning{border-left:4px solid #b7791f}
+      </style>
+      <div class="pas-progress">
+        <div class="pp-intro">
+          <div class="badge b-neu">MPANGO RASMI WA UBORESHAJI</div>
+          <h2>National Citizen Feedback &amp; Accountability Platform</h2>
+          <p>Mwananchi azungumze kwa uhuru. PAS ipokee taarifa. Data ichambuliwe. Taasisi ziwajibike.</p>
+          <p class="pp-muted">Hali hizi zinaonyesha maendeleo ya mpango, si uthibitisho kwamba moduli zote zimeunganishwa na backend.</p>
+        </div>
+        <div class="pp-grid">
+          <div class="pp-card"><div class="pp-muted">Hatua za mpango</div><h2>11</h2><div class="pp-muted">Mlolongo rasmi wa kazi</div></div>
+          <div class="pp-card"><div class="pp-muted">Msingi wa bidhaa</div><h2>Umewekwa</h2><div class="pp-muted">Architecture &amp; Requirements</div></div>
+          <div class="pp-card"><div class="pp-muted">Ukaguzi wa kiufundi</div><h2>Unaendelea</h2><div class="pp-muted">Audit na uthibitishaji</div></div>
+          <div class="pp-card"><div class="pp-muted">Phase 2</div><h2>Bado haijaanza</h2><div class="pp-muted">Inasubiri hatua za awali</div></div>
+        </div>
+        <div class="pp-card">
+          <h3>Roadmap ya utekelezaji</h3>
+          ${steps.map(x=>`<div class="pp-step"><div class="pp-muted"><strong>${x[0]}</strong></div><div><div style="display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap"><h4>${x[1]}</h4><span class="pp-status" style="color:${colors[x[3]]}">${x[2]}</span></div><div class="pp-muted">${x[4]}</div></div></div>`).join("")}
+        </div>
+        <div class="pp-card">
+          <h3>Maamuzi ya msingi ya usanifu</h3>
+          <ul>${decisions.map(x=>`<li><strong>${x[0]}:</strong> ${x[1]}</li>`).join("")}</ul>
+        </div>
+        <div class="pp-card pp-warning">
+          <h3>Hali ya F-016 / F-016a</h3>
+          <ul>
+            <li>Mapendekezo ya test yameandaliwa na patch imekaguliwa kwenye nakala ya muda.</li>
+            <li>Patch haijaunganishwa kwenye repository hii wala kuidhinishwa.</li>
+            <li>Majaribio ya Python kwenye Termux bado hayajathibitishwa.</li>
+            <li>Uamuzi wa mwisho unabaki kwa mmiliki wa mradi.</li>
+          </ul>
+        </div>
+        <div class="pp-card">
+          <h3>Hali ya website iliyopo</h3>
+          <p>Website ina demo inayohifadhi data kwenye browser kupitia <span class="mono">localStorage</span>. Kuonekana kwa moduli kwenye demo hakumaanishi kuwa zimeunganishwa na backend au ziko tayari kwa uzalishaji.</p>
+          <p class="pp-muted">Ukurasa huu hauwashi wenyewe Citizen Intake, AI, HR workflow, National Dashboard au integrations.</p>
+        </div>
+      </div>`;
+  }
+});
 
 /* ═══════════════ 23. Boot ═══════════════ */
 load();

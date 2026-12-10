@@ -260,3 +260,20 @@ def review_document(
         db.rollback()
         raise HTTPException(status_code=409, detail="Conflicting review state") from exc
     return {"id": detection_id, "status": payload.outcome}
+
+
+def mount_step3(
+    application,
+    *,
+    database_dependency=get_db,
+    actor_dependency=get_current_user,
+    prefix="/api/v1/step3",
+) -> None:
+    """Mount Step 3 once and bind its host database/auth dependencies."""
+    if getattr(application.state, "pas_step3_mounted", False):
+        raise RuntimeError("Step 3 routes are already mounted on this application")
+
+    application.dependency_overrides[get_db] = database_dependency
+    application.dependency_overrides[get_current_user] = actor_dependency
+    application.include_router(router, prefix=prefix)
+    application.state.pas_step3_mounted = True
