@@ -22,6 +22,8 @@ from app.services import emergency_fast_call as service
 router = APIRouter(prefix="/emergency-fast-call", tags=["emergency-fast-call"])
 RESPONDERS = (UserRole.POLICE, UserRole.COUNCIL_OFFICER, UserRole.REGION_OFFICER,
               UserRole.NATIONAL_OFFICER, UserRole.AUDITOR, UserRole.ADMIN)
+INCIDENT_MANAGERS = (UserRole.POLICE, UserRole.COUNCIL_OFFICER, UserRole.REGION_OFFICER,
+                     UserRole.NATIONAL_OFFICER, UserRole.ADMIN)
 
 
 def _incident_or_404(db: Session, reference: str) -> EmergencyIncident:
@@ -102,7 +104,7 @@ def incident_detail(
 @router.post("/incidents/{reference}/transition", response_model=EmergencyIncidentOut)
 def transition(
     reference: str, payload: IncidentTransitionIn, db: Session = Depends(get_db),
-    actor: User = Depends(require_roles(*RESPONDERS)),
+    actor: User = Depends(require_roles(*INCIDENT_MANAGERS)),
 ) -> EmergencyIncidentOut:
     incident = _incident_or_404(db, reference)
     try:
@@ -136,7 +138,7 @@ def cancel_accidental(
 @router.post("/incidents/{reference}/telecom-assistance")
 def request_telecom_assistance(
     reference: str, payload: TelecomAssistanceIn, db: Session = Depends(get_db),
-    actor: User = Depends(require_roles(UserRole.NATIONAL_OFFICER, UserRole.ADMIN, UserRole.AUDITOR)),
+    actor: User = Depends(require_roles(UserRole.NATIONAL_OFFICER, UserRole.ADMIN)),
 ) -> dict:
     incident = _incident_or_404(db, reference)
     request_record = service.create_telecom_assistance_request(

@@ -71,3 +71,43 @@ def test_invalid_transition_and_duplicate_are_recorded_not_discarded(client, db)
     assert second["reference"] != first["reference"]
     assert second["duplicate_of"] == first["reference"]
     assert db.query(EmergencyIncident).count() == 2
+
+
+def test_auditor_is_read_only_for_emergency_incidents(client, core):
+    created = client.post(
+        "/api/v1/emergency-fast-call/activate",
+        json={}
+    )
+    assert created.status_code == 201, created.text
+    reference = created.json()["reference"]
+
+    auditor = auth_header(client, core["users"]["auditor"].phone)
+
+    listing = client.get(
+        "/api/v1/emergency-fast-call/incidents",
+        headers=auditor
+    )
+    assert listing.status_code == 200, listing.text
+
+    detail = client.get(
+        f"/api/v1/emergency-fast-call/incidents/{reference}",
+        headers=auditor
+    )
+    assert detail.status_code == 200, detail.text
+
+    transition = client.post(
+        f"/api/v1/emergency-fast-call/incidents/{reference}/transition",
+        headers=auditor,
+        json={
+            "status": "ACKNOWLEDGED",
+            "note": "Auditor read-only permission test."
+        }
+    )
+    assert transition.status_code == 403, transition.text
+
+    telecom = client.post(
+        f"/api/v1/emergency-fast-call/incidents/{reference}/telecom-assistance",
+        headers=auditor,
+        json={"legal_authority_reference": "TEST-AUTH-001"}
+    )
+    assert telecom.status_code == 403, telecom.text

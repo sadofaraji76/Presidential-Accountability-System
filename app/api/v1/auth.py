@@ -20,6 +20,7 @@ class RegisterIn(BaseModel):
     full_name: str = Field(min_length=2, max_length=160)
     phone: str = Field(min_length=9, max_length=32, pattern=r"^\+?[0-9]{9,15}$")
     password: str = Field(min_length=8, max_length=128)
+    role: UserRole = UserRole.CITIZEN
     area_id: int | None = None
 
 
@@ -48,6 +49,8 @@ class TokenOut(BaseModel):
 
 @router.post("/register", response_model=UserOut, status_code=status.HTTP_201_CREATED)
 def register(payload: RegisterIn, db: Session = Depends(get_db)) -> User:
+    if payload.role != UserRole.CITIZEN:
+        raise HTTPException(422, "Akaunti za watumishi hutolewa na msimamizi; raia hawawezi kujipa jukumu.")
     if db.scalar(select(User.id).where(User.phone == payload.phone)) is not None:
         raise HTTPException(409, "Phone number is already registered")
     user = User(full_name=payload.full_name, phone=payload.phone,
@@ -73,8 +76,9 @@ def login(payload: LoginIn, db: Session = Depends(get_db)) -> TokenOut:
         raise HTTPException(401, "Phone number or password is incorrect")
     if not user.is_active:
         raise HTTPException(403, "Account is disabled")
-    token = create_access_token(str(user.id), user.role.value, user.area_id)
-    return TokenOut(access_token=token, role=user.role, full_name=user.full_name)
+    role = getattr(user.role, "value", user.role)
+    token = create_access_token(str(user.id), str(role), user.area_id)
+    return TokenOut(access_token=token, role=role, full_name=user.full_name)
 
 
 @router.get("/me", response_model=UserOut)
