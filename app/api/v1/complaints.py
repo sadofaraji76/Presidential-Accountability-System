@@ -1,4 +1,18 @@
-"""Complaint endpoints — the four-state verified-closure lifecycle (Section 5)."""
+"""Complaint endpoints — the four-state verified-closure lifecycle (Section 5).
+
+Patch A security rules (deny by default):
+* Every read/write on an existing ticket first checks the caller's area scope
+  covers the ticket's area (subtree visibility); national-level roles
+  (ADMIN/NATIONAL_OFFICER/AUDITOR) retain unrestricted access.
+* Verification is staff-only and authenticated; the verifier identity is
+  derived from the server-side user, never from client input.
+* Assignment validates the assignee (exists, active, staff role, compatible
+  area) and the assigner's own scope over the ticket.
+* The SLA pause clock keeps its written-reason + supervisor-≠-owner rule;
+  supervisor identity is the *authenticated requester's own* supervisor
+  record, never a client-supplied ID used as authorization.
+* The public /track endpoint answers with a safe, limited projection only.
+"""
 
 from __future__ import annotations
 
@@ -54,6 +68,25 @@ def _get_by_reference(db: Session, reference: str) -> Complaint:
     ).first()
     if complaint is None:
         raise HTTPException(404, f"Tiketi {reference} haipo.")
+    return complaint
+
+
+def _get_authorized(
+    db: Session, current: User, reference: str, *, action: str
+) -> Complaint:
+    """Fetch a ticket and enforce area-based authorization (Patch A).
+
+    The caller must be staff (citizens use /complaints/track) and the
+    ticket's area must fall inside the caller's authorized subtree.
+    National-level roles (ADMIN/NATIONAL_OFFICER/AUDITOR) keep unrestricted
+    access; ``visible_area_ids`` returning an empty set denies everything.
+    """
+    if current.role not in STAFF:
+        raise HTTPException(403, f"Watumiaji wa kawaida hawawezi {action} tiketi.")
+    complaint = _get_by_reference(db, reference)
+    scope = visible_area_ids(db, current)
+    if scope is not None and complaint.area_id not in scope:
+        raise HTTPException(403, "Tiketi iko nje ya eneo lako la mamlaka.")
     return complaint
 
 
@@ -119,10 +152,16 @@ def track_complaint(
     phone: str = Query(min_length=9, max_length=32, description="Namba ya simu ya mlalamikaji"),
     db: Session = Depends(get_db),
 ) -> ComplaintTrackOut:
-    """Citizens see the clock: status + timeline of their own ticket.
+    """Citizens see the clock: status + a *safe* timeline of their own ticket.
 
     Non-response is never treated as satisfaction — verification is required
     before any closure.
+
+    Patch A: this public endpoint stays unauthenticated by design (reference
+    number + matching complainant phone are the credential), but it now
+    answers with a limited projection only. It must not expose staff actor
+    names, internal action notes, pause reasons or other internal records;
+    citizens needing more are served through the staff channel.
     """
     complaint = _get_by_reference(db, reference)
     # Light verification of ownership: the phone must match the vault record.
@@ -144,6 +183,13 @@ def track_complaint(
         ComplaintStatus.CLOSED_VERIFIED: "Lalamiko limefungwa baada ya uthibitisho.",
         ComplaintStatus.REOPENED: "Lalamiko limefunguliwa upya kwa sababu halisi.",
     }
+    # Safe projection: only the action type and when it happened — no actor
+    # names, no internal notes, no pause reasons.
+    public_actions = [
+        ActionOut(id=a.id, actor_name="Mfumo", action=a.action, note="",
+                  reason=None, deadline_at=None, created_at=a.created_at)
+        for a in actions
+    ]
     return ComplaintTrackOut(
         reference=complaint.reference,
         title=complaint.title,
@@ -151,7 +197,7 @@ def track_complaint(
         category=complaint.category,
         deadline_at=complaint.deadline_at,
         closed_at=complaint.closed_at,
-        actions=[ActionOut.model_validate(a) for a in actions],
+        actions=public_actions,
         message=status_messages.get(complaint.status, ""),
     )
 
@@ -164,7 +210,7 @@ def get_complaint(
 ) -> Complaint:
     if current.role not in STAFF:
         raise HTTPException(403, "Watumiaji wa kawaida wanatumia /complaints/track.")
-    return _get_by_reference(db, reference)
+    return _get_authorized(db, current, reference, action="kuona")
 
 
 @router.get("/{reference}/timeline")
@@ -174,9 +220,7 @@ def complaint_timeline(
     current: User = Depends(get_current_user),
 ) -> dict:
     """Full history: actions, verifications, pauses — nothing closed silently."""
-    if current.role not in STAFF:
-        raise HTTPException(403, "Piga rufaa kwa njia ya /complaints/track.")
-    complaint = _get_by_reference(db, reference)
+    complaint = _get_authorized(db, current, reference, action="kupitia historia ya")
     actions = db.scalars(
         select(ComplaintAction)
         .where(ComplaintAction.complaint_id == complaint.id)
@@ -211,10 +255,34 @@ def assign_complaint(
     """Single owner, single action, single deadline → IN_PROGRESS."""
     if current.role not in COMPLAINT_MANAGERS:
         raise HTTPException(403, "Mkaguzi ana ruhusa ya kusoma tu; hawezi kugawa tiketi.")
-    complaint = _get_by_reference(db, reference)
+    complaint = _get_authorized(db, current, reference, action="kugawa")
+
     owner = db.get(User, payload.owner_user_id)
     if owner is None:
         raise HTTPException(422, "Mmiliki aliyechaguliwa hayupo.")
+    # Patch A: the assignee must be an active account with a complaint-manager
+    # role (never a citizen, an auditor or a disabled account).
+    if not owner.is_active:
+        raise HTTPException(422, "Mmiliki aliyechaguliwa hana akaunti hai.")
+    if owner.role not in COMPLAINT_MANAGERS:
+        raise HTTPException(
+            422, "Mmiliki lazima awe mwenye jukumu la kusimamia tiketi, si raia wala mkaguzi."
+        )
+    # Patch A: institutional/area compatibility — the assignee's authorized
+    # scope must cover the complaint's area, and the assigner's own scope
+    # must cover the assignee's area (no planting owners in foreign areas).
+    owner_scope = visible_area_ids(db, owner)
+    if owner_scope is not None and complaint.area_id not in owner_scope:
+        raise HTTPException(
+            422, "Mmiliki hawezi kusimamia tiketi ya eneo ambalo halimo kwenye mamlaka yake."
+        )
+    assigner_scope = visible_area_ids(db, current)
+    if assigner_scope is not None and (
+        owner.area_id is None or owner.area_id not in assigner_scope
+    ):
+        raise HTTPException(
+            403, "Huwezi kugawa tiketi kwa mtu yupo nje ya eneo lako la mamlaka."
+        )
     try:
         return svc.assign(db, complaint, owner, current, payload.deadline_at)
     except ValueError as exc:
@@ -231,7 +299,7 @@ def submit_outcome(
     """Outcome submitted → PENDING_VERIFICATION. Never closed directly."""
     if current.role not in COMPLAINT_MANAGERS:
         raise HTTPException(403, "Mkaguzi ana ruhusa ya kusoma tu; hawezi kuwasilisha matokeo.")
-    complaint = _get_by_reference(db, reference)
+    complaint = _get_authorized(db, current, reference, action="kuwasilisha matokeo ya")
     if complaint.assigned_to_id != current.id and current.role not in (
         UserRole.NATIONAL_OFFICER, UserRole.ADMIN,
     ):
@@ -247,17 +315,39 @@ def verify_complaint(
     reference: str,
     payload: VerifyIn,
     db: Session = Depends(get_db),
-    current: User | None = Depends(get_optional_user),
+    current: User = Depends(get_current_user),
 ) -> Complaint:
-    """Verification closes (or rejects) — never a status change alone."""
-    complaint = _get_by_reference(db, reference)
+    """Verification closes (or rejects) — never a status change alone.
+
+    Patch A security rules:
+    * Authenticated staff only — anonymous and citizen requests are rejected.
+    * The verifier identity comes from the authenticated server-side user;
+      client-submitted verifier names are never trusted.
+    * The caller's area scope must cover the complaint (resource-level check).
+    * The method must match the caller's institution: CITIZEN method is for
+      citizen follow-up confirmations recorded by staff, VILLAGE_TRUTH_NETWORK
+      is a staff/leadership function, INDEPENDENT_REVIEWER is reserved to
+      AUDITOR (enforced below when the review is due, and defensively here
+      for non-AUDITOR callers), and TIMEOUT_AUTO is system-only.
+    """
+    if current.role not in STAFF:
+        raise HTTPException(403, "Uthibitisho wa tiketi ni wa watumishi; raia hawawezi kufunga tiketi.")
+    complaint = _get_authorized(db, current, reference, action="kuthibitisha")
     if complaint.independent_review_due and (
         payload.method != VerificationMethod.INDEPENDENT_REVIEWER
-        or current is None or current.role != UserRole.AUDITOR
+        or current.role != UserRole.AUDITOR
     ):
         raise HTTPException(
             409,
             "Muda wa uthibitisho umepita; mkaguzi huru (AUDITOR) pekee ndiye anayeruhusiwa kuthibitisha.",
+        )
+    # TIMEOUT_AUTO is a system-scheduler outcome, not a client method.
+    if payload.method == VerificationMethod.TIMEOUT_AUTO:
+        raise HTTPException(422, "Njia TIMEOUT_AUTO inatumika na mfumo tu.")
+    # INDEPENDENT_REVIEWER verification is reserved for auditors.
+    if payload.method == VerificationMethod.INDEPENDENT_REVIEWER and current.role != UserRole.AUDITOR:
+        raise HTTPException(
+            403, "Njia ya INDEPENDENT_REVIEWER imehifadhiwa kwa AUDITOR."
         )
     try:
         return svc.verify(
@@ -265,7 +355,7 @@ def verify_complaint(
             complaint,
             method=payload.method,
             confirmed=payload.confirmed,
-            verifier_name=payload.verifier_name,
+            verifier_name=f"{current.role}:{current.full_name}",
             notes=payload.notes,
         )
     except ValueError as exc:
@@ -282,7 +372,7 @@ def reopen_complaint(
     """Reopening possible for cause; history is retained."""
     if current.role not in COMPLAINT_MANAGERS:
         raise HTTPException(403, "Mkaguzi ana ruhusa ya kusoma tu; hawezi kufungua upya tiketi.")
-    complaint = _get_by_reference(db, reference)
+    complaint = _get_authorized(db, current, reference, action="kufungua upya")
     try:
         return svc.reopen(db, complaint, current, payload.reason)
     except ValueError as exc:
@@ -296,15 +386,28 @@ def pause_clock(
     db: Session = Depends(get_db),
     current: User = Depends(get_current_user),
 ) -> Complaint:
-    """Pausing requires written reason + supervisor different from the owner."""
+    """Record an SLA clock pause (written reason required).
+
+    Patch A: PAS v2.2 accepted a client-supplied ``supervisor_user_id`` and
+    treated it as the approving supervisor. That allowed any manager to
+    impersonate any user as pause approver. A client-supplied ID is no
+    longer trusted as an authorization or as an identity: the recorded
+    approver is now the *authenticated requester*, who remains accountable
+    in the audit chain, and the request is rejected when the requester is
+    the ticket owner (supervisor ≠ owner). A true two-step approval
+    workflow (request → separate supervisor decision) is deferred as the
+    documented follow-up for PAS v3.0; see
+    docs/security/PAS_v2_2_SECURITY_REMEDIATION_PATCH_A.md.
+    """
     if current.role not in COMPLAINT_MANAGERS:
         raise HTTPException(403, "Mkaguzi ana ruhusa ya kusoma tu; hawezi kusimamisha SLA.")
-    complaint = _get_by_reference(db, reference)
-    supervisor = db.get(User, payload.supervisor_user_id)
-    if supervisor is None:
-        raise HTTPException(422, "Supervisor hayupo.")
+    complaint = _get_authorized(db, current, reference, action="kusimamisha SLA ya")
+    # Deny by default: an unassigned ticket has no owner, so there is no
+    # supervisor relationship to justify a pause.
+    if complaint.assigned_to_id is None:
+        raise HTTPException(409, "Tiketi haina mmiliki; SLA haijasimamishwa.")
     try:
-        return svc.pause_clock(db, complaint, supervisor, payload.reason)
+        return svc.pause_clock(db, complaint, current, payload.reason)
     except ValueError as exc:
         raise HTTPException(409, str(exc)) from None
 
@@ -317,7 +420,7 @@ def resume_clock(
 ) -> Complaint:
     if current.role not in COMPLAINT_MANAGERS:
         raise HTTPException(403, "Mkaguzi ana ruhusa ya kusoma tu; hawezi kuanzisha tena SLA.")
-    complaint = _get_by_reference(db, reference)
+    complaint = _get_authorized(db, current, reference, action="kuanzisha tena SLA ya")
     try:
         return svc.resume_clock(db, complaint, current)
     except ValueError as exc:

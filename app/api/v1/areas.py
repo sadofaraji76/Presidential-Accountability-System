@@ -86,8 +86,10 @@ def sixty_second_picture(
     """The leader's 60-second picture: every number with its refresh date.
 
     National leaders see aggregates; complainant identity is never included
-    (it stays in the vault).
+    (it stays in the vault). Patch A: requires authentication and the
+    caller's area scope covers the requested subtree.
     """
+    require_area_access(db, current, area_id)
     area = db.get(Area, area_id)
     if area is None:
         raise HTTPException(404, "Eneo halipo.")

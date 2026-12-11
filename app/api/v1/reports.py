@@ -30,6 +30,7 @@ from app.services.areas import subtree_ids
 
 router = APIRouter(prefix="/reports", tags=["reports"])
 
+# Aggregate reporting is restricted to authorized government staff.
 REPORT_STAFF = {
     UserRole.VEO,
     UserRole.WEO,
@@ -62,6 +63,22 @@ WEIGHTS = {
 
 def _pct(numerator: int, denominator: int) -> float | None:
     return round(100.0 * numerator / denominator, 1) if denominator else None
+
+
+def _authorized_report_area(db: Session, user: User, area_id: int) -> Area:
+    """Patch A: aggregate reporting requires staff role AND area-scope access.
+
+    Deny by default: the area must exist (404 otherwise — it is not data the
+    caller is entitled to probe), and the full requested subtree must fall
+    inside the caller's authorized visibility. National-level roles
+    (ADMIN/NATIONAL_OFFICER/AUDITOR) retain unrestricted access.
+    """
+    if user.role not in REPORT_STAFF:
+        raise HTTPException(
+            status.HTTP_403_FORBIDDEN,
+            "Ripoti za kpi ni za watumishi; raia wanatumia /complaints/track.",
+        )
+    return require_area_access(db, user, area_id)
 
 
 @router.get("/kpi")
