@@ -393,6 +393,365 @@ main.landing{padding:0;max-width:none}
   .sidebar,.topbar,.view-actions,#toast{display:none!important}
   body{background:#fff}
 }
+
+
+
+/* PAS FINAL MOBILE AND HERO REFINEMENT */
+
+/* PAS FINAL MOBILE AND HERO REFINEMENT */
+
+/* Hero heading: clear institutional contrast */
+.hero,
+.hero .hero-in {
+  color: #ffffff;
+}
+
+.hero h1 {
+  color: #ffffff !important;
+  font-weight: 850;
+  line-height: 1.12;
+  text-wrap: balance;
+}
+
+.hero h1 a {
+  color: #ffffff !important;
+}
+
+.hero h1 .grad {
+  background: linear-gradient(90deg, #f5d982, #ffffff, #b9e6d0);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent !important;
+}
+
+.hero-tag {
+  color: #f5dfaa !important;
+  font-weight: 750;
+}
+
+.hero-sub {
+  color: #e2ece7 !important;
+  line-height: 1.8;
+  max-width: 760px;
+}
+
+.hero-badge {
+  color: #ffffff;
+  background: rgba(255,255,255,.11);
+  border-color: rgba(255,255,255,.28);
+}
+
+/* Primary actions */
+.hero-ctas {
+  align-items: center;
+  gap: .8rem;
+}
+
+.hero-ctas .btn {
+  min-height: 46px;
+  font-weight: 700;
+}
+
+.btn.big {
+  border-radius: 9px;
+}
+
+/* Statistics panel */
+.stats-band {
+  width: min(1080px, calc(100% - 32px));
+  margin-left: auto;
+  margin-right: auto;
+  border-radius: 13px;
+}
+
+.stats-band .sb {
+  min-width: 0;
+}
+
+/* Mobile navigation */
+@media (max-width: 960px) {
+  #app {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .sidebar {
+    width: 100%;
+    min-width: 0;
+    overflow: hidden;
+    background: #102b3f;
+  }
+
+  .nav {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+    gap: .45rem;
+    padding: .7rem;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+    background: #102b3f;
+  }
+
+  .nav a {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    font-size: .79rem;
+    padding: .6rem .75rem;
+    border-radius: 8px;
+  }
+
+  .nav a.active {
+    background: #176b50;
+    border-color: #c6a45c;
+    color: #ffffff;
+  }
+
+  .main-col {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .hero {
+    padding: 2.8rem 1rem 4rem;
+  }
+
+  .hero-in {
+    width: 100%;
+  }
+}
+
+/* Smaller mobile screens */
+@media (max-width: 640px) {
+  .hero h1 {
+    font-size: clamp(2rem, 8vw, 2.8rem);
+    line-height: 1.16;
+    letter-spacing: -.7px;
+  }
+
+  .hero-tag {
+    font-size: 1.05rem;
+    line-height: 1.5;
+  }
+
+  .hero-sub {
+    font-size: .92rem;
+    line-height: 1.75;
+  }
+
+  .hero-ctas {
+    display: grid;
+    grid-template-columns: 1fr;
+    width: 100%;
+    max-width: 360px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .hero-ctas .btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .hero-chips {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .5rem;
+  }
+
+  .hchip {
+    min-width: 0;
+    text-align: center;
+    font-size: .72rem;
+    padding: .5rem .3rem;
+  }
+
+  .stats-band {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-top: -1.5rem;
+  }
+
+  .stats-band .sb {
+    padding: .9rem .4rem;
+    border-bottom: 1px solid var(--pas-border);
+  }
+
+  .stats-band .sb:last-child {
+    grid-column: 1 / -1;
+  }
+
+  .sb .count {
+    font-size: 1.7rem;
+  }
+
+  .lsec {
+    padding: 2rem 1rem;
+  }
+}
+
+
+/* PAS WhatsApp and AI modules */
+.pas-module-banner{
+  display:flex;align-items:center;gap:1rem;padding:1.25rem;
+  margin-bottom:1rem;border-radius:16px;color:#fff;
+  background:linear-gradient(120deg,#0b2b22,#0f6b4f);
+  box-shadow:0 8px 24px rgba(11,43,34,.15)
+}
+.pas-module-banner h2{color:#fff;margin-bottom:.25rem}
+.pas-module-banner p{color:#dcebe3;margin:0}
+.pas-module-icon{font-size:2rem;width:3.5rem;height:3.5rem;display:grid;
+  place-items:center;border-radius:14px;background:rgba(255,255,255,.12)}
+.pas-flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.75rem}
+.pas-flow>div{padding:1rem;border:1px solid var(--line);border-radius:12px;background:#fbfcfa}
+.pas-flow b,.pas-flow span{display:block}
+.pas-flow b{color:var(--green);margin-bottom:.35rem}
+.pas-flow span{font-size:.82rem;color:var(--ink-2)}
+.pas-notice{border-left:4px solid var(--gold);background:#fffdf7}
+.pas-ai-panel textarea{display:block;width:100%;margin:.5rem 0 1rem;padding:.8rem;
+  border:1px solid var(--line);border-radius:10px;font:inherit;resize:vertical}
+.pas-ai-answer{margin-top:1rem;padding:1rem;min-height:70px;border-radius:10px;
+  background:var(--green-soft);color:var(--ink);white-space:pre-wrap}
+@media(max-width:700px){
+  .pas-flow{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .pas-module-banner{align-items:flex-start}
+}
+@media(max-width:420px){
+  .pas-flow{grid-template-columns:1fr}
+}
+
+/* PAS Institutional Premium Design */
+:root{
+  --ink:#142331;--ink-2:#526272;--ink-3:#788795;
+  --paper:#f4f6f8;--card:#fff;--line:#e1e7ec;--line-2:#edf1f4;
+  --green:#123f35;--green-2:#176b55;--green-soft:#e7f1ed;
+  --gold:#c7a04a;--gold-soft:#f7f1e4;
+  --blue:#244d70;--blue-soft:#eaf0f6;
+  --shadow:0 8px 28px rgba(18,35,49,.07),0 1px 3px rgba(18,35,49,.04);
+  --radius:16px;--sidebar-w:276px;
+}
+body{background:var(--paper);color:var(--ink);font-family:Inter,"Segoe UI",system-ui,sans-serif;line-height:1.6}
+h1,h2,h3,h4{letter-spacing:-.025em}
+
+/* Sidebar */
+.sidebar{background:#102b31;color:#e9f0ee;border-right:1px solid rgba(255,255,255,.07)}
+.brand{padding:1.45rem 1.15rem 1.2rem;border-bottom:1px solid rgba(255,255,255,.1)}
+.brand h1{font-size:1.08rem;line-height:1.35}
+.brand p{color:#aabbb8;letter-spacing:.035em}
+.brand .flag{height:4px;opacity:.9}
+.nav-sec{color:#a9b9b4;letter-spacing:1.6px;font-size:.65rem;padding:.95rem .95rem .35rem}
+.nav{gap:4px;padding:0 .65rem 1rem}
+.nav a{padding:.62rem .72rem;border-radius:10px;color:#d5e0dc;font-size:.86rem;transition:background .2s ease,color .2s ease}
+.nav a:hover{background:rgba(255,255,255,.08)}
+.nav a.active{background:rgba(199,160,74,.16);border-color:rgba(199,160,74,.42);color:#f1d99f}
+.sidebar .foot{color:#9bafaa}
+
+/* Topbar, forms, cards, tables */
+.topbar{min-height:70px;padding:.75rem clamp(1rem,2.5vw,2rem);background:rgba(255,255,255,.96);border-bottom:1px solid var(--line);box-shadow:0 2px 12px rgba(18,35,49,.035)}
+.topbar .t-title{font-size:1.02rem;color:#152a35}
+.topbar .t-sub{color:#72808b}
+.topbar select,.search input,.search select,form input,form select,form textarea{border-color:#d9e1e6;border-radius:10px}
+input:focus,select:focus,textarea:focus{outline:2px solid rgba(23,107,80,.18);border-color:var(--green-2)}
+main{max-width:1360px;padding:clamp(1rem,2.8vw,2.1rem)}
+.card,.kpi,.lvl,.mod-card{border-color:var(--line);border-radius:16px;box-shadow:var(--shadow);transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease}
+.card{padding:1.2rem 1.3rem}
+.kpi{padding:1.15rem 1.2rem}
+.kpi .k-label{letter-spacing:1px;color:#74828c}
+.kpi .k-value{color:#173b42}
+.btn{border-radius:10px;background:#164d42;padding:.58rem 1rem;transition:transform .2s ease,background .2s ease}
+.btn:hover{transform:translateY(-1px)}
+.btn.gold{background:var(--gold);color:#172c2c}
+.btn.sec{background:#e8f0ed;color:#174c40}
+.btn.ghost{border-color:#dbe3e7}
+.badge{letter-spacing:.45px}
+.table-wrap{border-color:var(--line);border-radius:14px;box-shadow:var(--shadow)}
+th,td{padding:.7rem .8rem}
+thead th{background:#f0f3f5;color:#526272}
+.tabs{border-color:#dfe6e9}
+.tabs button.on{color:#164d42;border-bottom-color:var(--gold)}
+
+/* Landing page */
+main.landing{padding:0;max-width:none;background:#f5f7f8}
+.hero{min-height:520px;text-align:left;padding:clamp(3rem,7vw,6.3rem) clamp(1.2rem,6vw,5rem) 5.4rem;background:linear-gradient(115deg,#102b31 0%,#173e3b 58%,#1d5148 100%)}
+.hero::before{background:radial-gradient(680px 380px at 88% 10%,rgba(199,160,74,.22),transparent 62%),radial-gradient(600px 400px at 5% 100%,rgba(61,130,111,.22),transparent 65%)}
+.hero::after{opacity:.22;background-size:64px 64px}
+.hero-in{max-width:1180px;margin:0 auto}
+.hero-badge{border-color:rgba(218,190,125,.45);background:rgba(199,160,74,.12);color:#ead7aa;text-transform:uppercase;letter-spacing:1.5px;font-size:.7rem;padding:.48rem 1rem}
+.hero h1{max-width:850px;font-size:clamp(2.35rem,6vw,4.7rem);line-height:1.06;letter-spacing:-.045em;margin:.35rem 0 1rem}
+.hero h1 .grad{background:linear-gradient(95deg,#f0d99f 0%,#fff 72%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero-tag{font-size:clamp(1.12rem,2.4vw,1.5rem);font-weight:650;color:#e7d5a9;margin-bottom:.8rem}
+.hero-sub{margin:0 0 1.8rem;max-width:760px;color:#d0ddda;font-size:clamp(.98rem,1.8vw,1.12rem);line-height:1.8}
+.hero-ctas{justify-content:flex-start;margin-bottom:1.8rem}
+.btn.big{padding:.88rem 1.35rem;font-size:.96rem;border-radius:11px}
+.btn.ghost2{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.28)}
+.hero-chips{justify-content:flex-start;gap:.55rem}
+.hchip{background:rgba(5,20,23,.28);border-color:rgba(255,255,255,.17);padding:.48rem .82rem;font-size:.76rem}
+.hchip b{color:#f0d99f}
+.stats-band{max-width:1180px;margin:-2.2rem auto 0;border-radius:17px;box-shadow:0 18px 50px rgba(16,43,49,.13);border-color:#e1e7e9;grid-template-columns:repeat(5,minmax(0,1fr))}
+.stats-band .sb{padding:1.35rem .85rem}
+.sb .count{color:#174f43;font-size:clamp(1.7rem,3vw,2.35rem)}
+.sb .sb-l{font-size:.75rem;color:#65737d}
+.lsec{max-width:1320px;padding:clamp(2.2rem,4.5vw,4rem) clamp(1rem,3vw,2rem)}
+.lsec.alt{background:#eaf0ee}
+.lsec .eyebrow{color:#9a7834;font-size:.68rem;letter-spacing:2.4px}
+.lsec h2.sec{font-size:clamp(1.55rem,3.2vw,2.25rem);color:#172f39;letter-spacing:-.035em}
+.lsec .sec-sub{color:#5d6d76;line-height:1.75}
+.lvl-grid,.mod-grid{gap:1rem}
+.lvl{padding:1.25rem;background:#fff}
+.lvl .n{background:#173f3a;border-radius:10px}
+.lvl h3{color:#18323a}
+.lvl .ex{color:#947333}
+.mod-card{padding:1.25rem 1.3rem}
+.mod-card:hover,.lvl:hover{border-color:#c7a04a;box-shadow:0 16px 34px rgba(18,35,49,.1);transform:translateY(-3px)}
+.step,.prin{border-radius:15px}
+
+@media(max-width:900px){
+  .stats-band{margin:-1.6rem 1rem 0;grid-template-columns:repeat(3,minmax(0,1fr))}
+  .hero{min-height:0}
+}
+@media(max-width:640px){
+  body{font-size:15px}
+  .topbar{gap:.55rem;padding:.65rem .8rem}
+  .topbar .t-title{font-size:.95rem}
+  .topbar select{max-width:48vw;font-size:.76rem}
+  .hero{padding:2.8rem 1.15rem 3.7rem;text-align:left}
+  .hero h1{font-size:clamp(2.1rem,10vw,3.15rem);line-height:1.08}
+  .hero-tag{font-size:1.08rem;line-height:1.5}
+  .hero-sub{font-size:.94rem;line-height:1.72}
+  .hero-ctas{display:grid;grid-template-columns:1fr;max-width:340px}
+  .hero-ctas .btn{justify-content:center}
+  .hero-chips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.45rem}
+  .hchip{text-align:center;padding:.45rem .35rem;font-size:.7rem}
+  .stats-band{grid-template-columns:repeat(2,minmax(0,1fr));margin:-1.25rem .7rem 0}
+  .stats-band .sb{padding:1rem .45rem;border-bottom:1px solid var(--line-2)}
+  .stats-band .sb:nth-child(2n){border-right:0}
+  .stats-band .sb:last-child{grid-column:1/-1}
+  .lsec{padding:2.2rem 1rem}
+  .lsec .sec-sub{font-size:.88rem}
+  .lvl-grid,.mod-grid{grid-template-columns:1fr}
+  .card{padding:.9rem}
+}
+
+/* PAS Premium Override v2 */
+body{background:#f4f6f8 !important}
+.sidebar{background:#0a1929 !important;border-right:3px solid #c6a45c !important}
+.brand h1{color:#f1d99f !important;font-size:1.15rem !important}
+.nav a{color:#e3ebf3 !important;border-radius:10px !important}
+.nav a:hover{background:rgba(198,164,92,.14) !important}
+.nav a.active{background:#c6a45c !important;color:#0a1929 !important;border-color:#c6a45c !important;font-weight:700 !important}
+.nav-sec{color:#c6a45c !important}
+.topbar{background:#fff !important;border-bottom:3px solid #c6a45c !important}
+.hero{background:linear-gradient(135deg,#0a1929 0%,#10243a 55%,#176b50 100%) !important;text-align:left !important;border-bottom:4px solid #c6a45c !important}
+.hero-in{max-width:1180px !important}
+.hero h1{font-size:clamp(2.2rem,6vw,4.4rem) !important;line-height:1.08 !important;text-align:left !important}
+.hero-sub,.hero-tag{text-align:left !important;margin-left:0 !important}
+.hero-ctas,.hero-chips{justify-content:flex-start !important}
+.stats-band{border:1px solid #e1e7ed !important;box-shadow:0 18px 50px rgba(10,25,41,.16) !important}
+.card,.kpi,.mod-card,.lvl{border-radius:16px !important;box-shadow:0 8px 28px rgba(10,25,41,.08) !important;border:1px solid #e1e7ed !important}
+.btn{background:#176b50 !important;color:#fff !important;border-radius:10px !important}
+.btn.gold{background:#c6a45c !important;color:#0a1929 !important}
+
 </style>
 </head>
 <body>
@@ -420,6 +779,9 @@ main.landing{padding:0;max-width:none}
       <a href="#/ardhi"><span class="ico">🗺️</span>Migogoro ya Ardhi</a>
       <a href="#/makandarasi"><span class="ico">📜</span>Makandarasi</a>
       <a href="#/mapendekezo"><span class="ico">💡</span>Mapendekezo</a>
+      <div class="nav-sec">Mawasiliano na Akili Mnemba</div>
+      <a href="#/whatsapp"><span class="ico">💬</span>WhatsApp Automation</a>
+      <a href="#/msaidizi"><span class="ico">🤖</span>PAS AI Assistant</a>
       <div class="nav-sec">Utawala</div>
       <a href="#/maeneo"><span class="ico">📍</span>Maeneo (Ngazi 5)</a>
       <a href="#/ukaguzi"><span class="ico">🔗</span>Ukaguzi (Hash-Chain)</a>
@@ -2012,6 +2374,147 @@ A.doImport=()=>{try{const d=JSON.parse($("#im-json").value);if(!d||d.v!==1||!Arr
 
 
 /* ═══════════════ PAS Upgrade Progress ═══════════════ */
+
+/* ═══════════════ PAS 2.3 — WhatsApp na AI Assistant ═══════════════ */
+
+register("whatsapp",{
+  title:"WhatsApp Automation",
+  sub:"Usimamizi wa taarifa na malalamiko yanayopokelewa kupitia WhatsApp",
+  render(){
+    const incoming=DB.complaints.filter(c=>c.channel==="WHATSAPP");
+    const recent=incoming.slice().sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)).slice(0,8);
+    const rows=recent.map(c=>`
+      <tr>
+        <td><span class="ref">${esc(c.reference)}</span></td>
+        <td>${esc(c.title)}</td>
+        <td>${esc(areaName(c.areaId))}</td>
+        <td>${badge(c.status,L.status)}</td>
+      </tr>`).join("");
+    return `
+      <div class="pas-module-banner">
+        <div class="pas-module-icon">💬</div>
+        <div>
+          <h2>WhatsApp Automation</h2>
+          <p>Njia rahisi kwa wananchi kutoa taarifa na kufuatilia malalamiko.</p>
+        </div>
+      </div>
+      <div class="grid kpi4">
+        <div class="kpi">
+          <div class="k-label">Malalamiko ya WhatsApp</div>
+          <div class="k-value">${incoming.length}</div>
+          <div class="k-note">Yaliyopo kwenye kumbukumbu za PAS</div>
+        </div>
+        <div class="kpi">
+          <div class="k-label">Yanayoshughulikiwa</div>
+          <div class="k-value">${incoming.filter(c=>c.status==="IN_PROGRESS").length}</div>
+          <div class="k-note">Yamepewa hatua za utekelezaji</div>
+        </div>
+        <div class="kpi">
+          <div class="k-label">Yanasubiri uthibitisho</div>
+          <div class="k-value">${incoming.filter(c=>c.status==="PENDING_VERIFICATION").length}</div>
+          <div class="k-note">Yanahitaji uthibitisho</div>
+        </div>
+        <div class="kpi">
+          <div class="k-label">Yaliyofungwa kwa uthibitisho</div>
+          <div class="k-value">${incoming.filter(c=>c.status==="CLOSED_VERIFIED").length}</div>
+          <div class="k-note">Yaliyofikia hatua ya mwisho</div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Mtiririko wa WhatsApp</h3>
+        <div class="pas-flow">
+          <div><b>1. Pokea</b><span>Mwananchi anatuma ujumbe.</span></div>
+          <div><b>2. Kusanya taarifa</b><span>Mahali, aina ya tatizo na maelezo.</span></div>
+          <div><b>3. Sajili</b><span>PAS inatoa namba ya kumbukumbu.</span></div>
+          <div><b>4. Fuatilia</b><span>Mwananchi anapata mrejesho wa hatua.</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="view-head">
+          <div class="grow">
+            <h3>Malalamiko yaliyopokelewa kupitia WhatsApp</h3>
+            <p>Orodha ya taarifa zilizopo kwenye kumbukumbu za sasa za PAS.</p>
+          </div>
+        </div>
+        ${recent.length?`
+          <div class="table-wrap"><table>
+            <thead><tr><th>Namba ya kumbukumbu</th><th>Tatizo</th><th>Eneo</th><th>Hali</th></tr></thead>
+            <tbody>${rows}</tbody>
+          </table></div>
+        `:`<div class="empty"><div class="big">💬</div>Hakuna malalamiko ya WhatsApp yaliyorekodiwa kwenye data za sasa.</div>`}
+      </div>
+      <div class="card pas-notice">
+        <b>Hali ya muunganisho</b>
+        <p>Huu ni ukurasa wa usimamizi wa WhatsApp. Kupokea na kutuma ujumbe halisi kunahitaji kuunganisha WhatsApp Business Platform/API na backend ya PAS. Bado hakuna muunganisho huo unaothibitishwa hapa.</p>
+      </div>`;
+  }
+});
+
+function pasAskAssistant(){
+  const field=document.getElementById("pas-ai-question");
+  const output=document.getElementById("pas-ai-answer");
+  if(!field||!output)return;
+  const q=field.value.trim().toLowerCase();
+  if(!q){
+    output.textContent="Andika swali lako kwanza.";
+    return;
+  }
+  const s=stats();
+  const pending=DB.complaints.filter(c=>c.status==="PENDING_VERIFICATION").length;
+  const overdue=s.open.filter(c=>c.deadlineAt&&c.deadlineAt<NOW()&&!c.clockPaused).length;
+  let answer="";
+  if(q.includes("malalamiko")||q.includes("lalamiko")||q.includes("complaint")){
+    answer=`PAS ina malalamiko ${DB.complaints.length} kwa jumla. ${s.open.length} yako wazi, ${s.closed.length} yamefungwa kwa uthibitisho, na ${pending} yanasubiri uthibitisho.`;
+  }else if(q.includes("mradi")||q.includes("miradi")||q.includes("project")){
+    answer=`PAS ina miradi ${DB.projects.length}. Miradi ${s.redFlags.length} ina tofauti ya fedha dhidi ya kazi inayohitaji kuangaliwa.`;
+  }else if(q.includes("tahadhari")||q.includes("alert")||q.includes("hatari")){
+    answer=`Kuna tahadhari ${s.alertsOpen.length} zilizo wazi. Kati yake ${s.redOpen.length} ni RED. Tahadhari ni mwaliko wa uchunguzi, si uthibitisho wa kosa.`;
+  }else if(q.includes("uchelew")||q.includes("sla")||q.includes("deadline")){
+    answer=`Malalamiko ${overdue} yamepita muda wa SLA kwa mujibu wa kumbukumbu za sasa.`;
+  }else if(q.includes("uthibitisho")||q.includes("verification")){
+    answer=`Malalamiko ${pending} yanasubiri uthibitisho. Mfumo unahitaji uthibitisho kabla ya kufunga lalamiko.`;
+  }else{
+    answer=`Muhtasari wa PAS: malalamiko ${DB.complaints.length}; yaliyo wazi ${s.open.length}; yaliyofungwa kwa uthibitisho ${s.closed.length}; miradi ${DB.projects.length}; tahadhari wazi ${s.alertsOpen.length}. Jaribu kuuliza kuhusu malalamiko, miradi, tahadhari, SLA au uthibitisho.`;
+  }
+  output.textContent=answer;
+}
+
+register("msaidizi",{
+  title:"PAS AI Assistant",
+  sub:"Msaidizi wa uchambuzi wa takwimu na taarifa za uwajibikaji",
+  render(){
+    const s=stats();
+    return `
+      <div class="pas-module-banner">
+        <div class="pas-module-icon">🤖</div>
+        <div>
+          <h2>PAS AI Assistant</h2>
+          <p>Msaidizi wa kupata muhtasari na kuchunguza takwimu za PAS.</p>
+        </div>
+      </div>
+      <div class="grid kpi4">
+        <div class="kpi"><div class="k-label">Malalamiko</div><div class="k-value">${DB.complaints.length}</div></div>
+        <div class="kpi"><div class="k-label">Malalamiko wazi</div><div class="k-value">${s.open.length}</div></div>
+        <div class="kpi"><div class="k-label">Miradi</div><div class="k-value">${DB.projects.length}</div></div>
+        <div class="kpi"><div class="k-label">Tahadhari wazi</div><div class="k-value">${s.alertsOpen.length}</div></div>
+      </div>
+      <div class="card pas-ai-panel">
+        <h3>Uliza kuhusu taarifa za PAS</h3>
+        <p class="sub">Unaweza kuuliza kuhusu malalamiko, miradi, tahadhari, ucheleweshaji au uthibitisho.</p>
+        <label for="pas-ai-question"><b>Swali lako</b></label>
+        <textarea id="pas-ai-question" rows="3" placeholder="Mfano: Kuna malalamiko mangapi ambayo bado hayajatatuliwa?"></textarea>
+        <button class="btn" type="button" onclick="pasAskAssistant()">🤖 Changanua swali</button>
+        <div id="pas-ai-answer" class="pas-ai-answer" aria-live="polite">Majibu yataonekana hapa.</div>
+      </div>
+      <div class="card pas-notice">
+        <b>Uwazi kuhusu AI</b>
+        <p>Toleo hili linaonyesha kiolesura na uchambuzi wa msingi wa takwimu zilizopo kwenye browser. Bado halijaunganishwa na huduma ya nje ya AI. Muunganisho halisi utahitaji backend, AI API, usimamizi wa ruhusa na ulinzi wa taarifa binafsi.</p>
+        <p>Majibu ya mfumo huu ni muhtasari wa data, si uamuzi wa mwisho wa kiutawala.</p>
+      </div>`;
+  }
+});
+
+
 register("uboreshaji",{
   title:"Uboreshaji wa PAS",
   sub:"National Citizen Feedback & Accountability Platform — maendeleo ya utekelezaji",
