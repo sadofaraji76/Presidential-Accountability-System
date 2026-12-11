@@ -1,0 +1,111 @@
+/* PAS Institutional Premium Design */
+:root{
+  --ink:#142331;--ink-2:#526272;--ink-3:#788795;
+  --paper:#f4f6f8;--card:#fff;--line:#e1e7ec;--line-2:#edf1f4;
+  --green:#123f35;--green-2:#176b55;--green-soft:#e7f1ed;
+  --gold:#c7a04a;--gold-soft:#f7f1e4;
+  --blue:#244d70;--blue-soft:#eaf0f6;
+  --shadow:0 8px 28px rgba(18,35,49,.07),0 1px 3px rgba(18,35,49,.04);
+  --radius:16px;--sidebar-w:276px;
+}
+body{background:var(--paper);color:var(--ink);font-family:Inter,"Segoe UI",system-ui,sans-serif;line-height:1.6}
+h1,h2,h3,h4{letter-spacing:-.025em}
+
+/* Sidebar */
+.sidebar{background:#102b31;color:#e9f0ee;border-right:1px solid rgba(255,255,255,.07)}
+.brand{padding:1.45rem 1.15rem 1.2rem;border-bottom:1px solid rgba(255,255,255,.1)}
+.brand h1{font-size:1.08rem;line-height:1.35}
+.brand p{color:#aabbb8;letter-spacing:.035em}
+.brand .flag{height:4px;opacity:.9}
+.nav-sec{color:#a9b9b4;letter-spacing:1.6px;font-size:.65rem;padding:.95rem .95rem .35rem}
+.nav{gap:4px;padding:0 .65rem 1rem}
+.nav a{padding:.62rem .72rem;border-radius:10px;color:#d5e0dc;font-size:.86rem;transition:background .2s ease,color .2s ease}
+.nav a:hover{background:rgba(255,255,255,.08)}
+.nav a.active{background:rgba(199,160,74,.16);border-color:rgba(199,160,74,.42);color:#f1d99f}
+.sidebar .foot{color:#9bafaa}
+
+/* Topbar, forms, cards, tables */
+.topbar{min-height:70px;padding:.75rem clamp(1rem,2.5vw,2rem);background:rgba(255,255,255,.96);border-bottom:1px solid var(--line);box-shadow:0 2px 12px rgba(18,35,49,.035)}
+.topbar .t-title{font-size:1.02rem;color:#152a35}
+.topbar .t-sub{color:#72808b}
+.topbar select,.search input,.search select,form input,form select,form textarea{border-color:#d9e1e6;border-radius:10px}
+input:focus,select:focus,textarea:focus{outline:2px solid rgba(23,107,80,.18);border-color:var(--green-2)}
+main{max-width:1360px;padding:clamp(1rem,2.8vw,2.1rem)}
+.card,.kpi,.lvl,.mod-card{border-color:var(--line);border-radius:16px;box-shadow:var(--shadow);transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease}
+.card{padding:1.2rem 1.3rem}
+.kpi{padding:1.15rem 1.2rem}
+.kpi .k-label{letter-spacing:1px;color:#74828c}
+.kpi .k-value{color:#173b42}
+.btn{border-radius:10px;background:#164d42;padding:.58rem 1rem;transition:transform .2s ease,background .2s ease}
+.btn:hover{transform:translateY(-1px)}
+.btn.gold{background:var(--gold);color:#172c2c}
+.btn.sec{background:#e8f0ed;color:#174c40}
+.btn.ghost{border-color:#dbe3e7}
+.badge{letter-spacing:.45px}
+.table-wrap{border-color:var(--line);border-radius:14px;box-shadow:var(--shadow)}
+th,td{padding:.7rem .8rem}
+thead th{background:#f0f3f5;color:#526272}
+.tabs{border-color:#dfe6e9}
+.tabs button.on{color:#164d42;border-bottom-color:var(--gold)}
+
+/* Landing page */
+main.landing{padding:0;max-width:none;background:#f5f7f8}
+.hero{min-height:520px;text-align:left;padding:clamp(3rem,7vw,6.3rem) clamp(1.2rem,6vw,5rem) 5.4rem;background:linear-gradient(115deg,#102b31 0%,#173e3b 58%,#1d5148 100%)}
+.hero::before{background:radial-gradient(680px 380px at 88% 10%,rgba(199,160,74,.22),transparent 62%),radial-gradient(600px 400px at 5% 100%,rgba(61,130,111,.22),transparent 65%)}
+.hero::after{opacity:.22;background-size:64px 64px}
+.hero-in{max-width:1180px;margin:0 auto}
+.hero-badge{border-color:rgba(218,190,125,.45);background:rgba(199,160,74,.12);color:#ead7aa;text-transform:uppercase;letter-spacing:1.5px;font-size:.7rem;padding:.48rem 1rem}
+.hero h1{max-width:850px;font-size:clamp(2.35rem,6vw,4.7rem);line-height:1.06;letter-spacing:-.045em;margin:.35rem 0 1rem}
+.hero h1 .grad{background:linear-gradient(95deg,#f0d99f 0%,#fff 72%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero-tag{font-size:clamp(1.12rem,2.4vw,1.5rem);font-weight:650;color:#e7d5a9;margin-bottom:.8rem}
+.hero-sub{margin:0 0 1.8rem;max-width:760px;color:#d0ddda;font-size:clamp(.98rem,1.8vw,1.12rem);line-height:1.8}
+.hero-ctas{justify-content:flex-start;margin-bottom:1.8rem}
+.btn.big{padding:.88rem 1.35rem;font-size:.96rem;border-radius:11px}
+.btn.ghost2{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.28)}
+.hero-chips{justify-content:flex-start;gap:.55rem}
+.hchip{background:rgba(5,20,23,.28);border-color:rgba(255,255,255,.17);padding:.48rem .82rem;font-size:.76rem}
+.hchip b{color:#f0d99f}
+.stats-band{max-width:1180px;margin:-2.2rem auto 0;border-radius:17px;box-shadow:0 18px 50px rgba(16,43,49,.13);border-color:#e1e7e9;grid-template-columns:repeat(5,minmax(0,1fr))}
+.stats-band .sb{padding:1.35rem .85rem}
+.sb .count{color:#174f43;font-size:clamp(1.7rem,3vw,2.35rem)}
+.sb .sb-l{font-size:.75rem;color:#65737d}
+.lsec{max-width:1320px;padding:clamp(2.2rem,4.5vw,4rem) clamp(1rem,3vw,2rem)}
+.lsec.alt{background:#eaf0ee}
+.lsec .eyebrow{color:#9a7834;font-size:.68rem;letter-spacing:2.4px}
+.lsec h2.sec{font-size:clamp(1.55rem,3.2vw,2.25rem);color:#172f39;letter-spacing:-.035em}
+.lsec .sec-sub{color:#5d6d76;line-height:1.75}
+.lvl-grid,.mod-grid{gap:1rem}
+.lvl{padding:1.25rem;background:#fff}
+.lvl .n{background:#173f3a;border-radius:10px}
+.lvl h3{color:#18323a}
+.lvl .ex{color:#947333}
+.mod-card{padding:1.25rem 1.3rem}
+.mod-card:hover,.lvl:hover{border-color:#c7a04a;box-shadow:0 16px 34px rgba(18,35,49,.1);transform:translateY(-3px)}
+.step,.prin{border-radius:15px}
+
+@media(max-width:900px){
+  .stats-band{margin:-1.6rem 1rem 0;grid-template-columns:repeat(3,minmax(0,1fr))}
+  .hero{min-height:0}
+}
+@media(max-width:640px){
+  body{font-size:15px}
+  .topbar{gap:.55rem;padding:.65rem .8rem}
+  .topbar .t-title{font-size:.95rem}
+  .topbar select{max-width:48vw;font-size:.76rem}
+  .hero{padding:2.8rem 1.15rem 3.7rem;text-align:left}
+  .hero h1{font-size:clamp(2.1rem,10vw,3.15rem);line-height:1.08}
+  .hero-tag{font-size:1.08rem;line-height:1.5}
+  .hero-sub{font-size:.94rem;line-height:1.72}
+  .hero-ctas{display:grid;grid-template-columns:1fr;max-width:340px}
+  .hero-ctas .btn{justify-content:center}
+  .hero-chips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.45rem}
+  .hchip{text-align:center;padding:.45rem .35rem;font-size:.7rem}
+  .stats-band{grid-template-columns:repeat(2,minmax(0,1fr));margin:-1.25rem .7rem 0}
+  .stats-band .sb{padding:1rem .45rem;border-bottom:1px solid var(--line-2)}
+  .stats-band .sb:nth-child(2n){border-right:0}
+  .stats-band .sb:last-child{grid-column:1/-1}
+  .lsec{padding:2.2rem 1rem}
+  .lsec .sec-sub{font-size:.88rem}
+  .lvl-grid,.mod-grid{grid-template-columns:1fr}
+  .card{padding:.9rem}
+}
