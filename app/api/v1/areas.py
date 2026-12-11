@@ -8,7 +8,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from app.api.deps import require_roles
+from app.api.deps import get_current_user, require_area_access, require_roles
 from app.core.freshness import freshness, freshness_note
 from app.core.types import AlertStatus, AreaLevel, ComplaintStatus, UserRole
 from app.db.session import get_db
@@ -78,12 +78,18 @@ def _avg(values: list[float]) -> float | None:
 
 
 @router.get("/{area_id}/picture")
-def sixty_second_picture(area_id: int, db: Session = Depends(get_db)) -> dict:
+def sixty_second_picture(
+    area_id: int,
+    db: Session = Depends(get_db),
+    current: User = Depends(get_current_user),
+) -> dict:
     """The leader's 60-second picture: every number with its refresh date.
 
     National leaders see aggregates; complainant identity is never included
-    (it stays in the vault).
+    (it stays in the vault). Patch A: requires authentication and the
+    caller's area scope covers the requested subtree.
     """
+    require_area_access(db, current, area_id)
     area = db.get(Area, area_id)
     if area is None:
         raise HTTPException(404, "Eneo halipo.")

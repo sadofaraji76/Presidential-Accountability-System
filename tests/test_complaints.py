@@ -55,6 +55,8 @@ def test_full_verified_closure(client: TestClient, core: dict) -> None:
     assert outcome.json()["status"] == "PENDING_VERIFICATION"
     assert outcome.json()["verification_deadline_at"] is not None
 
+    # Patch A: verifier_name is no longer accepted from the client; the
+    # identity is derived from the authenticated user.
     verified = client.post(
         f"/api/v1/complaints/{complaint['reference']}/verify",
         headers=weo,
@@ -143,7 +145,7 @@ def test_reopen_for_cause(client: TestClient, core: dict) -> None:
 
 
 def test_pause_requires_different_supervisor(client: TestClient, core: dict) -> None:
-    """Pausing the clock requires a supervisor different from the owner."""
+    """The owner cannot pause their own clock; a different manager can."""
     complaint = file_complaint(client, core)
     weo = auth_header(client, core["users"]["weo"].phone)
     client.post(
@@ -151,20 +153,23 @@ def test_pause_requires_different_supervisor(client: TestClient, core: dict) -> 
         headers=weo,
         json={"owner_user_id": core["users"]["veo"].id},
     )
-    # The owner cannot approve their own pause.
+    # The owner cannot approve their own pause — Patch A keeps this rule, and
+    # the supervisor_user_id supplied by the client is ignored entirely.
     self_pause = client.post(
         f"/api/v1/complaints/{complaint['reference']}/pause-clock",
         headers=auth_header(client, core["users"]["veo"].phone),
-        json={"reason": "Tunahitaji muda zaidi.", "supervisor_user_id": core["users"]["veo"].id},
+        json={"reason": "Tunahitaji muda zaidi.", "supervisor_user_id": core["users"]["weo"].id},
     )
     assert self_pause.status_code == 409
 
+    # A different manager records the pause; the approver on record is the
+    # authenticated requester (the WEO), not a client-supplied ID.
     pause = client.post(
         f"/api/v1/complaints/{complaint['reference']}/pause-clock",
-        headers=auth_header(client, core["users"]["veo"].phone),
+        headers=weo,
         json={
             "reason": "Tunangojea vifaa vya bomba kutoka mjini.",
-            "supervisor_user_id": core["users"]["weo"].id,
+            "supervisor_user_id": core["users"]["veo"].id,
         },
     )
     assert pause.status_code == 200

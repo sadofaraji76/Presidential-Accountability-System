@@ -27,7 +27,14 @@ def test_sixty_second_picture(client: TestClient, core: dict) -> None:
             "area_id": core["village_id"],
         },
     )
+    # Patch A: aggregate pictures require authentication and area scope.
     response = client.get(f"/api/v1/areas/{core['council_id']}/picture")
+    assert response.status_code == 401
+
+    response = client.get(
+        f"/api/v1/areas/{core['council_id']}/picture",
+        headers=auth_header(client, core["users"]["council"].phone),
+    )
     assert response.status_code == 200
     body = response.json()
     assert body["complaints"]["total"] == 1

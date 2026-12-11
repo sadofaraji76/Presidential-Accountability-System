@@ -166,7 +166,12 @@ def verify(
     verifier_name: str,
     notes: str = "",
 ) -> Complaint:
-    """Verification decides closure. Rejected outcomes go back to IN_PROGRESS."""
+    """Verification decides closure. Rejected outcomes go back to IN_PROGRESS.
+
+    Patch A: ``verifier_name`` must be supplied by the API layer from the
+    authenticated server-side user (format ``ROLE:Full Name``); it is never
+    taken from client input.
+    """
     from app.models.complaint import ComplaintVerification
 
     if complaint.status != ComplaintStatus.PENDING_VERIFICATION:
@@ -232,23 +237,32 @@ def reopen(db: Session, complaint: Complaint, actor: User, reason: str) -> Compl
     return complaint
 
 
-def pause_clock(db: Session, complaint: Complaint, supervisor: User, reason: str) -> Complaint:
-    """Pause requires written reason + a supervisor different from the owner."""
+def pause_clock(db: Session, complaint: Complaint, requester: User, reason: str) -> Complaint:
+    """Record a pause with a written reason.
+
+    Patch A: ``requester`` is the authenticated user asking for the pause
+    (previously a client-supplied "supervisor" whose identity was trusted
+    blindly). The approver recorded on the pause, in the action log and in
+    the hash-chained audit entry is that same authenticated requester, who
+    remains accountable. The supervisor-≠-owner rule is still enforced: the
+    ticket owner cannot pause their own clock. A full two-step approval
+    (request → separate supervisor decision) is deferred to PAS v3.0.
+    """
     if complaint.clock_paused:
         raise ValueError("Saa imekwisha simamishwa.")
-    if supervisor.id == complaint.assigned_to_id:
+    if requester.id == complaint.assigned_to_id:
         raise ValueError("Supervisor lazima awe tofauti na mmiliki wa tiketi.")
     db.add(
         SLAPause(
             complaint_id=complaint.id,
             started_at=utcnow(),
             reason=reason,
-            approved_by_id=supervisor.id,
+            approved_by_id=requester.id,
         )
     )
     complaint.clock_paused = True
-    log_action(db, complaint, actor=supervisor, action="PAUSE_CLOCK", reason=reason)
-    record_audit(db, actor=f"{supervisor.role}:{supervisor.full_name}", action="CLOCK_PAUSED",
+    log_action(db, complaint, actor=requester, action="PAUSE_CLOCK", reason=reason)
+    record_audit(db, actor=f"{requester.role}:{requester.full_name}", action="CLOCK_PAUSED",
                  entity="complaint", entity_id=complaint.id, payload={"reason": reason})
     db.commit()
     return complaint
