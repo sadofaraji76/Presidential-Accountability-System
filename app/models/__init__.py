@@ -9,6 +9,14 @@ from app.models.contract import LocalContract
 from app.models.emergency import EmergencyReport
 from app.models.evidence import Evidence
 from app.models.guest_register import Establishment, GuestRegisterSubmission
+from app.models.institutional import (
+    GovCorrectiveAction,
+    GovEscalation,
+    GovReport,
+    GovReportEvent,
+    GovResponse,
+    GovReview,
+)
 from app.models.land_dispute import LandDispute
 from app.models.project import Project, ProjectFeedback, ProjectMilestone, ProofOfLifeCheck
 from app.models.service_status import Facility, ServiceStatusReport
