@@ -104,7 +104,7 @@ Console inatumia endpoints hizi zilizo **implement na kupimwa tayari**
 | `tests/test_gov_frontend.py` (mpya) | **13/13** — serving, CORS on/off, staff-directory scoping, login contract, mnyororo kamili wa UI kwenye TestClient |
 | Regression nzima (`pytest -q`) | **112/112** (99 zilizopo + 13 mpya) |
 | E2E halisi (Playwright + pgserver + uvicorn) | **27/27** — mnyororo kamili VEO→WEO→COUNCIL→REGION→NATIONAL, correction, hatua na ushahidi, verify, escalation, closure, audit-chain, mobile 375px bila overflow |
-| Screenshots | 21 (kila hatua muhimu; zimehifadhiwa `download/gov_frontend_screenshots/`) |
+| Screenshots | 22 (kila hatua muhimu, ikiwemo created/assigned mbili; `download/gov_frontend_screenshots/`) |
 
 E2E inaweza kurudiwa: `.venv/bin/python scripts/e2e_gov_frontend.py`
 (inaanza PostgreSQL yake, ina-seed, inainua uvicorn kwenye :8810, inaendesha
