@@ -1,0 +1,1256 @@
+<!doctype html>
+<html lang="sw">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#173e78">
+<title>PAS — Console ya Uripoti wa Serikali</title>
+<style>
+  :root{
+    --bg:#f2f5f9; --card:#ffffff; --ink:#1b2733; --sub:#51606f; --line:#dbe2ea;
+    --navy:#173e78; --navy-2:#0d2b57; --accent:#8b0000; --ok:#16845b; --warn:#b7791f;
+    --bad:#b3261e; --chip:#eef2f7; --radius:14px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:var(--bg);color:var(--ink);
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:15px;line-height:1.55}
+  a{color:var(--navy)}
+  .wrap{max-width:1120px;margin-inline:auto;padding:0 16px}
+  header.top{background:linear-gradient(120deg,var(--navy-2),var(--navy));color:#fff;
+    padding:18px 0 22px;border-bottom:4px solid var(--accent)}
+  header.top .wrap{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+  .brand{display:flex;gap:12px;align-items:center}
+  .flag{display:grid;grid-template-columns:1fr 1fr;gap:3px;width:34px;height:22px;padding:3px;
+    background:#fff;border-radius:4px}
+  .flag i{background:#1eb53a;border-radius:1px}
+  .flag i:nth-child(2),.flag i:nth-child(3){background:#fcd116}
+  .flag i:nth-child(4){background:#000;width:60%;height:2px;place-self:center}
+  h1{font-size:1.15rem;margin:0;letter-spacing:.2px}
+  .tag{font-size:.78rem;opacity:.85;margin:1px 0 0}
+  .api-box{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:.82rem}
+  .api-box .dot{width:9px;height:9px;border-radius:50%;background:#888;display:inline-block}
+  .api-box .dot.ok{background:#4be38a;box-shadow:0 0 6px #4be38a88}
+  .api-box .dot.bad{background:#ff6b6b}
+  .api-box input{background:#ffffff22;border:1px solid #ffffff44;color:#fff;border-radius:8px;
+    padding:6px 10px;font-size:.8rem;width:230px}
+  .api-box input::placeholder{color:#ffffff99}
+  .api-box button{background:#fff;color:var(--navy);border:0;border-radius:8px;padding:6px 12px;
+    font-weight:700;cursor:pointer;font-size:.8rem}
+  main{padding:20px 0 90px}
+  .alert-banner{display:none;background:#fff;border:1px solid var(--line);border-left:4px solid var(--bad);
+    border-radius:10px;padding:10px 14px;margin:0 0 16px;font-size:.9rem}
+  .alert-banner.show{display:block}
+  .grid{display:grid;gap:16px}
+  .grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .grid.cards{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+  .card h2{margin:0 0 4px;font-size:1.05rem}
+  .card .sub{color:var(--sub);font-size:.85rem;margin:0 0 12px}
+  .num{font-size:1.9rem;font-weight:800;letter-spacing:-1px}
+  .num small{font-size:.85rem;font-weight:600;color:var(--sub);letter-spacing:0}
+  .pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:.74rem;font-weight:700;
+    background:var(--chip);color:var(--sub);border:1px solid var(--line)}
+  .pill.ok{background:#e5f5ee;color:var(--ok);border-color:#bfe3d2}
+  .pill.warn{background:#fdf3e0;color:var(--warn);border-color:#eed9ad}
+  .pill.bad{background:#fdecea;color:var(--bad);border-color:#f3c4c0}
+  .pill.navy{background:#e9effb;color:var(--navy);border-color:#c9d8f0}
+  .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .row .spread{flex:1}
+  .mini{font-size:.8rem;color:var(--sub)}
+  .ref{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.8rem;background:var(--chip);
+    padding:2px 8px;border-radius:6px}
+  .btn{display:inline-block;border:0;border-radius:10px;padding:10px 16px;font-weight:700;cursor:pointer;
+    font-size:.9rem;background:var(--navy);color:#fff}
+  .btn:hover{background:var(--navy-2)}
+  .btn.ghost{background:#fff;color:var(--navy);border:1px solid var(--navy)}
+  .btn.ghost:hover{background:#eef3fb}
+  .btn.ok{background:var(--ok)} .btn.ok:hover{background:#0e6b4c}
+  .btn.warn{background:var(--warn)} .btn.warn:hover{background:#96661a}
+  .btn.bad{background:var(--bad)} .btn.bad:hover{background:#8f1d17}
+  .btn.sm{padding:6px 12px;font-size:.8rem;border-radius:8px}
+  .btn[disabled]{opacity:.55;cursor:not-allowed}
+  input,select,textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;
+    font:inherit;background:#fff;color:var(--ink)}
+  input:focus,select:focus,textarea:focus{outline:2px solid #c9d8f0;border-color:var(--navy)}
+  label{display:block;font-size:.85rem;font-weight:700;margin:10px 0 4px}
+  label .mini{font-weight:400}
+  .field-error{color:var(--bad);font-size:.8rem;margin:4px 0 0;display:none}
+  .field-error.show{display:block}
+  .hint{background:#f6f9fd;border:1px dashed var(--line);border-radius:10px;padding:10px 12px;
+    font-size:.85rem;color:var(--sub);margin:12px 0 0}
+  .hint b{color:var(--ink)}
+  .list{border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  .list .item{display:block;padding:12px 14px;border-bottom:1px solid var(--line);background:#fff;
+    text-decoration:none;color:inherit}
+  .list .item:last-child{border-bottom:0}
+  .list .item:hover{background:#f6f9fd}
+  .list .item.loading{color:var(--sub);font-style:italic}
+  .list .item.empty{color:var(--sub)}
+  .list .item .t{font-weight:700}
+  .list .item .meta{font-size:.78rem;color:var(--sub);margin-top:2px}
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:#fff}
+  table{border-collapse:collapse;width:100%;font-size:.86rem;min-width:560px}
+  th{background:#f6f9fd;text-align:left;padding:10px;border-bottom:2px solid var(--line);
+    font-size:.78rem;text-transform:uppercase;letter-spacing:.4px;color:var(--sub)}
+  td{padding:10px;border-bottom:1px solid var(--line);vertical-align:top}
+  tr:last-child td{border-bottom:0}
+  .timeline{list-style:none;margin:0;padding:0;position:relative}
+  .timeline li{position:relative;padding:0 0 18px 26px}
+  .timeline li::before{content:"";position:absolute;left:6px;top:4px;width:11px;height:11px;
+    border-radius:50%;background:var(--navy);box-shadow:0 0 0 3px #fff,0 0 0 4px var(--line)}
+  .timeline li.done::before{background:var(--ok)}
+  .timeline li.bad::before{background:var(--bad)}
+  .timeline .when{font-size:.72rem;color:var(--sub)}
+  .timeline .who{font-weight:700;font-size:.85rem}
+  .timeline .what{font-size:.85rem;color:var(--sub)}
+  .modal-back{position:fixed;inset:0;background:#10233fc9;z-index:50;display:none;
+    align-items:flex-start;justify-content:center;padding:24px 12px;overflow:auto}
+  .modal-back.show{display:flex}
+  .modal{background:#fff;border-radius:16px;max-width:680px;width:100%;padding:22px;
+    border-top:5px solid var(--navy)}
+  .modal h3{margin:0 0 10px;font-size:1.1rem}
+  .modal .acts{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;margin-top:18px}
+  .actions-grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+  .actions-grid .card{padding:13px}
+  .actions-grid h3{margin:0 0 4px;font-size:.9rem}
+  .actions-grid .mini{margin:0}
+  .toast-root{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:80;
+    display:flex;flex-direction:column;gap:8px;width:min(92vw,460px)}
+  .toast{background:var(--ink);color:#fff;border-radius:12px;padding:10px 16px;font-size:.88rem;
+    box-shadow:0 10px 26px #0004;animation:pop .18s ease-out}
+  .toast.err{background:var(--bad)} .toast.warn{background:var(--warn)}
+  @keyframes pop{from{transform:translateY(8px);opacity:0}}
+  .spin{display:inline-block;width:16px;height:16px;border:2px solid #ffffff66;border-top-color:#fff;
+    border-radius:50%;animation:spin .7s linear infinite;vertical-align:-3px;margin-right:6px}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .skeleton{color:var(--sub);font-style:italic}
+  footer{border-top:1px solid var(--line);background:#fff;padding:16px 0;color:var(--sub);font-size:.8rem}
+  .hidden{display:none!important}
+  .flex-auto{flex:1 1 auto}
+  .stack{display:grid;gap:12px}
+  .console-grid{display:grid;grid-template-columns:240px 1fr;gap:20px;align-items:start}
+  .console-grid>*{min-width:0}
+  .stack>*{min-width:0}
+  .tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 16px}
+  .tabs button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 14px;
+    font-weight:700;font-size:.82rem;cursor:pointer;color:var(--sub)}
+  .tabs button.on{background:var(--navy);border-color:var(--navy);color:#fff}
+  .chain-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:.75rem;
+    background:var(--chip);border:1px solid var(--line);border-radius:12px;padding:8px 12px}
+  .chain-bar .step{display:flex;gap:6px;align-items:center}
+  .chain-bar .step.done{color:var(--ok);font-weight:700}
+  .chain-bar .step.now{color:var(--accent);font-weight:800}
+  .chain-bar .arrow{color:var(--sub)}
+  .audit-note{font-size:.78rem;color:var(--sub);font-family:ui-monospace,Menlo,Consolas,monospace;
+    word-break:break-all}
+  .due-soon{color:var(--warn);font-weight:700}
+  .overdue{color:var(--bad);font-weight:800}
+  .badge-role{background:#e9effb;color:var(--navy);border:1px solid #c9d8f0;border-radius:6px;
+    padding:1px 8px;font-size:.72rem;font-weight:700}
+  .officer-line{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0}
+  .officer-line .pill{background:var(--chip)}
+  /* --- login view --- */
+  .login-hero{max-width:920px;margin:0 auto;display:grid;gap:20px}
+  @media (min-width:760px){.login-hero{grid-template-columns:1.1fr .9fr}}
+  .login-note{background:#e9effb;border:1px solid #c9d8f0;border-radius:var(--radius);padding:16px}
+  .login-note h2{margin:0 0 8px;font-size:1.05rem}
+  .demo-creds{display:grid;gap:6px;margin:10px 0 0}
+  .demo-creds button{background:#fff;border:1px solid var(--line);border-radius:8px;padding:7px 10px;
+    text-align:left;cursor:pointer;font-size:.8rem}
+  .demo-creds button:hover{border-color:var(--navy);background:#f6f9fd}
+  .demo-creds button b{color:var(--navy)}
+  /* --- responsive --- */
+  @media (max-width:900px){
+    .grid.two,.grid.three{grid-template-columns:1fr}
+    .console-grid{grid-template-columns:1fr}
+    .console-grid aside{order:-1}
+  }
+  @media (max-width:640px){
+    header.top .wrap{flex-direction:column;align-items:flex-start}
+    .api-box{width:100%}
+    .api-box input{width:100%}
+    main{padding:14px 0 70px}
+    .card{padding:13px}
+    .modal{padding:16px}
+    .num{font-size:1.5rem}
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="brand">
+      <div class="flag" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <div>
+        <h1>Console ya Uripoti wa Serikali — PAS v2.2</h1>
+        <p class="tag">Mfumo wa Uwajibikaji wa Rais · Jamhuri ya Muungano wa Tanzania</p>
+      </div>
+    </div>
+    <div class="api-box" id="api-box">
+      <span><span class="dot" id="api-dot"></span>&nbsp;<span id="api-label">API…</span></span>
+      <input id="api-url" type="text" placeholder="URL ya API (mf. http://localhost:8000)" aria-label="URL ya API">
+      <button id="api-save" type="button">Hifadhi</button>
+    </div>
+  </div>
+</header>
+<main class="wrap" id="main">
+  <div class="alert-banner" id="banner" role="alert"></div>
+  <div id="view"></div>
+</main>
+<div id="modal-root"></div>
+<div class="toast-root" id="toast-root" aria-live="polite"></div>
+<script>
+"use strict";
+/* ═══════════ PAS Gov Console — client ya console ya uripoti wa serikali ═══════════
+   Inawasiliana na API halisi ya PAS (app/api/v1). Hakuna data ya ufu
+   (mock) — kila kitu kinatoka kwenye API. Uthibitisho ni Bearer token;
+   token inahifadhiwa kwenye sessionStorage (haiendani na restart na
+   haitumiki kwenye tab nyingine). Hakuna siri yoyote ya server hapa. */
+
+const $ = (s) => document.querySelector(s);
+const $$ = (s) => Array.from(document.querySelectorAll(s));
+
+/* ── 1. API base + state ─────────────────────────────────────────── */
+const LS_KEY = "pas_gov_console_v1";
+const state = {
+  apiUrl: "",
+  token: null,
+  me: null,            // {id, full_name, role, area_id}
+  areas: [],            // orodha ya areas kutoka /areas
+  staff: [],            // orodha ya staff kutoka /gov/staff-directory
+  inbox: [],
+  reports: [],
+  dashboard: null,
+  cache: {},            // history per report id
+};
+const CHAIN = ["VEO", "WEO", "COUNCIL_OFFICER", "REGION_OFFICER", "NATIONAL_OFFICER"];
+const ROLE_LN = {
+  ADMIN: "Msimamizi", NATIONAL_OFFICER: "Afisa Kitaifa", REGION_OFFICER: "Afisa Mkoa",
+  COUNCIL_OFFICER: "Afisa Halmashauri", WEO: "Afisa Kata", VEO: "Afisa Kijiji",
+  POLICE: "Polisi", AUDITOR: "Mkaguzi Huru", CITIZEN: "Mwananchi",
+};
+const CAT_LN = {
+  PERIODIC_PERFORMANCE: "Utendaji wa kipindi", INCIDENT: "Tukio", PROJECT_STATUS: "Hali ya mradi",
+  SERVICE_STATUS: "Hali ya huduma", AUDIT_FINDING: "Matokeo ya ukaguzi", RISK: "Hatari",
+  COMPLIANCE: "Ufuasi", OTHER: "Nyingine",
+};
+const STATUS_LN = {
+  DRAFT: ["Rasimu", "warn"], SUBMITTED: ["Imewasilishwa", "navy"],
+  RECEIVED: ["Imepokelewa", "navy"], RETURNED_FOR_CORRECTION: ["Imerudishwa", "warn"],
+  APPROVED: ["Imepitishwa", "ok"], REJECTED: ["Imekataliwa", "bad"],
+  ESCALATED: ["Imerufushwa", "bad"], CLOSED: ["Imefungwa", "ok"],
+};
+const ACTION_STATUS_LN = {
+  PROPOSED: ["Imependekezwa", "warn"], ASSIGNED: ["Imegawiwa", "navy"],
+  IN_PROGRESS: ["Inaendelea", "navy"], AWAITING_VERIFICATION: ["Inasubiri uthibitisho", "warn"],
+  VERIFIED: ["Imethibitishwa", "ok"],
+};
+const ESC_TYPE_LN = {
+  UNREVIEWED_OVERDUE: "Imepita muda bila ukaguzi", RESPONSE_OVERDUE: "Jibu limepita muda",
+  ACTION_OVERDUE: "Hatua imepita muda", EVIDENCE_NOT_PROVIDED: "Ushahidi haujatumwa",
+  EXCEEDS_AUTHORITY: "Inapita mamlaka", SERIOUS_ISSUE: "Tukio la msingi",
+  SPECIALIST_REFERRAL: "Rufaa kwa taasisi maalum",
+};
+
+/* ── 2. Utilities ────────────────────────────────────────────────── */
+function esc(s) {
+  return String(s ?? "").replace(/[&<>"']/g, (c) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+  }[c]));
+}
+function toast(msg, kind) {
+  const t = document.createElement("div");
+  t.className = "toast" + (kind === "err" ? " err" : kind === "warn" ? " warn" : "");
+  t.textContent = msg;
+  $("#toast-root").appendChild(t);
+  setTimeout(() => t.remove(), 4200);
+}
+function fmtDT(iso) {
+  if (!iso) return "—";
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "—";
+  const p = (n) => String(n).padStart(2, "0");
+  return `${p(d.getDate())}/${p(d.getMonth() + 1)}/${d.getFullYear()} ${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+function statusPill(st) {
+  const [ln, kind] = STATUS_LN[st] || [st, ""];
+  return `<span class="pill ${kind}">${esc(ln)}</span>`;
+}
+function actionPill(st) {
+  const [ln, kind] = ACTION_STATUS_LN[st] || [st, ""];
+  return `<span class="pill ${kind}">${esc(ln)}</span>`;
+}
+function roleBadge(r) { return `<span class="badge-role">${esc(ROLE_LN[r] || r)}</span>`; }
+function areaName(id) {
+  const a = state.areas.find((x) => x.id === id);
+  return a ? a.name : `Eneo #${id ?? "?"}`;
+}
+function sameOriginDefault() {
+  // http://host:8000/static/gov.html → http://host:8000
+  return `${location.protocol}//${location.host}`;
+}
+function saveApiUrl(url) {
+  const clean = String(url || "").trim().replace(/\/+$/, "");
+  state.apiUrl = clean;
+  localStorage.setItem(LS_KEY, JSON.stringify({ ...loadLs(), api: clean }));
+}
+function loadLs() {
+  try { return JSON.parse(localStorage.getItem(LS_KEY) || "{}"); }
+  catch { return {}; }
+}
+function banner(msg) {
+  const b = $("#banner");
+  if (!msg) { b.classList.remove("show"); return; }
+  b.textContent = msg;
+  b.classList.add("show");
+}
+
+/* ── 3. API client — hakuna jibu la ufu; makosa ya halisi yanaonyeshwa ── */
+async function api(method, path, body, opts = {}) {
+  const url = state.apiUrl + path;
+  const headers = {};
+  if (state.token) headers.Authorization = "Bearer " + state.token;
+  if (body !== undefined) headers["Content-Type"] = "application/json";
+  let res;
+  try {
+    res = await fetch(url, {
+      method, headers,
+      body: body === undefined ? undefined : JSON.stringify(body),
+      signal: opts.timeout ? AbortSignal.timeout(opts.timeout) : undefined,
+    });
+  } catch (err) {
+    setApiHealth("bad");
+    throw new ApiError("NETWORK", location.protocol === "https:" && url.startsWith("http:")
+      ? "Muunganisho wa API umefeli (angalia mtandao au CORS)."
+      : "Muunganisho wa API umefeli — server ya PAS haitumiki au URL si sahihi.");
+  }
+  if (res.status === 204) { setApiHealth("ok"); return null; }
+  let data = null;
+  try { data = await res.json(); } catch { data = null; }
+  setApiHealth(res.status < 500 ? "ok" : "bad");
+  if (!res.ok) {
+    const detail = data && data.detail ? (typeof data.detail === "string"
+      ? data.detail : JSON.stringify(data.detail)) : `${res.status} ${res.statusText}`;
+    throw new ApiError(res.status, detail, data);
+  }
+  return data;
+}
+class ApiError {
+  constructor(code, message, data) {
+    this.code = code; this.message = message; this.data = data;
+  }
+}
+function setApiHealth(kind) {
+  const dot = $("#api-dot"), label = $("#api-label");
+  dot.className = "dot " + (kind === "ok" ? "ok" : "bad");
+  label.textContent = kind === "ok" ? `API: ${state.apiUrl}` : "API hapatikani";
+}
+function apiFail(err, ctx) {
+  const where = ctx ? ` (${ctx})` : "";
+  if (err instanceof ApiError) {
+    banner(`${err.message}${where}`);
+    toast(err.message, "err");
+  } else {
+    banner(`Kosa lisilotarajiwa${where}: ${err}`);
+  }
+}
+
+/* ── 4. Session ──────────────────────────────────────────────────── */
+function saveSession() {
+  sessionStorage.setItem(LS_KEY, JSON.stringify({
+    token: state.token, me: state.me,
+  }));
+}
+function loadSession() {
+  try {
+    const s = JSON.parse(sessionStorage.getItem(LS_KEY) || "null");
+    if (s && s.token && s.me) {
+      state.token = s.token; state.me = s.me;
+    }
+  } catch { /* ignore */ }
+}
+function logout() {
+  state.token = null; state.me = null;
+  state.areas = []; state.staff = []; state.inbox = [];
+  state.reports = []; state.dashboard = null; state.cache = {};
+  sessionStorage.removeItem(LS_KEY);
+  render();
+}
+
+/* ── 5. Bootstrap data (areas + staff) baada ya login ───────────── */
+async function loadBootstrap() {
+  const [areas, staff] = await Promise.all([
+    api("GET", "/api/v1/areas?limit=500"),
+    api("GET", "/api/v1/gov/staff-directory"),
+  ]);
+  state.areas = areas;
+  state.staff = staff;
+}
+
+/* ── 6. Router + render loop ─────────────────────────────────────── */
+function render() {
+  const view = $("#view");
+  if (!state.apiUrl) { view.innerHTML = loginView(); wireLogin(); return; }
+  if (!state.me) { view.innerHTML = loginView(); wireLogin(); return; }
+  view.innerHTML = consoleView();
+  wireConsole();
+}
+
+/* ── 7. Login view ───────────────────────────────────────────────── */
+const DEMO_ACCOUNTS = [
+  ["VEO", "+255700000006", "Victor Veo — Afisa Kijiji (Mtumba)"],
+  ["WEO", "+255700000005", "William Weo — Afisa Kata (Kikwakumbi)"],
+  ["COUNCIL_OFFICER", "+255700000004", "Diana Ded — Afisa Halmashauri (Dodoma)"],
+  ["REGION_OFFICER", "+255700000003", "Robert Mkoa — Afisa Mkoa (Dodoma)"],
+  ["NATIONAL_OFFICER", "+255700000002", "Nelly Nchini — Afisa Kitaifa"],
+];
+function loginView() {
+  return `
+  <div class="login-hero">
+    <div class="card">
+      <h2>Ingia kwenye console</h2>
+      <p class="sub">Tumia akaunti yako halisi ya PAS (simu + nenosiri). Mfumo unathibitisha
+      kwa backend moja kwa moja — hakuna akaunti ya majaribio hapa.</p>
+      <form id="login-form">
+        <label for="lg-phone">Namba ya simu</label>
+        <input id="lg-phone" type="tel" inputmode="tel" placeholder="+255700000006" autocomplete="tel" required>
+        <label for="lg-pass">Nenosiri</label>
+        <input id="lg-pass" type="password" placeholder="••••••••" autocomplete="current-password" required>
+        <p class="field-error" id="lg-err"></p>
+        <div style="margin-top:14px">
+          <button class="btn" type="submit" id="lg-btn">Ingia</button>
+        </div>
+      </form>
+    </div>
+    <div class="login-note">
+      <h2>Mnyororo wa uwajibikaji</h2>
+      <p class="sub">Ripoti za taasisi zinapanda kwa ngazi moja: kijiji → kata → halmashauri →
+      mkoa → kitaifa. Kila ngazi ina jukumu lake, na server ndiye anayethibitisha kila hatua.</p>
+      <div class="chain-bar">
+        <span class="step">🛖 VEO</span><span class="arrow">→</span>
+        <span class="step">🏘 WEO</span><span class="arrow">→</span>
+        <span class="step">🏛 Halmashauri</span><span class="arrow">→</span>
+        <span class="step">🗺 Mkoa</span><span class="arrow">→</span>
+        <span class="step"> ⭐ Kitaifa</span>
+      </div>
+      <p class="sub" style="margin-top:10px">Akaunti za majaribio ya seed (nenosiri: <span class="ref">Demo1234!</span>) —
+      kwa mazingira ya development tu:</p>
+      <div class="demo-creds">
+        ${DEMO_ACCOUNTS.map(([r, ph, ln]) => `
+          <button type="button" data-phone="${ph}" data-role="${r}"><b>${esc(ln)}</b><br>
+          <span class="ref">${ph}</span> · ${esc(ROLE_LN[r])}</button>`).join("")}
+      </div>
+    </div>
+  </div>`;
+}
+function wireLogin() {
+  const form = $("#login-form");
+  if (!form) return;
+  form.addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    const btn = $("#lg-btn"), err = $("#lg-err");
+    err.classList.remove("show");
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spin"></span>Inathibitisha…';
+    try {
+      const out = await api("POST", "/api/v1/auth/login", {
+        phone: $("#lg-phone").value.trim(),
+        password: $("#lg-pass").value,
+      });
+      state.token = out.access_token;
+      // /auth/me haitoi area_id? Inatoa: UserOut ina area_id.
+      const me = await api("GET", "/api/v1/auth/me");
+      state.me = me;
+      saveSession();
+      await loadBootstrap();
+      toast(`Karibu, ${me.full_name} (${ROLE_LN[me.role] || me.role}).`);
+      render();
+    } catch (e) {
+      err.textContent = e instanceof ApiError ? e.message : "Kosa lisilotarajiwa";
+      err.classList.add("show");
+      toast(e.message, "err");
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Ingia";
+    }
+  });
+  $$(".demo-creds button").forEach((b) =>
+    b.addEventListener("click", () => {
+      $("#lg-phone").value = b.dataset.phone;
+      $("#lg-pass").value = "Demo1234!";
+      $("#lg-phone").focus();
+    }));
+}
+
+/* ── 8. Console layout ───────────────────────────────────────────── */
+const NAV_ITEMS = [
+  ["dashibodi", "📊", "Dashibodi"],
+  ["inbox", "📥", "Inbox yangu", () => String(state.inbox.length)],
+  ["ripoti", "📄", "Ripoti zangu"],
+  ["mpya", "✍️", "Andika ripoti"],
+  ["historia", "🔗", "Ukaguzi (Hash-Chain)", "AUDIT"],
+  ["watumiaji", "👥", "Watendaji", "AUDIT"],
+];
+function consoleView() {
+  const me = state.me;
+  const roleLn = ROLE_LN[me.role] || me.role;
+  return `
+  <div class="console-grid" id="console-grid">
+    <aside class="card" style="padding:14px">
+      <div class="officer-line">
+        <div><b>${esc(me.full_name)}</b><br><span class="mini">${esc(roleLn)}</span></div>
+      </div>
+      <div class="officer-line"><span class="pill navy">${esc(me.role)}</span>
+        <span class="mini">${esc(areaName(me.area_id))}</span></div>
+      <nav style="margin-top:10px" id="side-nav">
+        ${NAV_ITEMS.map(([id, ico, ln, guard]) => {
+          if (guard === "AUDIT" && !(me.role === "AUDITOR" || me.role === "ADMIN")) return "";
+          const cnt = typeof guard === "function" ? guard() : null;
+          return `<a href="#${id}" class="list .item" style="display:block;padding:9px 10px;border-radius:8px;margin:2px 0" data-nav="${id}">
+            <span style="margin-right:8px">${ico}</span>${esc(ln)}${cnt ? ` <span class="pill navy">${esc(cnt)}</span>` : ""}</a>`;
+        }).join("")}
+      </nav>
+      <button class="btn ghost sm" id="btn-logout" style="margin-top:12px;width:100%">Toka</button>
+    </aside>
+    <section id="panel" class="stack"></section>
+  </div>`;
+}
+function wireConsole() {
+  const old = window.__routePanelBound;
+  if (!old) {
+    window.addEventListener("hashchange", routePanel);
+    window.__routePanelBound = true;
+  }
+  const lg = $("#btn-logout");
+  if (lg) lg.addEventListener("click", logout);
+  routePanel(); // initial
+}
+function routePanel() {
+  const raw = (location.hash || "#dashibodi").replace(/^#/, "");
+  const [name, arg] = raw.split("/");
+  $$("#side-nav a").forEach((a) => {
+    a.style.background = a.dataset.nav === name ? "#e9effb" : "";
+  });
+  const panel = $("#panel");
+  if (!panel) return;
+  const views = {
+    dashibodi: viewDashibodi, inbox: viewInbox, ripoti: viewRipoti,
+    mpya: viewMpya, historia: viewHistoria, watendaji: viewWatumiaji,
+  };
+  if (name === "ripoti" && arg) return viewRipotiMoja(panel, arg);
+  (views[name] || viewDashibodi)(panel);
+}
+
+/* ── 9. Panel views ──────────────────────────────────────────────── */
+async function viewDashibodi(panel) {
+  panel.innerHTML = `<div class="card"><p class="skeleton">Inapakia dashibodi…</p></div>`;
+  let d;
+  try { d = await api("GET", "/api/v1/gov/dashboard"); }
+  catch (e) { return apiFail(e, "dashibodi"); }
+  state.dashboard = d;
+  const r = d.reports, ca = d.corrective_actions, esc_ = d.escalations;
+  const canPrepare = CHAIN.includes(state.me.role) || state.me.role === "ADMIN";
+  panel.innerHTML = `
+  <div class="stack">
+    <div class="card">
+      <h2>Dashibodi ya uwajibikaji — ${esc(state.me.full_name)}</h2>
+      <p class="sub">Takwimu halisi kutoka eneo lako la mamlaka (server ndiye anayechuja). ${
+        canPrepare ? "" : "Wewe husoma; maandiko ya ripoti ni ya mnyororo wa serikali."}</p>
+      <div class="chain-bar">
+        <span class="step">🛖 VEO</span><span class="arrow">→</span><span class="step">🏘 WEO</span>
+        <span class="arrow">→</span><span class="step">🏛 Halmashauri</span><span class="arrow">→</span>
+        <span class="step">🗺 Mkoa</span><span class="arrow">→</span><span class="step">⭐ Kitaifa</span>
+      </div>
+    </div>
+    <div class="grid cards">
+      <div class="card"><h2 class="sub">Ripoti zote</h2><div class="num">${r.total}<small> jumla</small></div>
+        <p class="mini">Inasubiri kupokelewa: ${r.awaiting_receipt} · inasubiri ukaguzi: ${r.awaiting_review}</p></div>
+      <div class="card"><h2 class="sub">Zimerudishwa</h2><div class="num">${r.returned_for_correction}</div>
+        <p class="mini">Ripoti zinazosubiri marekebisho ya mwandishi.</p></div>
+      <div class="card"><h2 class="sub">Zimerufushwa</h2><div class="num">${r.escalated}</div>
+        <p class="mini">Ziko kwenye ngazi ya juu kwa maamuzi.</p></div>
+      <div class="card"><h2 class="sub">Zimefungwa</h2><div class="num" style="color:var(--ok)">${r.closed}</div>
+        <p class="mini">Mzunguko kamili umethibitishwa.</p></div>
+      <div class="card"><h2 class="sub">Hatua za sahihisho</h2><div class="num">${ca.total}</div>
+        <p class="mini">Zimepita muda: <span class="${ca.overdue ? "overdue" : ""}">${ca.overdue}</span> ·
+          zimeverifiwa: ${ca.by_status.VERIFIED ?? 0}</p></div>
+      <div class="card"><h2 class="sub">Kurufushwa pending</h2><div class="num">${esc_.pending}</div>
+        <p class="mini">Taarifa za tahadhari za gov: ${d.notification_counts.total}</p></div>
+    </div>
+    <div class="card">
+      <h2>Vitendo vya haraka</h2>
+      <div class="actions-grid">
+        ${canPrepare ? `<a class="card" href="#mpya"><h3>✍️ Andika ripoti</h3><p class="mini">Rasimu mpya ya taasisi.</p></a>` : ""}
+        <a class="card" href="#inbox"><h3>📥 Inbox yangu</h3><p class="mini">Ripoti zinazonisubiri mimi.</p></a>
+        <a class="card" href="#ripoti"><h3>📄 Ripoti zangu</h3><p class="mini">Historia kamili na hali.</p></a>
+      </div>
+    </div>
+  </div>`;
+}
+
+async function viewInbox(panel) {
+  panel.innerHTML = `<div class="card"><p class="skeleton">Inapakia inbox…</p></div>`;
+  let items;
+  try { items = await api("GET", "/api/v1/gov/reports/inbox"); }
+  catch (e) { return apiFail(e, "inbox"); }
+  state.inbox = items;
+  const rows = items.map((it) => `
+    <a class="item" href="#ripoti/${it.id}">
+      <span class="t">${esc(it.title)}</span>
+      <div class="row" style="margin-top:4px">
+        <span class="ref">${esc(it.reference)}</span>
+        ${statusPill(it.status)}
+        <span class="pill ${it.awaiting === "RECEIPT" ? "warn" : "navy"}">${
+          it.awaiting === "RECEIPT" ? "Kupokea" : "Ukaguzi"}</span>
+        ${it.review_deadline_at ? `<span class="mini">Deadline: ${fmtDT(it.review_deadline_at)}</span>` : ""}
+      </div>
+      <div class="meta">Eneo: ${esc(areaName(it.area_id))} · imewasilishwa ${fmtDT(it.submitted_at)}</div>
+    </a>`).join("");
+  panel.innerHTML = `
+  <div class="stack">
+    <div class="card">
+      <h2>Inbox yangu</h2>
+      <p class="sub">Ripoti ambazo mimi ni mamlaka ya kupokea/kukagua — si zote za eneo langu.
+      Kazi: kupokea (receipt) kando na kupitisha (review).</p>
+      ${items.length ? `<div class="list">${rows}</div>` : `<p class="sub">Hakuna kitu kinachonisubiri sasa. 👌</p>`}
+    </div>
+  </div>`;
+  // update nav count
+  const cnt = $("#side-nav a[data-nav=inbox] .pill");
+  if (cnt) cnt.textContent = String(items.length);
+}
+
+async function viewRipoti(panel, arg) {
+  if (arg) return viewRipotiMoja(panel, arg);
+  panel.innerHTML = `<div class="card"><p class="skeleton">Inapakia ripoti…</p></div>`;
+  let items;
+  try { items = await api("GET", "/api/v1/gov/reports?limit=200"); }
+  catch (e) { return apiFail(e, "ripoti"); }
+  state.reports = items;
+  const mine = items.filter((x) => x.prepared_by_id === state.me.id);
+  const rows = items.map((x) => `
+    <tr>
+      <td><a href="#ripoti/${x.id}"><b>${esc(x.reference)}</b></a><br>
+        <span class="mini">${esc(x.title)}</span></td>
+      <td>${esc(CAT_LN[x.category] || x.category)}</td>
+      <td>${esc(areaName(x.area_id))}</td>
+      <td>${statusPill(x.status)}
+        ${x.review_deadline_at && ["SUBMITTED", "RECEIVED"].includes(x.status)
+          ? `<br><span class="mini">⏰ ${fmtDT(x.review_deadline_at)}</span>` : ""}</td>
+      <td>${fmtDT(x.submitted_at || x.created_at)}</td>
+      <td>${x.prepared_by_id === state.me.id ? '<span class="pill navy">Mimi</span>' : `<span class="mini">#${x.prepared_by_id}</span>`}</td>
+    </tr>`).join("");
+  panel.innerHTML = `
+  <div class="stack">
+    <div class="card">
+      <h2>Ripoti za taasisi — ${esc(areaName(state.me.area_id))}</h2>
+      <p class="sub">Zote ndani ya upeo wako wa mamlaka (subtree). Umeandika ${mine.length};
+      jumla inayoonekana ${items.length}.</p>
+      <div class="tabs">
+        <button class="on" data-f="all">Zote (${items.length})</button>
+        <button data-f="mine">Zangu (${mine.length})</button>
+        <button data-f="live">Zinazoendelea (${items.filter((x) => !["CLOSED", "REJECTED"].includes(x.status)).length})</button>
+      </div>
+      <div class="tablewrap"><table id="rep-table">
+        <thead><tr><th>Ripoti</th><th>Aina</th><th>Eneo</th><th>Hali</th><th>Muda</th><th>Mwandishi</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table></div>
+    </div>
+  </div>`;
+  const applyFilter = (f) => {
+    $$("#panel .tabs button").forEach((b) => b.classList.toggle("on", b.dataset.f === f));
+    const trs = $$("#rep-table tbody tr");
+    trs.forEach((tr, i) => {
+      const x = items[i];
+      let show = true;
+      if (f === "mine") show = x.prepared_by_id === state.me.id;
+      if (f === "live") show = !["CLOSED", "REJECTED"].includes(x.status);
+      tr.style.display = show ? "" : "none";
+    });
+  };
+  $$("#panel .tabs button").forEach((b) =>
+    b.addEventListener("click", () => applyFilter(b.dataset.f)));
+}
+
+async function viewMpya(panel) {
+  if (!(CHAIN.includes(state.me.role) || state.me.role === "ADMIN")) {
+    panel.innerHTML = `<div class="card"><h2>Andisha ripoti</h2>
+      <p class="sub">Kuandaa ripoti za taasisi ni jukumu la mnyororo wa serikali
+      (VEO→…→NATIONAL_OFFICER) au ADMIN. Wewe (${ROLE_LN[state.me.role] || state.me.role})
+      una ruhusa ya kusoma tu.</p></div>`;
+    return;
+  }
+  // areas ndani ya subtree ya user — tunatumia /areas (hakuna endpoint ya "subtree")
+  const levelOpts = ["", ...Object.keys(CAT_LN)];
+  panel.innerHTML = `
+  <div class="stack">
+    <div class="card">
+      <h2>Andika ripoti mpya (rasimu)</h2>
+      <p class="sub">Rasimu inahifadhiwa kwenye server kama DRAFT; haisafiri hadi
+      imewasilishwa rasmi. Namba ya rejista (GOV-…) inatolewa na server.</p>
+      <form id="new-form">
+        <label for="nf-title">Kichwa <span class="mini">(herufi 4–200)</span></label>
+        <input id="nf-title" required minlength="4" maxlength="200" placeholder="Ripoti ya utendaji — {mwezi}">
+        <label for="nf-cat">Aina</label>
+        <select id="nf-cat">${levelOpts.map((c) =>
+          `<option value="${c}">${c ? esc(CAT_LN[c]) : "— chagua —"}</option>`).join("")}</select>
+        <p class="field-error" id="nf-cat-err">Chagua aina ya ripoti.</p>
+        <label for="nf-area">Eneo la ripoti <span class="mini">(ndani ya mamlaka yako)</span></label>
+        <select id="nf-area"></select>
+        <label>Kitarehe cha kipindi</label>
+        <div class="row">
+          <div class="flex-auto"><input id="nf-ps" type="date" required aria-label="Mwanzo wa kipindi"></div>
+          <div class="flex-auto"><input id="nf-pe" type="date" required aria-label="Mwisho wa kipindi"></div>
+        </div>
+        <p class="field-error" id="nf-per-err">Mwanzo lazima utangulie mwisho.</p>
+        <label for="nf-days">Siku za deadline ya ukaguzi <span class="mini">(1–90)</span></label>
+        <input id="nf-days" type="number" value="7" min="1" max="90">
+        <label for="nf-sum">Muhtasari <span class="mini">(herufi 10–8000)</span></label>
+        <textarea id="nf-sum" rows="6" required minlength="10"
+          placeholder="Maelezo ya kina: utekelezaji, viashiria, vikwazo, mapendekezo…"></textarea>
+        <div class="row" style="margin-top:16px">
+          <button class="btn" type="submit" id="nf-btn">Hifadhi rasimu</button>
+          <span class="mini">Baada ya kuhifadhi utaona namba ya rejista na uwezo wa kuwasilisha.</span>
+        </div>
+      </form>
+      <div id="nf-result"></div>
+    </div>
+  </div>`;
+  // eneo: subtree ya mamlaka ya user — kwa NATIONAL/ADMIN ni maeneo yote
+  const areaSel = $("#nf-area");
+  // bila endpoint ya subtree, tunaonyesha eneo la user wenyewe na watoto wake (client-side walk)
+  const childrenOf = (pid) => state.areas.filter((a) => a.parent_id === pid);
+  const subtree = (rootId) => {
+    const out = []; const q = [rootId];
+    while (q.length) { const cur = q.shift(); const a = state.areas.find((x) => x.id === cur);
+      if (a) { out.push(a); childrenOf(a.id).forEach((c) => q.push(c.id)); } }
+    return out;
+  };
+  const opts = state.me.area_id ? subtree(state.me.area_id)
+    : (state.me.role === "NATIONAL_OFFICER" || state.me.role === "ADMIN") ? state.areas : [];
+  areaSel.innerHTML = opts.map((a) => `<option value="${a.id}">${esc(a.name)} (${esc(a.level)})</option>`).join("")
+    || `<option value="">— hamna —</option>`;
+  $("#nf-cat").addEventListener("change", () => $("#nf-cat-err").classList.remove("show"));
+  $("#new-form").addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    const btn = $("#nf-btn"); btn.disabled = true;
+    btn.innerHTML = '<span class="spin"></span>Inahifadhi…';
+    const cat = $("#nf-cat").value;
+    const ps = $("#nf-ps").value, pe = $("#nf-pe").value;
+    $("#nf-cat-err").classList.toggle("show", !cat);
+    $("#nf-per-err").classList.toggle("show", !(ps && pe && ps < pe));
+    if (!cat || !(ps && pe && ps < pe)) { btn.disabled = false; btn.textContent = "Hifadhi rasimu"; return; }
+    try {
+      const rep = await api("POST", "/api/v1/gov/reports", {
+        title: $("#nf-title").value.trim(),
+        summary: $("#nf-sum").value.trim(),
+        category: cat,
+        area_id: Number($("#nf-area").value),
+        period_start: new Date(ps + "T00:00:00Z").toISOString(),
+        period_end: new Date(pe + "T23:59:59Z").toISOString(),
+        review_deadline_days: Number($("#nf-days").value) || 7,
+      });
+      $("#nf-result").innerHTML = `
+        <div class="hint" style="border-color:var(--ok)">
+          <b>Rasimu imehifadhiwa.</b> Namba ya rejista: <span class="ref">${esc(rep.reference)}</span> ·
+          hali: ${statusPill(rep.status)}<br>
+          Inasubiri wasilisho. <a href="#ripoti/${rep.id}">Fungua rasimu →</a>
+        </div>`;
+      toast(`Rasimu ${rep.reference} imehifadhiwa.`);
+      // hakuna kubadilisha hash hapa: risiti ya rejista ibaki mbele ya mtumiaji
+    } catch (e) {
+      apiFail(e, "hifadhi rasimu");
+      if (e instanceof ApiError) $("#nf-result").innerHTML =
+        `<div class="hint" style="border-color:var(--bad)"><b>Imeshindikana:</b> ${esc(e.message)}</div>`;
+    } finally { btn.disabled = false; btn.textContent = "Hifadhi rasimu"; }
+  });
+}
+
+async function viewHistoria(panel) {
+  panel.innerHTML = `<div class="card"><p class="skeleton">Inapakia ukaguzi…</p></div>`;
+  let rows, ok;
+  try { [rows, ok] = await Promise.all([
+    api("GET", "/api/v1/audit?limit=100"),
+    api("GET", "/api/v1/audit/verify"),
+  ]); }
+  catch (e) { return apiFail(e, "ukaguzi"); }
+  panel.innerHTML = `
+  <div class="stack">
+    <div class="card">
+      <h2>Ukaguzi wa Hash-Chain</h2>
+      <p class="sub">Muktadha halisi wa hash-chain ya PAS — kila kitendo kinaonekana,
+      kimefungwa kwa hash. Hakuna kufutwa.</p>
+      <p>${ok && ok.valid ? '<span class="pill ok">✓ Chain iko sawa — imethibitishwa</span>'
+        : '<span class="pill bad">Chain ina tatizo!</span>'}
+        <span class="mini">Entries: ${rows.length}${ok && ok.blocks ? " · blocks: " + ok.blocks : ""}</span></p>
+    </div>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Muda</th><th>Kitendo</th><th>Kitendoie</th><th>Hash</th></tr></thead>
+      <tbody>${rows.map((x) => `
+        <tr><td>${fmtDT(x.timestamp)}</td>
+        <td><b>${esc(x.action)}</b><br><span class="mini">${esc(x.actor)}</span></td>
+        <td>${esc(x.entity)}${x.entity_id != null ? " #" + x.entity_id : ""}</td>
+        <td><span class="audit-note">${esc((x.hash || "").slice(0, 16))}…</span></td></tr>`).join("")}
+      </tbody></table></div>
+  </div>`;
+}
+
+async function viewWatumiaji(panel) {
+  panel.innerHTML = `<div class="card"><p class="skeleton">Inapakia orodha…</p></div>`;
+  try { await loadBootstrap(); }
+  catch (e) { return apiFail(e, "staff"); }
+  panel.innerHTML = `
+  <div class="stack">
+    <div class="card">
+      <h2>Watendaji wa serikali (upeo wangu)</h2>
+      <p class="sub">Orodha kutoka <span class="ref">/gov/staff-directory</span> — ndani ya
+      mamlaka yako pekee. Simu za watumiaji hazionyeshwi (faragha).</p>
+    </div>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Jina</th><th>Jukumu</th><th>Eneo</th><th>Anaweza kumiliki hatua?</th></tr></thead>
+      <tbody>${state.staff.map((u) => `
+        <tr><td><b>${esc(u.full_name)}</b></td>
+        <td>${roleBadge(u.role)}</td>
+        <td>${esc(areaName(u.area_id))}</td>
+        <td>${u.can_own_actions ? '<span class="pill ok">Ndio</span>' : '<span class="pill">Hapana</span>'}</td></tr>`).join("")}
+      </tbody></table></div>
+  </div>`;
+}
+
+/* ── 10. Detail ya ripoti moja + workflow kamili ─────────────────── */
+async function viewRipotiMoja(panel, arg) {
+  const id = Number(arg);
+  panel.innerHTML = `<div class="card"><p class="skeleton">Inafungua ripoti #${esc(String(id))}…</p></div>`;
+  let rep;
+  try { rep = await api("GET", `/api/v1/gov/reports/${id}`); }
+  catch (e) { return apiFail(e, "fungua ripoti"); }
+  // history inaingizwa kwa lazy (cache)
+  let hist = state.cache[id];
+  if (!hist) {
+    try { hist = await api("GET", `/api/v1/gov/reports/${id}/history`); state.cache[id] = hist; }
+    catch (e) { return apiFail(e, "historia"); }
+  }
+  const me = state.me;
+  const isPreparer = rep.prepared_by_id === me.id;
+  const isRecipient = rep.current_recipient_role === me.role &&
+    (rep.current_recipient_area_id == null || rep.current_recipient_area_id === me.area_id ||
+      me.role === "ADMIN");
+  const chainRoles = CHAIN.includes(me.role) || me.role === "ADMIN";
+  const canEscalate = chainRoles && ["RECEIVED", "ESCALATED", "RETURNED_FOR_CORRECTION"].includes(rep.status);
+  const canAddAction = chainRoles && ["RECEIVED", "APPROVED", "ESCALATED"].includes(rep.status);
+  const canClose = chainRoles && ["APPROVED", "ESCALATED"].includes(rep.status)
+    && (hist.corrective_actions || []).every((a) => a.status === "VERIFIED")
+    && (hist.escalations || []).every((e2) => e2.status === "RESOLVED");
+
+  panel.innerHTML = `
+  <div class="stack">
+    <div class="card">
+      <div class="row">
+        <a href="#ripoti" class="mini">← Ripoti zote</a>
+        <span class="spread"></span>
+        ${statusPill(rep.status)}
+      </div>
+      <h2 style="margin-top:6px">${esc(rep.title)}</h2>
+      <p class="sub">${esc(CAT_LN[rep.category] || rep.category)} · ${esc(areaName(rep.area_id))}
+        · kipindi ${fmtDT(rep.period_start).slice(0, 10)} → ${fmtDT(rep.period_end).slice(0, 10)}</p>
+      <div class="row">
+        <span class="ref">${esc(rep.reference)}</span>
+        ${rep.review_deadline_at ? `<span class="mini">⏰ Deadline ya ukaguzi: ${fmtDT(rep.review_deadline_at)}</span>` : ""}
+      </div>
+      <p style="margin-top:12px">${esc(rep.summary)}</p>
+      ${rep.returned_reason ? `<div class="hint" style="border-color:var(--warn)">
+        <b>Imerudishwa kwa makosa:</b> ${esc(rep.returned_reason)}</div>` : ""}
+      ${rep.closure_note ? `<div class="hint" style="border-color:var(--ok)">
+        <b>Imefungwa:</b> ${esc(rep.closure_note)}</div>` : ""}
+    </div>
+
+    <div class="card" id="wf-actions">
+      <h2>Vitendo</h2>
+      <p class="sub">Vitendo vinaruhusiwa na server kulingana na hali, jukumu na eneo —
+      kama kitendo hakionekani, hakiendi.</p>
+      <div class="actions-grid" id="wf-grid">
+        ${(rep.status === "DRAFT" && (isPreparer || me.role === "ADMIN")) ? `
+          <button class="btn" id="a-edit" data-modal="edit">✏️ Boresha rasimu</button>
+          <button class="btn ok" id="a-submit">📤 Wasilisha kwa ${esc(ROLE_LN[nextRoleFor(rep)] || "ngazi ya juu")}</button>` : ""}
+        ${(rep.status === "SUBMITTED" && isRecipient) ? `
+          <button class="btn ok" id="a-ack">✅ Thibitisha upokeaji</button>` : ""}
+        ${(rep.status === "RECEIVED" && isRecipient && !isPreparer) ? `
+          <button class="btn" id="a-review">🔍 Kagua ripoti</button>` : ""}
+        ${(rep.status === "RETURNED_FOR_CORRECTION" && (isPreparer || me.role === "ADMIN")) ? `
+          <button class="btn warn" id="a-respond">↩️ Jibu makosa</button>` : ""}
+        ${canEscalate ? `<button class="btn bad" id="a-escalate">🚨 Rufusha ngazi ya juu</button>` : ""}
+        ${canAddAction ? `<button class="btn" id="a-action">➕ Hatua ya sahihisho</button>` : ""}
+        ${canClose ? `<button class="btn ok" id="a-close">🔒 Funga ripoti</button>` : ""}
+        ${(!chainRoles && me.role === "AUDITOR") || me.role === "POLICE" ? "" : ""}
+      </div>
+    </div>
+
+    ${(hist.corrective_actions || []).length ? `
+    <div class="card">
+      <h2>Hatua za sahihisho (${hist.corrective_actions.length})</h2>
+      <p class="sub">Kila hatua ina mmiliki, deadline, ushahidi na uthibitisho wa separate.</p>
+      <div class="tablewrap"><table>
+        <thead><tr><th>#</th><th>Suala</th><th>Ofisi</th><th>Mmiliki</th><th>Hali</th>
+          <th>Deadline</th><th>Ushahidi</th><th>Uthibitisho</th><th>Vitendo</th></tr></thead>
+        <tbody>${hist.corrective_actions.map((a) => {
+          const owner = a.owner_user_id ? (state.staff.find((s) => s.id === a.owner_user_id) || {}).full_name : "—";
+          const mine = a.owner_user_id === me.id;
+          // vitendo vya hatua (mhusika pekee) — vinaundwa kabla ya mstari
+          const acts = [];
+          if (a.status === "PROPOSED" && chainRoles) acts.push(`<button class="btn sm" data-assign="${a.id}">Gawa</button>`);
+          if (a.status === "ASSIGNED" && (mine || me.role === "ADMIN")) acts.push(`<button class="btn sm" data-progress="${a.id}">Ongeza maendeleo</button>`);
+          if (a.status === "IN_PROGRESS" && (mine || me.role === "ADMIN")) acts.push(`<button class="btn sm warn" data-evidence="${a.id}">Tuma ushahidi</button>`);
+          if (a.status === "IN_PROGRESS" && a.evidence_at && !mine && (chainRoles || me.role === "AUDITOR")) acts.push(`<button class="btn sm ok" data-verify="${a.id}">Thibitisha</button>`);
+          return `<tr>
+            <td>${a.id}</td>
+            <td><b>${esc(a.issue)}</b><br><span class="mini">${esc(a.instruction || "")}</span></td>
+            <td>${esc(a.responsible_office)}</td>
+            <td>${owner ? esc(owner) : "—"}${mine ? ' <span class="pill navy">mimi</span>' : ""}</td>
+            <td>${actionPill(a.status)}</td>
+            <td class="${a.due_date && new Date(a.due_date) < new Date() && a.status !== "VERIFIED" ? "overdue" : ""}">${fmtDT(a.due_date)}</td>
+            <td>${a.evidence_at ? `✅ ${fmtDT(a.evidence_at)}<br><span class="mini">${esc(a.evidence_note || "")}</span>`
+              : (a.evidence_required ? '<span class="mini">hitaji</span>' : '<span class="mini">si lazima</span>')}</td>
+            <td>${a.verified_at ? `✅ ${esc(a.verifier_name || "")}<br><span class="mini">${esc(a.verification_note || "")}</span>`
+              : (a.requires_independent_verification ? '<span class="mini">inahitaji AUDITOR</span>' : "")}</td>
+            <td>${acts.join(" ") || "—"}</td>
+          </tr>`;
+        }).join("")}</tbody>
+      </table></div>
+    </div>` : ""}
+
+    ${(hist.reviews || []).length ? `
+    <div class="card">
+      <h2>Ukaguzi uliopita</h2>
+      <div class="stack">${hist.reviews.map((rv) => `
+        <div class="hint"><b>${esc(rv.decision)}</b> · ${esc(rv.reviewer_name)} · ${fmtDT(rv.decided_at)}<br>
+        ${esc(rv.observations || "—")}<br>${rv.instructions ? "Maagizo: " + esc(rv.instructions) : ""}</div>`).join("")}
+      </div>
+    </div>` : ""}
+
+    ${(hist.responses || []).length ? `
+    <div class="card">
+      <h2>Majibu ya makosa</h2>
+      <div class="stack">${hist.responses.map((rs) => `
+        <div class="hint"><b>${esc(rs.response_type)}</b> · ${esc(rs.actor_name)} · ${fmtDT(rs.created_at)}<br>
+        ${esc(rs.body)}</div>`).join("")}
+      </div>
+    </div>` : ""}
+
+    ${(hist.escalations || []).length ? `
+    <div class="card">
+      <h2>Kurufushwa</h2>
+      <div class="stack">${hist.escalations.map((e2) => `
+        <div class="hint" style="border-color:var(--bad)">
+          <b>${esc(ESC_TYPE_LN[e2.escalation_type] || e2.escalation_type)}</b> ·
+          ${esc(e2.initiator_name)} · ${fmtDT(e2.created_at)}<br>
+          ${esc(e2.reason)}<br>
+          <span class="mini">${esc(e2.previous_recipient_role || "—")} → ${esc(e2.new_recipient_role || "—")}</span>
+          ${e2.status === "PENDING" && chainRoles ? `<div style="margin-top:8px">
+            <button class="btn sm ok" data-escdecide="${e2.id}" data-dec="RESUME_REVIEW">Rudisha ukaguzi</button>
+            <button class="btn sm warn" data-escdecide="${e2.id}" data-dec="RETURN_FOR_CORRECTION">Rudisha kwa makosa</button>
+            <button class="btn sm bad" data-escdecide="${e2.id}" data-dec="CLOSE">Funga</button></div>` : ""}
+        </div>`).join("")}
+      </div>
+    </div>` : ""}
+
+    <div class="card">
+      <h2>Historia kamili (timeline)</h2>
+      <p class="sub">Kila kitendo kimeandikwa na server — muda, mhusika, hali kabla → baada.</p>
+      <ul class="timeline">
+        ${(hist.events || []).map((ev) => `
+        <li class="${ev.event === "CLOSED" ? "done" : ""}">
+          <div class="when">${fmtDT(ev.occurred_at)} — ${esc(ev.event)}</div>
+          <div class="who">${esc(ev.actor_name)}</div>
+          <div class="what">${esc(ev.from_status || "")}${ev.to_status ? " → " + esc(ev.to_status) : ""}
+            ${ev.recipient_role ? ` · anayepaswa kuchukua: ${esc(ROLE_LN[ev.recipient_role] || ev.recipient_role)}` : ""}</div>
+          ${ev.note ? `<div class="what mini">${esc(ev.note)}</div>` : ""}
+        </li>`).join("")}
+      </ul>
+    </div>
+  </div>`;
+  wireDetail(panel, rep, hist);
+}
+
+function nextRoleFor(rep) {
+  // jina la ngazi inayopaswa kupokea (kwa UI tu; server ndiye mamlaka)
+  if (rep.current_recipient_role) return rep.current_recipient_role;
+  const PARENT_ROLE = { WARD: "WEO", COUNCIL: "COUNCIL_OFFICER", REGION: "REGION_OFFICER", NATIONAL: "NATIONAL_OFFICER" };
+  const area = state.areas.find((a) => a.id === rep.area_id);
+  const parent = area && state.areas.find((a) => a.id === area.parent_id);
+  return (parent && PARENT_ROLE[parent.level]) || "";
+}
+
+function wireDetail(panel, rep, hist) {
+  const me = state.me;
+  const isPreparer = rep.prepared_by_id === me.id;
+  const isRecipient = rep.current_recipient_role === me.role &&
+    (rep.current_recipient_area_id == null || rep.current_recipient_area_id === me.area_id || me.role === "ADMIN");
+  const after = () => { state.cache[rep.id] = null; viewRipotiMoja(panel, String(rep.id)); };
+
+  const on = (sel, fn) => { const el = $(sel); if (el) el.addEventListener("click", fn); };
+
+  on("#a-submit", () => confirmModal("Wasilisha rasimu?", "Hii itatuma ripoti kwa ngazi ya juu rasmi. Hairekebishwi kuwa rasimu tena.",
+    async () => { await act("POST", `/api/v1/gov/reports/${rep.id}/submit`, null, "kuwasilisha", after); }));
+  on("#a-ack", () => confirmModal("Thibitisha upokeaji?", "Kupokea si kupitisha — inaonyesha rasmi kuwa imefika.",
+    async () => { await act("POST", `/api/v1/gov/reports/${rep.id}/acknowledge`, null, "kupokea", after); }));
+  on("#a-review", () => reviewModal(rep, after));
+  on("#a-respond", () => respondModal(rep, after));
+  on("#a-escalate", () => escalateModal(rep, after));
+  on("#a-action", () => actionModal(rep, after));
+  on("#a-close", () => closeWithNote("Funga ripoti", "Andika maelezo ya kufunga (herufi 10+):",
+    async (note) => { await act("POST", `/api/v1/gov/reports/${rep.id}/close`, { note }, "kufunga", after); }));
+
+  // vitendo vya hatua
+  $$("[data-assign]").forEach((b) => b.addEventListener("click", () =>
+    assignModal(Number(b.dataset.assign), after)));
+  $$("[data-progress]").forEach((b) => b.addEventListener("click", () =>
+    noteModal("Ongeza maendeleo", "Maelezo ya maendeleo (herufi 5+):", "mf. vijijini 10/12 vimekamilika",
+      async (note) => { await act("POST", `/api/v1/gov/actions/${b.dataset.progress}/progress`, { note }, "maendeleo", after); })));
+  $$("[data-evidence]").forEach((b) => b.addEventListener("click", () =>
+    noteModal("Tuma ushahidi", "Maelezo ya ushahidi (herufi 10+):", "mf. picha za kazi zimehifadhi NAJACOD",
+      async (note) => { await act("POST", `/api/v1/gov/actions/${b.dataset.evidence}/evidence`, { note }, "ushahidi", after); })));
+  $$("[data-verify]").forEach((b) => b.addEventListener("click", () =>
+    verifyModal(Number(b.dataset.verify), after)));
+  $$("[data-escdecide]").forEach((b) => b.addEventListener("click", () =>
+    closeWithNote(`Maamuzi: ${b.dataset.dec}`, "Maelezo ya maamuzi (herufi 10+):",
+      async (note) => { await act("POST", `/api/v1/gov/escalations/${b.dataset.escdecide}/decide`,
+        { decision: b.dataset.dec, note }, "maamuzi ya kurufushwa", after); })));
+}
+
+async function act(method, path, body, ctx, after) {
+  banner(null);
+  try {
+    const out = await api(method, path, body);
+    toast("Imefanyika ✔");
+    if (after) after(); else render();
+    return out;
+  } catch (e) {
+    apiFail(e, ctx);
+    throw e;
+  }
+}
+
+/* ── 11. Modals ──────────────────────────────────────────────────── */
+function openModal(title, bodyHtml, footHtml) {
+  $("#modal-root").innerHTML = `
+  <div class="modal-back show" onclick="if(event.target===this)closeModal()">
+    <div class="modal" role="dialog" aria-modal="true">
+      <h3>${esc(title)}</h3>${bodyHtml}
+      <div class="acts">${footHtml || ""}</div>
+    </div>
+  </div>`;
+}
+function closeModal() { $("#modal-root").innerHTML = ""; }
+function confirmModal(title, msg, onYes) {
+  openModal(title, `<p>${esc(msg)}</p>`,
+    `<button class="btn ghost" onclick="closeModal()">Ghairi</button>
+     <button class="btn ok" id="m-yes">Endelea</button>`);
+  $("#m-yes").addEventListener("click", async () => {
+    try { await onYes(); closeModal(); } catch { /* error already shown */ }
+  });
+}
+function noteModal(title, label, ph, onSubmit) {
+  openModal(title, `
+    <label for="m-note">${esc(label)}</label>
+    <textarea id="m-note" rows="4" placeholder="${esc(ph)}"></textarea>
+    <p class="field-error" id="m-err"></p>`,
+    `<button class="btn ghost" onclick="closeModal()">Ghairi</button>
+     <button class="btn" id="m-go">Tuma</button>`);
+  $("#m-go").addEventListener("click", async () => {
+    const v = $("#m-note").value.trim();
+    if (v.length < 10) { $("#m-err").textContent = "Herufi 10 zinatakiwa (server inakataa)."; $("#m-err").classList.add("show"); return; }
+    $("#m-err").classList.remove("show");
+    try { await onSubmit(v); closeModal(); } catch { /* shown */ }
+  });
+}
+function closeWithNote(title, label, onSubmit) {
+  return noteModal(title, label, "", onSubmit);
+}
+function reviewModal(rep, after) {
+  const opts = [
+    ["APPROVE", "Pitisha", "var(--ok)"],
+    ["REQUEST_CORRECTION", "Rudisha kwa makosa", "var(--warn)"],
+    ["REJECT", "Kataa", "var(--bad)"],
+    ["REFER_SPECIALIZED", "Rufaa kwa taasisi maalum", "var(--navy)"],
+  ];
+  openModal("Kagua ripoti " + rep.reference, `
+    <label for="rv-dec">Maamuzi</label>
+    <select id="rv-dec">${opts.map(([v, ln]) => `<option value="${v}">${ln}</option>`).join("")}</select>
+    <div id="rv-ref-wrap" class="hidden">
+      <label for="rv-ref">Taasisi</label>
+      <select id="rv-ref"><option value="POLICE">Polisi</option><option value="AUDITOR">Mkaguzi Huru</option></select>
+    </div>
+    <label for="rv-obs">Uchunguzi (observations)</label>
+    <textarea id="rv-obs" rows="3" placeholder="Ukaguzi wa kina…"></textarea>
+    <label for="rv-ins">Maagizo / sababu</label>
+    <textarea id="rv-ins" rows="3" placeholder="Kwa REQUEST_CORRECTION/REFER: maagizo hasa"></textarea>
+    <p class="field-error" id="rv-err"></p>`,
+    `<button class="btn ghost" onclick="closeModal()">Ghairi</button>
+     <button class="btn" id="rv-go">Tuma ukaguzi</button>`);
+  $("#rv-dec").addEventListener("change", () => {
+    $("#rv-ref-wrap").classList.toggle("hidden", $("#rv-dec").value !== "REFER_SPECIALIZED");
+  });
+  $("#rv-go").addEventListener("click", async () => {
+    const decision = $("#rv-dec").value;
+    const payload = {
+      decision,
+      observations: $("#rv-obs").value.trim(),
+      instructions: $("#rv-ins").value.trim(),
+    };
+    if (decision === "REFER_SPECIALIZED") payload.referral_target = $("#rv-ref").value;
+    try { await act("POST", `/api/v1/gov/reports/${rep.id}/review`, payload, "ukaguzi", after); closeModal(); }
+    catch { /* shown */ }
+  });
+}
+function respondModal(rep, after) {
+  openModal("Jibu makosa — " + rep.reference, `
+    <label for="rs-type">Aina ya jibu</label>
+    <select id="rs-type"><option value="CLARIFICATION">Wazi (clarification)</option>
+      <option value="EXPLANATION">Maelezo (explanation)</option></select>
+    <label for="rs-body">Jibu</label>
+    <textarea id="rs-body" rows="5" placeholder="Maelezo ya marekebisho yaliyofanyika…"></textarea>
+    <p class="field-error" id="rs-err"></p>`,
+    `<button class="btn ghost" onclick="closeModal()">Ghairi</button>
+     <button class="btn warn" id="rs-go">Tuma jibu</button>`);
+  $("#rs-go").addEventListener("click", async () => {
+    const body = $("#rs-body").value.trim();
+    if (body.length < 10) { $("#rs-err").textContent = "Herufi 10 zinatakiwa."; $("#rs-err").classList.add("show"); return; }
+    try {
+      await act("POST", `/api/v1/gov/reports/${rep.id}/respond`, {
+        response_type: $("#rs-type").value, body,
+      }, "jibu la makosa", after);
+      closeModal();
+    } catch { /* shown */ }
+  });
+}
+function escalateModal(rep, after) {
+  const types = Object.keys(ESC_TYPE_LN).filter((t) => t !== "SPECIALIST_REFERRAL");
+  openModal("Rufusha — " + rep.reference, `
+    <label for="es-type">Aina ya kurufushwa</label>
+    <select id="es-type">${types.map((t) => `<option value="${t}">${esc(ESC_TYPE_LN[t])}</option>`).join("")}</select>
+    <label for="es-reason">Sababu (herufi 10+)</label>
+    <textarea id="es-reason" rows="4" placeholder="Kwa nini hii inahitaji ngazi ya juu…"></textarea>
+    <p class="field-error" id="es-err"></p>`,
+    `<button class="btn ghost" onclick="closeModal()">Ghairi</button>
+     <button class="btn bad" id="es-go">🚨 Rufusha</button>`);
+  $("#es-go").addEventListener("click", async () => {
+    const reason = $("#es-reason").value.trim();
+    if (reason.length < 10) { $("#es-err").textContent = "Sababu ni lazima (herufi 10+)."; $("#es-err").classList.add("show"); return; }
+    try {
+      await act("POST", `/api/v1/gov/reports/${rep.id}/escalate`, {
+        escalation_type: $("#es-type").value, reason,
+      }, "kurufushwa", after);
+      closeModal();
+    } catch { /* shown */ }
+  });
+}
+function actionModal(rep, after) {
+  const owners = state.staff.filter((u) => u.can_own_actions);
+  openModal("Hatua mpya ya sahihisho — " + rep.reference, `
+    <label for="ac-issue">Suala (herufi 10+)</label>
+    <textarea id="ac-issue" rows="3" placeholder="Tatizo linalohitaji sahihisho…"></textarea>
+    <label for="ac-office">Ofisi inayowajibika</label>
+    <input id="ac-office" placeholder="mf. Afisi ya WEO — Maji" maxlength="160">
+    <label for="ac-owner">Mmiliki (optional)</label>
+    <select id="ac-owner"><option value="">— baadaye (itagawwa) —</option>
+      ${owners.map((u) => `<option value="${u.id}">${esc(u.full_name)} (${esc(ROLE_LN[u.role] || u.role)})</option>`).join("")}</select>
+    <label for="ac-days">Siku za kukamilisha (1–365)</label>
+    <input id="ac-days" type="number" value="14" min="1" max="365">
+    <label class="row"><input type="checkbox" id="ac-ev" style="width:18px"> Inahitaji ushahidi</label>
+    <label class="row"><input type="checkbox" id="ac-iv" style="width:18px"> Inahitaji uthibitisho huru (AUDITOR)</label>
+    <p class="field-error" id="ac-err"></p>`,
+    `<button class="btn ghost" onclick="closeModal()">Ghairi</button>
+     <button class="btn" id="ac-go">➕ Ongeza hatua</button>`);
+  $("#ac-go").addEventListener("click", async () => {
+    const issue = $("#ac-issue").value.trim();
+    const office = $("#ac-office").value.trim();
+    if (issue.length < 10 || office.length < 4) {
+      $("#ac-err").textContent = "Suala (10+) na ofisi (4+) zinatakiwa."; $("#ac-err").classList.add("show"); return;
+    }
+    $("#ac-err").classList.remove("show");
+    try {
+      await act("POST", `/api/v1/gov/reports/${rep.id}/actions`, {
+        issue, instruction: "",
+        responsible_office: office,
+        owner_user_id: $("#ac-owner").value ? Number($("#ac-owner").value) : null,
+        due_days: Number($("#ac-days").value) || 14,
+        evidence_required: $("#ac-ev").checked,
+        requires_independent_verification: $("#ac-iv").checked,
+      }, "hatua mpya", after);
+      closeModal();
+    } catch { /* shown */ }
+  });
+}
+function assignModal(actionId, after) {
+  const owners = state.staff.filter((u) => u.can_own_actions);
+  openModal(`Gawa hatua #${actionId}`, `
+    <label for="as-owner">Mmiliki mpya</label>
+    <select id="as-owner">${owners.map((u) =>
+      `<option value="${u.id}">${esc(u.full_name)} (${esc(ROLE_LN[u.role] || u.role)}) — ${esc(areaName(u.area_id))}</option>`).join("")}</select>`,
+    `<button class="btn ghost" onclick="closeModal()">Ghairi</button>
+     <button class="btn" id="as-go">Gawa</button>`);
+  $("#as-go").addEventListener("click", async () => {
+    const owner = Number($("#as-owner").value);
+    try {
+      await act("POST", `/api/v1/gov/actions/${actionId}/assign?owner_user_id=${owner}`, null, "kugawa", after);
+      closeModal();
+    } catch { /* shown */ }
+  });
+}
+function verifyModal(actionId, after) {
+  openModal(`Thibitisha hatua #${actionId}`, `
+    <label for="vf-note">Maelezo ya uthibitisho</label>
+    <textarea id="vf-note" rows="3" placeholder="Kazi imethibitishwa kweli…"></textarea>
+    <label class="row"><input type="checkbox" id="vf-ok" checked style="width:18px"> Imethibitishwa (kama si, itarudishwa IN_PROGRESS)</label>`,
+    `<button class="btn ghost" onclick="closeModal()">Ghairi</button>
+     <button class="btn ok" id="vf-go">Thibitisha</button>`);
+  $("#vf-go").addEventListener("click", async () => {
+    try {
+      await act("POST", `/api/v1/gov/actions/${actionId}/verify`, {
+        confirmed: $("#vf-ok").checked, note: $("#vf-note").value.trim(),
+      }, "uthibitisho", after);
+      closeModal();
+    } catch { /* shown */ }
+  });
+}
+
+/* ── 12. Boot ────────────────────────────────────────────────────── */
+function boot() {
+  const ls = loadLs();
+  // API base: 1) localStorage 2) same-origin default (inapatikana kwenye /static)
+  let base = ls.api || sameOriginDefault();
+  // kama file:// au host isiyo na server, nyuma fallback
+  if (!/^https?:\/\//.test(base)) base = "http://127.0.0.1:8000";
+  if (location.protocol === "file:") base = ls.api || "http://127.0.0.1:8000";
+  state.apiUrl = base;
+  $("#api-url").value = base;
+  setApiHealth(""); // unknown
+  $("#api-save").addEventListener("click", () => {
+    const v = $("#api-url").value.trim();
+    if (!/^https?:\/\//.test(v)) { toast("URL lazima ianze http:// au https://", "warn"); return; }
+    saveApiUrl(v);
+    toast("URL ya API imehifadhiwa.");
+    // refresh bootstrap kama tuko ndani ya session
+    if (state.me) loadBootstrap().then(render).catch((e) => apiFail(e, "bootstrap"));
+    else render();
+  });
+  $("#api-url").addEventListener("keydown", (e) => {
+    if (e.key === "Enter") $("#api-save").click();
+  });
+  loadSession();
+  render();
+  // afya ya API
+  api("GET", "/health", undefined, { timeout: 4000 })
+    .then(() => setApiHealth("ok"))
+    .catch(() => setApiHealth("bad"));
+}
+document.addEventListener("DOMContentLoaded", boot);
+
+
+
+
+</script>
+</body>
+</html>

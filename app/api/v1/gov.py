@@ -656,6 +656,49 @@ def _alert_notification_counts(
 
 
 # ---------------------------------------------------------------------------
+# Staff directory — officers visible to the caller within their area scope
+# ---------------------------------------------------------------------------
+
+
+@router.get("/staff-directory")
+def staff_directory(
+    db: Session = Depends(get_db),
+    current: User = Depends(get_current_user),
+) -> list[dict]:
+    """Active government staff the caller may legitimately address.
+
+    The reporting console needs this to offer action owners and review
+    actors, and the backend has no general user-listing endpoint (users
+    are otherwise reachable only one-by-one through seeded logins).
+    Returned fields are the minimum required for workflow UI decisions —
+    no phone numbers or credentials. Visibility follows the same subtree
+    rule as reports: chain roles see their subtree; national-level roles
+    see everyone.
+    """
+    if current.role not in GOV_STAFF:
+        raise HTTPException(403, "Hakuna ruhusa ya kuona orodha ya watumishi.")
+    scope = visible_area_ids(db, current)
+    users = list(db.scalars(select(User).where(User.is_active).order_by(User.id)))
+    directory: list[dict] = []
+    for user in users:
+        role_value = getattr(user.role, "value", user.role)
+        if role_value not in {r.value for r in GOV_STAFF}:
+            continue  # citizens never appear in the government directory
+        if scope is not None and user.area_id not in scope:
+            continue
+        directory.append(
+            {
+                "id": user.id,
+                "full_name": user.full_name,
+                "role": role_value,
+                "area_id": user.area_id,
+                "can_own_actions": role_value in {r.value for r in svc.GOV_MANAGERS},
+            }
+        )
+    return directory
+
+
+# ---------------------------------------------------------------------------
 # Stage G — follow-up sweep (scheduler entry point)
 # ---------------------------------------------------------------------------
 
