@@ -27,7 +27,14 @@ def test_sixty_second_picture(client: TestClient, core: dict) -> None:
             "area_id": core["village_id"],
         },
     )
+    # Aggregate area pictures require authentication.
     response = client.get(f"/api/v1/areas/{core['council_id']}/picture")
+    assert response.status_code == 401
+
+    response = client.get(
+        f"/api/v1/areas/{core['council_id']}/picture",
+        headers=auth_header(client, core["users"]["council"].phone),
+    )
     assert response.status_code == 200
     body = response.json()
     assert body["complaints"]["total"] == 1
@@ -123,3 +130,21 @@ def test_repeated_asset_reports_create_ticket(client: TestClient, core: dict) ->
     # And a soft alert was raised.
     alerts = client.get("/api/v1/alerts", headers=veo)
     assert any(a["alert_type"] == "REPEATED_ASSET_REPORT" for a in alerts.json())
+
+
+def test_citizen_cannot_access_kpi_report(client: TestClient, core: dict) -> None:
+    response = client.get(
+        "/api/v1/reports/kpi",
+        params={"area_id": core["village_id"]},
+        headers=auth_header(client, core["users"]["citizen"].phone),
+    )
+    assert response.status_code == 403
+
+
+def test_council_cannot_access_out_of_scope_report(client: TestClient, core: dict) -> None:
+    response = client.get(
+        "/api/v1/reports/kpi",
+        params={"area_id": core["region_id"]},
+        headers=auth_header(client, core["users"]["council"].phone),
+    )
+    assert response.status_code == 403

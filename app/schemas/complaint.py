@@ -87,9 +87,11 @@ class OutcomeIn(BaseModel):
 
 
 class VerifyIn(BaseModel):
+    """Verification request. The verifier identity is NEVER taken from this
+    payload: it is derived server-side from the authenticated user (Patch A)."""
+
     method: VerificationMethod
     confirmed: bool
-    verifier_name: str = Field(min_length=2, max_length=160)
     notes: str = ""
 
 
@@ -98,10 +100,19 @@ class ReopenIn(BaseModel):
 
 
 class PauseIn(BaseModel):
-    """Pausing the clock: written reason + supervisor ≠ owner."""
+    """Pausing the clock: written reason required.
+
+    Patch A: ``supervisor_user_id`` is DEPRECATED and no longer trusted.
+    It is accepted (ignored) only for wire compatibility with older
+    clients; the recorded approver is the authenticated requester.
+    """
 
     reason: str = Field(min_length=10, max_length=2000)
-    supervisor_user_id: int
+    supervisor_user_id: int | None = Field(
+        default=None,
+        deprecated=True,
+        description="Ignored since Patch A; never trusted as authorization.",
+    )
 
 
 class ComplaintTrackOut(BaseModel):

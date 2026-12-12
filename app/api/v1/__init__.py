@@ -2,7 +2,7 @@
 from fastapi import APIRouter
 from app.api.v1.auth import router as auth_router
 from app.api.v1.emergency_fast_call import router as emergency_fast_call_router
-from app.api.v1 import alerts, areas, assets, audit, channels, complaints, contracts, emergencies, evidence, facilities, guest_registers, land_disputes, projects, reports, subsidies, suggestions
+from app.api.v1 import alerts, areas, assets, audit, channels, complaints, contracts, emergencies, evidence, facilities, gov, guest_registers, land_disputes, projects, reports, subsidies, suggestions
 
 api_router = APIRouter(prefix="/api/v1")
 api_router.include_router(auth_router)
@@ -21,5 +21,6 @@ api_router.include_router(contracts.router)
 api_router.include_router(suggestions.router)
 api_router.include_router(alerts.router)
 api_router.include_router(reports.router)
+api_router.include_router(gov.router)
 api_router.include_router(audit.router)
 api_router.include_router(channels.router)

@@ -8,17 +8,18 @@ from __future__ import annotations
 
 from datetime import UTC, datetime
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.api.deps import get_current_user
+from app.api.deps import get_current_user, require_area_access
 from app.core.freshness import freshness, freshness_note
 from app.core.types import (
     AREA_LEVEL_NUMBER,
     AreaLevel,
     ComplaintStatus,
     ProjectStatus,
+    UserRole,
 )
 from app.db.session import get_db
 from app.models.area import Area
@@ -28,6 +29,29 @@ from app.models.user import User
 from app.services.areas import subtree_ids
 
 router = APIRouter(prefix="/reports", tags=["reports"])
+
+# Aggregate reporting is restricted to authorized government staff.
+REPORT_STAFF = {
+    UserRole.VEO,
+    UserRole.WEO,
+    UserRole.COUNCIL_OFFICER,
+    UserRole.REGION_OFFICER,
+    UserRole.NATIONAL_OFFICER,
+    UserRole.POLICE,
+    UserRole.AUDITOR,
+    UserRole.ADMIN,
+}
+
+
+def _authorized_report_scope(db: Session, user: User, area_id: int) -> set[int]:
+    if user.role not in REPORT_STAFF:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Role is not authorized for reports",
+        )
+    require_area_access(db, user, area_id)
+    return subtree_ids(db, area_id)
+
 
 WEIGHTS = {
     "project_and_resolution_delivery": 30,
@@ -41,6 +65,22 @@ def _pct(numerator: int, denominator: int) -> float | None:
     return round(100.0 * numerator / denominator, 1) if denominator else None
 
 
+def _authorized_report_area(db: Session, user: User, area_id: int) -> Area:
+    """Patch A: aggregate reporting requires staff role AND area-scope access.
+
+    Deny by default: the area must exist (404 otherwise — it is not data the
+    caller is entitled to probe), and the full requested subtree must fall
+    inside the caller's authorized visibility. National-level roles
+    (ADMIN/NATIONAL_OFFICER/AUDITOR) retain unrestricted access.
+    """
+    if user.role not in REPORT_STAFF:
+        raise HTTPException(
+            status.HTTP_403_FORBIDDEN,
+            "Ripoti za kpi ni za watumishi; raia wanatumia /complaints/track.",
+        )
+    return require_area_access(db, user, area_id)
+
+
 @router.get("/kpi")
 def kpi_report(
     area_id: int,
@@ -48,7 +88,7 @@ def kpi_report(
     current: User = Depends(get_current_user),
 ) -> dict:
     """KPI clusters for one area (and its subtree), GREY data excluded."""
-    scope = subtree_ids(db, area_id)
+    scope = _authorized_report_scope(db, current, area_id)
 
     complaints = [
         c
@@ -166,7 +206,7 @@ def freshness_report(
     current: User = Depends(get_current_user),
 ) -> dict:
     """GREEN / YELLOW / GREY breakdown of every data type in the subtree."""
-    scope = subtree_ids(db, area_id)
+    scope = _authorized_report_scope(db, current, area_id)
     breakdown: dict[str, dict[str, int]] = {}
     for name, rows in (
         ("complaints", db.scalars(select(Complaint).where(Complaint.area_id.in_(scope)))),

@@ -166,6 +166,17 @@ class AlertType(StrEnum):
     MISSING_REGISTER = "MISSING_REGISTER"
     REPEATED_ASSET_REPORT = "REPEATED_ASSET_REPORT"
     VERIFICATION_TIMEOUT = "VERIFICATION_TIMEOUT"
+    # Government workflow notifications (recorded alerts, area-targeted).
+    GOV_REPORT_SUBMITTED = "GOV_REPORT_SUBMITTED"
+    GOV_REPORT_RECEIVED = "GOV_REPORT_RECEIVED"
+    GOV_REPORT_RETURNED = "GOV_REPORT_RETURNED"
+    GOV_REPORT_ESCALATED = "GOV_REPORT_ESCALATED"
+    GOV_REPORT_CLOSED = "GOV_REPORT_CLOSED"
+    GOV_ACTION_ASSIGNED = "GOV_ACTION_ASSIGNED"
+    GOV_ACTION_DUE_SOON = "GOV_ACTION_DUE_SOON"
+    GOV_ACTION_OVERDUE = "GOV_ACTION_OVERDUE"
+    GOV_REVIEW_OVERDUE = "GOV_REVIEW_OVERDUE"
+    GOV_VERIFICATION_REQUESTED = "GOV_VERIFICATION_REQUESTED"
 
 
 class AlertSeverity(StrEnum):
@@ -193,3 +204,85 @@ CATEGORY_ROUTING = {
     ComplaintCategory.ROADS: "TARURA / TANROADS",
     ComplaintCategory.CORRUPTION: "PCCB (secure channel)",
 }
+
+
+# ---------------------------------------------------------------------------
+# Government System: institutional reporting and accountability workflow.
+# One coherent lifecycle (see docs/gov/GOVERNMENT_ACCOUNTABILITY_WORKFLOW.md):
+# a report originates at its administrative level, moves upward to the
+# receiving authority derived from the five-level area hierarchy, is
+# acknowledged, reviewed, answered, generates traceable corrective actions,
+# escalates when necessary, and closes only after verified conditions.
+# ---------------------------------------------------------------------------
+
+
+class GovReportCategory(StrEnum):
+    PERIODIC_PERFORMANCE = "PERIODIC_PERFORMANCE"
+    INCIDENT = "INCIDENT"
+    PROJECT_STATUS = "PROJECT_STATUS"
+    SERVICE_STATUS = "SERVICE_STATUS"
+    AUDIT_FINDING = "AUDIT_FINDING"
+    RISK = "RISK"
+    COMPLIANCE = "COMPLIANCE"
+    OTHER = "OTHER"
+
+
+class GovReportStatus(StrEnum):
+    DRAFT = "DRAFT"
+    SUBMITTED = "SUBMITTED"
+    RECEIVED = "RECEIVED"
+    RETURNED_FOR_CORRECTION = "RETURNED_FOR_CORRECTION"
+    APPROVED = "APPROVED"
+    REJECTED = "REJECTED"
+    ESCALATED = "ESCALATED"
+    CLOSED = "CLOSED"
+
+
+class GovReviewDecision(StrEnum):
+    APPROVE = "APPROVE"
+    REJECT = "REJECT"
+    REQUEST_CORRECTION = "REQUEST_CORRECTION"
+    REFER_SPECIALIZED = "REFER_SPECIALIZED"
+
+
+class GovReferralTarget(StrEnum):
+    """Specialized oversight institutions for REFER_SPECIALIZED reviews."""
+    POLICE = "POLICE"
+    AUDITOR = "AUDITOR"
+
+
+class GovResponseType(StrEnum):
+    CLARIFICATION = "CLARIFICATION"
+    EXPLANATION = "EXPLANATION"
+
+
+class CorrectiveActionStatus(StrEnum):
+    """Explanation/proposal/assignment/progress/verification are distinct
+    states; completion is never a bare status change (evidence + authorized
+    verification are enforced in the service layer)."""
+    PROPOSED = "PROPOSED"
+    ASSIGNED = "ASSIGNED"
+    IN_PROGRESS = "IN_PROGRESS"
+    AWAITING_VERIFICATION = "AWAITING_VERIFICATION"
+    VERIFIED = "VERIFIED"
+
+
+class GovEscalationType(StrEnum):
+    UNREVIEWED_OVERDUE = "UNREVIEWED_OVERDUE"
+    RESPONSE_OVERDUE = "RESPONSE_OVERDUE"
+    ACTION_OVERDUE = "ACTION_OVERDUE"
+    EVIDENCE_NOT_PROVIDED = "EVIDENCE_NOT_PROVIDED"
+    EXCEEDS_AUTHORITY = "EXCEEDS_AUTHORITY"
+    SERIOUS_ISSUE = "SERIOUS_ISSUE"
+    SPECIALIST_REFERRAL = "SPECIALIST_REFERRAL"
+
+
+class GovEscalationDecision(StrEnum):
+    RESUME_REVIEW = "RESUME_REVIEW"
+    RETURN_FOR_CORRECTION = "RETURN_FOR_CORRECTION"
+    CLOSE = "CLOSE"
+
+
+class GovEscalationStatus(StrEnum):
+    PENDING = "PENDING"
+    RESOLVED = "RESOLVED"
