@@ -197,8 +197,8 @@ def report_inbox(
         # Chain roles see only the reports addressed to their own area.
         if current.area_id is not None:
             q = q.where(GovReport.current_recipient_area_id == current.area_id)
-    reports = list(db.scalars(q.order_by(GovReport.id.desc()))
-                   .offset(0).limit(200))
+    reports = list(db.scalars(q.order_by(GovReport.id.desc())
+                              .offset(0).limit(200)))
     return [
         {
             "id": r.id,

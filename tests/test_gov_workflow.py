@@ -704,3 +704,31 @@ def test_citizen_system_remains_operational(client: TestClient, core: dict) -> N
     )
     assert track.status_code == 200, track.text
     assert track.json()["status"] == "RECEIVED"
+
+
+# ---------------------------------------------------------------------------
+# Regression: gov inbox pagination (defect found during live activation)
+# ---------------------------------------------------------------------------
+
+
+def test_gov_inbox_returns_pending_reports(client: TestClient, core: dict) -> None:
+    """The inbox endpoint must return JSON, not crash on pagination.
+
+    Found during live staging activation: db.scalars(...).offset(...).limit(...)
+    was applied to the ScalarResult instead of the Select, causing a 500.
+    The tests must catch this if it ever regresses.
+    """
+    report = _prepare(client, core, by="veo", area_key="village_id")
+    _submit(client, core, report, by="veo")
+
+    inbox = client.get(
+        "/api/v1/gov/reports/inbox",
+        headers=auth_header(client, core["users"]["weo"].phone),
+    )
+    assert inbox.status_code == 200, inbox.text
+    assert isinstance(inbox.json(), list)
+    ids = [item["id"] for item in inbox.json()]
+    assert report["id"] in ids
+    item = next(i for i in inbox.json() if i["id"] == report["id"])
+    assert item["awaiting"] == "RECEIPT"
+    assert item["reference"] == report["reference"]
