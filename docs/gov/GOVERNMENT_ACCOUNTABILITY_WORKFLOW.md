@@ -7,7 +7,7 @@ are acknowledged, reviewed, answered, generate traceable corrective actions,
 escalate when necessary, and close only after verified conditions.
 
 Everything described here exists in code and is covered by automated tests
-(`tests/test_gov_workflow.py`, 16 tests; full suite 96 passing).
+(`tests/test_gov_workflow.py`, 17 tests; full suite 99 passing).
 
 ---
 
@@ -185,11 +185,12 @@ everything (consistent with `visible_area_ids`).
 
 Executed with `PYTHONPATH=. python -m pytest -q`:
 
-* Government workflow tests: **16 passed** (lifecycle steps 1–15, duplicates,
+* Government workflow tests: **17 passed** (lifecycle steps 1–15, duplicates,
   security negatives, scope filtering, sweep, notifications, history,
-  Citizen System compatibility).
-* Full suite: **96 passed, 0 failed** (80 pre-existing — Citizen System and
-  KPI reports intact — plus the 16 new).
+  Citizen System compatibility, plus the gov-inbox regression test added
+  during live activation).
+* Full suite: **99 passed, 0 failed** (82 pre-existing — Citizen System and
+  KPI reports intact — plus the 17 gov tests).
 * One known harmless deprecation warning (Starlette/httpx) — pre-existing,
   not a failure.
 
