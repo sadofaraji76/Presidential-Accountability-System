@@ -98,7 +98,10 @@ def build_users(db, areas) -> dict[str, User]:
         return user
 
     add("Admin Mfumo", "+255700000001", "ADMIN", None)
-    add("Nelly Nchini", "+255700000002", "NATIONAL_OFFICER", None)
+    # National officers must sit at the national area: the receiving-authority
+    # check matches role AND area, so a region report only reaches national
+    # review when an officer of role NATIONAL_OFFICER holds the national node.
+    add("Nelly Nchini", "+255700000002", "NATIONAL_OFFICER", areas["TZ"])
     add("Robert Mkoa", "+255700000003", "REGION_OFFICER", areas["REG-DOM"])
     add("Diana Ded", "+255700000004", "COUNCIL_OFFICER", areas["CC-DOM"])
     add("William Weo", "+255700000005", "WEO", areas["WRD-KK"])
