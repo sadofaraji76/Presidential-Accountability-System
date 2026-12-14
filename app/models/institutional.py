@@ -20,6 +20,7 @@ from __future__ import annotations
 from datetime import datetime
 
 from sqlalchemy import (
+    Enum as SAEnum,
     Boolean,
     DateTime,
     ForeignKey,
@@ -55,8 +56,9 @@ class GovReport(TimestampMixin, Base):
     reference: Mapped[str] = mapped_column(String(32), unique=True, index=True)
     title: Mapped[str] = mapped_column(String(200))
     summary: Mapped[str] = mapped_column(Text)
-    category: Mapped[GovReportCategory] = mapped_column(index=True)
+    category: Mapped[GovReportCategory] = mapped_column(SAEnum(GovReportCategory, native_enum=False, length=40), index=True)
     status: Mapped[GovReportStatus] = mapped_column(
+        SAEnum(GovReportStatus, native_enum=False, length=40),
         default=GovReportStatus.DRAFT, index=True
     )
 
@@ -66,7 +68,7 @@ class GovReport(TimestampMixin, Base):
         ForeignKey("users.id"), index=True, nullable=False
     )
     period_start: Mapped[datetime] = mapped_column(DateTime(timezone=True))
-    period_end: Mapped[int] = mapped_column(DateTime(timezone=True))
+    period_end: Mapped[datetime] = mapped_column(DateTime(timezone=True))
 
     # Submission & upward transmission (Stages B–C).
     submitted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
@@ -154,7 +156,7 @@ class GovReview(TimestampMixin, Base):
     report_id: Mapped[int] = mapped_column(
         ForeignKey("gov_reports.id"), index=True, nullable=False
     )
-    decision: Mapped[GovReviewDecision] = mapped_column(nullable=False)
+    decision: Mapped[GovReviewDecision] = mapped_column(SAEnum(GovReviewDecision, native_enum=False, length=40), nullable=False)
     observations: Mapped[str] = mapped_column(Text, default="")
     instructions: Mapped[str] = mapped_column(Text, default="")
     referral_target: Mapped[GovReferralTarget | None] = mapped_column(String(32))
@@ -174,7 +176,7 @@ class GovResponse(TimestampMixin, Base):
     report_id: Mapped[int] = mapped_column(
         ForeignKey("gov_reports.id"), index=True, nullable=False
     )
-    response_type: Mapped[GovResponseType] = mapped_column(nullable=False)
+    response_type: Mapped[GovResponseType] = mapped_column(SAEnum(GovResponseType, native_enum=False, length=40), nullable=False)
     body: Mapped[str] = mapped_column(Text)
     actor_id: Mapped[int] = mapped_column(ForeignKey("users.id"), nullable=False)
     actor_name: Mapped[str] = mapped_column(String(160), nullable=False)
@@ -203,6 +205,7 @@ class GovCorrectiveAction(TimestampMixin, Base):
         ForeignKey("users.id"), index=True
     )
     status: Mapped[CorrectiveActionStatus] = mapped_column(
+        SAEnum(CorrectiveActionStatus, native_enum=False, length=40),
         default=CorrectiveActionStatus.PROPOSED, index=True
     )
     due_date: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
@@ -232,7 +235,7 @@ class GovEscalation(TimestampMixin, Base):
     report_id: Mapped[int] = mapped_column(
         "report_id", ForeignKey("gov_reports.id"), index=True, nullable=False
     )
-    escalation_type: Mapped[GovEscalationType] = mapped_column(nullable=False)
+    escalation_type: Mapped[GovEscalationType] = mapped_column(SAEnum(GovEscalationType, native_enum=False, length=48), nullable=False)
     reason: Mapped[str] = mapped_column(Text)
     initiated_by_id: Mapped[int] = mapped_column(
         ForeignKey("users.id"), nullable=False
@@ -244,6 +247,7 @@ class GovEscalation(TimestampMixin, Base):
         ForeignKey("areas.id")
     )
     status: Mapped[GovEscalationStatus] = mapped_column(
+        SAEnum(GovEscalationStatus, native_enum=False, length=40),
         default=GovEscalationStatus.PENDING, index=True
     )
     decided_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
@@ -252,3 +256,8 @@ class GovEscalation(TimestampMixin, Base):
     evidence_hash: Mapped[str] = mapped_column(String(64), default="")
 
     report: Mapped[GovReport] = relationship(back_populates="escalations")
+
+
+
+
+
