@@ -5,6 +5,7 @@ from app.models.user import User
 from app.models.alert import Alert
 from app.models.asset import Asset, AssetReport
 from app.models.complaint import Complaint, ComplaintAction, ComplaintVerification, SLAPause
+from app.models.channel_message import ChannelMessage
 from app.models.contract import LocalContract
 from app.models.emergency import EmergencyReport
 from app.models.evidence import Evidence

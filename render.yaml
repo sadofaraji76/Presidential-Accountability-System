@@ -1,0 +1,43 @@
+# Render Blueprint: API + PostgreSQL. Secrets marked sync:false are entered in the dashboard.
+databases:
+  - name: pas-db
+    plan: basic-256mb   # a paid plan keeps data; check Render's current free-tier retention before using free
+    databaseName: pas
+    user: pas
+
+services:
+  - type: web
+    name: pas-api
+    runtime: docker
+    healthCheckPath: /health
+    envVars:
+      - key: ENV
+        value: production
+      - key: DEBUG
+        value: "false"
+      - key: AUTO_INIT_DB
+        value: "false"
+      - key: DATABASE_URL
+        fromDatabase: {name: pas-db, property: connectionString}
+      - key: CORS_ORIGINS
+        value: '["https://sadofaraji76.github.io"]'
+      - key: JWT_SECRET
+        generateValue: true
+      - key: VAULT_ENCRYPTION_KEY
+        sync: false
+      - key: WEBHOOK_SECRET
+        generateValue: true
+      - key: WHATSAPP_VERIFY_TOKEN
+        generateValue: true
+      - key: WHATSAPP_APP_SECRET
+        sync: false
+      - key: WHATSAPP_ACCESS_TOKEN
+        sync: false
+      - key: WHATSAPP_PHONE_NUMBER_ID
+        sync: false
+      - key: WHATSAPP_BUSINESS_NUMBER
+        value: "+255693546400"
+      - key: PAS_ADMIN_PHONE
+        sync: false
+      - key: PAS_ADMIN_PASSWORD
+        sync: false

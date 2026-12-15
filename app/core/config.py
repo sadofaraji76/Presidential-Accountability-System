@@ -23,6 +23,14 @@ class Settings(BaseSettings):
     webhook_secret: SecretStr = SecretStr("dev-webhook-secret")
     cors_origins: list[str] = Field(default_factory=list)
 
+    # Meta WhatsApp Cloud API (docs/whatsapp-meta.md)
+    whatsapp_verify_token: SecretStr = SecretStr("")
+    whatsapp_app_secret: SecretStr = SecretStr("")
+    whatsapp_access_token: SecretStr = SecretStr("")
+    whatsapp_phone_number_id: str = ""
+    whatsapp_business_number: str = ""
+    whatsapp_graph_version: str = "v21.0"
+
     freshness_green_days: int = Field(default=2, ge=1)
     freshness_grey_days: int = Field(default=14, ge=2)
     verification_timeout_days: int = Field(default=14, ge=1)
@@ -53,13 +61,17 @@ class Settings(BaseSettings):
         if number and not number.replace("+", "").replace(" ", "").replace("-", "").isdigit():
             raise ValueError("PAS_KIDNAPPING_EMERGENCY_NUMBER must contain a valid dialable number")
         if self.env.lower() == "production":
-            forbidden = {"dev-only-secret-change-before-deployment", "change-me", ""}
+            forbidden = {"dev-only-secret-change-before-deployment", "change-me", "", "dev-webhook-secret"}
+            if self.webhook_secret.get_secret_value() in forbidden:
+                raise ValueError("WEBHOOK_SECRET must be set in production")
             if self.jwt_secret.get_secret_value() in forbidden:
                 raise ValueError("JWT_SECRET must be set to a unique production secret")
             if self.vault_encryption_key.get_secret_value() in forbidden:
                 raise ValueError("VAULT_ENCRYPTION_KEY is required in production")
-            if self.webhook_secret.get_secret_value() in forbidden:
-                raise ValueError("WEBHOOK_SECRET must be set in production")
+            if self.whatsapp_access_token.get_secret_value() and not (
+                self.whatsapp_app_secret.get_secret_value() and self.whatsapp_verify_token.get_secret_value()
+            ):
+                raise ValueError("WHATSAPP_APP_SECRET and WHATSAPP_VERIFY_TOKEN are required when WhatsApp is enabled")
             if self.debug or self.auto_init_db:
                 raise ValueError("Production requires DEBUG=false and AUTO_INIT_DB=false")
             if "sqlite" in self.database_url.lower():

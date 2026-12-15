@@ -41,6 +41,11 @@ def test_production_settings_require_explicit_cors_and_migration_mode():
     assert settings.auto_init_db is False
 
 
+def test_production_rejects_default_webhook_secret():
+    with pytest.raises(ValueError, match="WEBHOOK_SECRET"):
+        Settings(env="production", webhook_secret="dev-webhook-secret")
+
+
 def test_current_user_and_role_dependency_override():
     engine = create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
     Base.metadata.create_all(engine)
