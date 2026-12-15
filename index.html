@@ -752,6 +752,11 @@ body{background:#f4f6f8 !important}
 .btn{background:#176b50 !important;color:#fff !important;border-radius:10px !important}
 .btn.gold{background:#c6a45c !important;color:#0a1929 !important}
 
+
+/* PAS-ERP-MODULE styles */
+.b-APPROVED,.b-LPO{background:var(--blue-soft);color:var(--blue)}
+.b-INVOICED,.b-DONE{background:var(--amber-soft);color:var(--amber)}
+.b-PAID,.b-VERIFIED{background:var(--green-soft);color:var(--green)}
 </style>
 </head>
 <body>
@@ -782,6 +787,13 @@ body{background:#f4f6f8 !important}
       <div class="nav-sec">Mawasiliano na Akili Mnemba</div>
       <a href="#/whatsapp"><span class="ico">💬</span>WhatsApp Automation</a>
       <a href="#/msaidizi"><span class="ico">🤖</span>PAS AI Assistant</a>
+      <div class="nav-sec">ERP ya Serikali</div>
+      <a href="#/erp"><span class="ico">🏛️</span>Muhtasari wa ERP</a>
+      <a href="#/bajeti"><span class="ico">💰</span>Bajeti na Fedha</a>
+      <a href="#/manunuzi"><span class="ico">🧾</span>Manunuzi<span class="cnt" data-cnt="erp-pr"></span></a>
+      <a href="#/mali"><span class="ico">🛠️</span>Mali na Matengenezo</a>
+      <a href="#/watumishi"><span class="ico">👥</span>Watumishi</a>
+      <a href="#/hoja"><span class="ico">🔎</span>Hoja za Ukaguzi<span class="cnt" data-cnt="erp-hoja"></span></a>
       <div class="nav-sec">Utawala</div>
       <a href="#/maeneo"><span class="ico">📍</span>Maeneo (Ngazi 5)</a>
       <a href="#/ukaguzi"><span class="ico">🔗</span>Ukaguzi (Hash-Chain)</a>
@@ -2515,6 +2527,319 @@ register("msaidizi",{
   }
 });
 
+
+
+/* ═══════════════ PAS-ERP-MODULE — ERP ya Serikali (Bajeti, Manunuzi, Mali, Watumishi, Hoja za Ukaguzi) ═══════════════
+   DATA ZOTE ZA MFANO (sample) — si taarifa halisi za serikali. */
+const ERP_CAN_APPROVE=["ADMIN","NATIONAL_OFFICER","REGION_OFFICER","COUNCIL_OFFICER"];
+const ERP_CAN_AUDIT=["ADMIN","NATIONAL_OFFICER","AUDITOR"];
+const ERP_PR_ST={SUBMITTED:"Ombi Limewasilishwa",APPROVED:"Limeidhinishwa",LPO:"LPO Imetolewa",RECEIVED:"Mali Zimepokelewa",INVOICED:"Ankara Imewasilishwa",PAID:"Imelipwa",REJECTED:"Limekataliwa"};
+const ERP_WO_ST={OPEN:"Wazi",IN_PROGRESS:"Inaendelea",DONE:"Imekamilika",VERIFIED:"Imethibitishwa"};
+const ERP_FD_ST={OPEN:"Wazi",PENDING_VERIFICATION:"Inasubiri Uthibitisho",CLOSED_VERIFIED:"Imefungwa (Imethibitishwa)"};
+const ERP_ST_ST={VERIFIED:"Amethibitishwa",UNVERIFIED:"Hajathibitishwa"};
+Object.assign(L.atypeL,{ERP_3WAY:"ERP: Ankara si sawa na LPO/Mali",ERP_BUDGET:"ERP: Bajeti Imezidi",ERP_WO_LATE:"ERP: Matengenezo Yamechelewa",ERP_STAFF:"ERP: Mtumishi Hajathibitishwa",ERP_FINDING:"ERP: Hoja Imechelewa"});
+
+function erpSeed(){
+  const t=NOW();
+  return{seq:{pr:6,wo:3,fd:3,st:8},
+  budget:[
+    {id:1,code:"BJT-MAJI",name:"Miradi ya Maji Vijijini",areaId:4,allocated:240000000},
+    {id:2,code:"BJT-AFYA",name:"Zahanati na Dawa",areaId:4,allocated:120000000},
+    {id:3,code:"BJT-BARA",name:"Barabara za Mitaa",areaId:5,allocated:300000000},
+    {id:4,code:"BJT-ELIM",name:"Madarasa na Madawati",areaId:5,allocated:90000000},
+    {id:5,code:"BJT-UTAW",name:"Matumizi ya Kawaida",areaId:4,allocated:60000000}],
+  prs:[
+    {id:1,ref:"PR-2026-001",budgetId:1,item:"Mabomba ya maji (mita 40)",qty:40,unitCost:1500000,total:60000000,supplier:"Msambazaji Mfano A",status:"PAID",reqBy:5,reqAt:t-60*DAY,apprBy:4,apprAt:t-58*DAY,lpoAmount:60000000,lpoAt:t-55*DAY,grnQty:40,grnBy:6,grnAt:t-40*DAY,invAmount:60000000,invAt:t-38*DAY,paidBy:3,paidAt:t-30*DAY,paidAmount:60000000},
+    {id:2,ref:"PR-2026-002",budgetId:2,item:"Dawa na vifaa tiba (kifurushi)",qty:1,unitCost:45000000,total:45000000,supplier:"Msambazaji Mfano B",status:"RECEIVED",reqBy:5,reqAt:t-30*DAY,apprBy:4,apprAt:t-28*DAY,lpoAmount:45000000,lpoAt:t-25*DAY,grnQty:1,grnBy:6,grnAt:t-10*DAY},
+    {id:3,ref:"PR-2026-003",budgetId:3,item:"Changarawe na kokoto (kifurushi)",qty:1,unitCost:180000000,total:180000000,supplier:"Msambazaji Mfano C",status:"INVOICED",reqBy:5,reqAt:t-45*DAY,apprBy:4,apprAt:t-43*DAY,lpoAmount:180000000,lpoAt:t-40*DAY,grnQty:1,grnBy:6,grnAt:t-12*DAY,invAmount:195000000,invAt:t-5*DAY},
+    {id:4,ref:"PR-2026-004",budgetId:4,item:"Madawati 300",qty:300,unitCost:60000,total:18000000,supplier:"",status:"SUBMITTED",reqBy:5,reqAt:t-2*DAY},
+    {id:5,ref:"PR-2026-005",budgetId:4,item:"Ujenzi wa madarasa mawili",qty:1,unitCost:95000000,total:95000000,supplier:"",status:"SUBMITTED",reqBy:5,reqAt:t-1*DAY},
+    {id:6,ref:"PR-2026-006",budgetId:5,item:"Mafuta ya magari ya ofisi",qty:1,unitCost:3000000,total:3000000,supplier:"Msambazaji Mfano D",status:"APPROVED",reqBy:5,reqAt:t-6*DAY,apprBy:4,apprAt:t-5*DAY}],
+  wos:[
+    {id:1,asset:"Pampu ya maji — Mtumba",budgetId:1,desc:"Kubadilisha pampu iliyoharibika",cost:4500000,dueAt:t-5*DAY,status:"OPEN",by:5,at:t-20*DAY},
+    {id:2,asset:"Zahanati ya Chihanga",budgetId:2,desc:"Kukarabati paa",cost:7000000,dueAt:t+10*DAY,status:"IN_PROGRESS",by:5,at:t-8*DAY},
+    {id:3,asset:"Barabara ya Kikwakumbi",budgetId:3,desc:"Kuziba mashimo",cost:12000000,dueAt:t-15*DAY,status:"VERIFIED",by:5,at:t-40*DAY,doneBy:6,verBy:4,verAt:t-12*DAY}],
+  posts:[
+    {id:1,title:"Mwalimu",areaId:6,approved:5},{id:2,title:"Muuguzi",areaId:6,approved:3},{id:3,title:"Mhandisi wa Maji",areaId:4,approved:2},{id:4,title:"Afisa Kilimo",areaId:6,approved:2}],
+  staff:[
+    {id:1,name:"Mtumishi Mfano 1",post:"Mwalimu",areaId:6,salary:900000,status:"VERIFIED",verifiedAt:t-20*DAY,verifiedBy:4},
+    {id:2,name:"Mtumishi Mfano 2",post:"Mwalimu",areaId:6,salary:900000,status:"VERIFIED",verifiedAt:t-20*DAY,verifiedBy:4},
+    {id:3,name:"Mtumishi Mfano 3",post:"Mwalimu",areaId:6,salary:900000,status:"VERIFIED",verifiedAt:t-200*DAY,verifiedBy:4},
+    {id:4,name:"Mtumishi Mfano 4",post:"Muuguzi",areaId:6,salary:1100000,status:"VERIFIED",verifiedAt:t-15*DAY,verifiedBy:4},
+    {id:5,name:"Mtumishi Mfano 5",post:"Muuguzi",areaId:6,salary:1100000,status:"UNVERIFIED",verifiedAt:null,verifiedBy:null},
+    {id:6,name:"Mtumishi Mfano 6",post:"Mhandisi wa Maji",areaId:4,salary:1800000,status:"VERIFIED",verifiedAt:t-30*DAY,verifiedBy:3},
+    {id:7,name:"Mtumishi Mfano 7",post:"Afisa Kilimo",areaId:6,salary:1200000,status:"VERIFIED",verifiedAt:t-12*DAY,verifiedBy:4},
+    {id:8,name:"Mtumishi Mfano 8",post:"Afisa Kilimo",areaId:6,salary:1200000,status:"VERIFIED",verifiedAt:t-12*DAY,verifiedBy:4}],
+  findings:[
+    {id:1,title:"Malipo bila risiti kamili — mfano",entity:"Halmashauri ya Dodoma",amount:8500000,areaId:4,dueAt:t-10*DAY,status:"OPEN",by:8,at:t-40*DAY},
+    {id:2,title:"Mali haikuingizwa kwenye rejista — mfano",entity:"Halmashauri ya Nyamagana",amount:3200000,areaId:5,dueAt:t+20*DAY,status:"PENDING_VERIFICATION",by:8,at:t-30*DAY,response:"Mali imeingizwa kwenye rejista; kielelezo kimeambatishwa.",respBy:4},
+    {id:3,title:"Ankara iliyolipwa mara mbili — mfano",entity:"Halmashauri ya Dodoma",amount:2000000,areaId:4,dueAt:t-30*DAY,status:"CLOSED_VERIFIED",by:8,at:t-90*DAY,response:"Fedha zimerudishwa.",respBy:4,closeNote:"Risiti ya kurudishiwa imekaguliwa.",closedBy:8}]};}
+function erp(){if(!DB.erp)DB.erp=erpSeed();return DB.erp;}
+const erpActor=()=>`${ME.role}:${ME.name}`;
+const erpUser=id=>{const u=userById(id);return u?u.name:"—";};
+function erpCalc(b){const E=erp();let spent=0,committed=0;
+  E.prs.filter(p=>p.budgetId===b.id).forEach(p=>{
+    if(p.status==="PAID")spent+=p.paidAmount||0;
+    else if(["APPROVED","LPO","RECEIVED","INVOICED"].includes(p.status))committed+=(p.lpoAmount||p.total);});
+  E.wos.filter(w=>w.budgetId===b.id).forEach(w=>{if(w.status==="VERIFIED")spent+=w.cost;else committed+=w.cost;});
+  return{spent,committed,free:b.allocated-spent-committed};}
+function erpMismatch(p){return p.status==="INVOICED"&&(p.invAmount!==p.lpoAmount||p.grnQty<p.qty);}
+function erpOk(roles){
+  if(!ME||ME.role==="CITIZEN"){toast("Hatua hii ni ya watumishi tu.","err");return false;}
+  if(!roles&&ME.role==="AUDITOR"){toast("Mkaguzi ni msomaji tu hapa — hawezi kubadilisha rekodi za ERP.","err");return false;}
+  if(roles&&!roles.includes(ME.role)){toast("Jukumu lako ("+(L.role[ME.role]||ME.role)+") haliruhusiwi hatua hii.","err");return false;}
+  return true;}
+function erpAudit(action,entity,id,payload){recordAudit(erpActor(),action,entity,id,payload);}
+function erpFinish(msg,kind){erpDetect();save();updateCounts();route();if(msg)toast(msg,kind);}
+function erpBlock(msg,act,entity,id){erpAudit("ERP_BLOCKED_"+act,entity,id,{reason:msg});save();toast(msg,"err");}
+
+/* ── Vipimo (detection) ── */
+function erpDetect(){const E=erp();let n=0;const nowT=NOW();
+  E.prs.forEach(p=>{if(erpMismatch(p)&&!alertExists("ERP_3WAY","erp_pr",p.id)){
+    const b=E.budget.find(x=>x.id===p.budgetId);
+    mkAlert({alertType:"ERP_3WAY",severity:"RED",title:"Ankara hailingani na LPO/mali: "+p.ref,
+      message:`LPO ${fmtTZS(p.lpoAmount)}, ankara ${fmtTZS(p.invAmount)}, mali zilizopokelewa ${p.grnQty}/${p.qty}. Malipo yamezuiwa hadi itakapolinganishwa.`,
+      entity:"erp_pr",entityId:p.id,areaId:b?b.areaId:null});n++;}});
+  E.budget.forEach(b=>{const c=erpCalc(b);if(c.free<0&&!alertExists("ERP_BUDGET","erp_budget",b.id)){
+    mkAlert({alertType:"ERP_BUDGET",severity:"RED",title:"Bajeti imezidi: "+b.name,
+      message:`Imetengwa ${fmtTZS(b.allocated)}, imetumika+imeahidiwa ${fmtTZS(b.allocated-c.free)}.`,entity:"erp_budget",entityId:b.id,areaId:b.areaId});n++;}});
+  E.wos.forEach(w=>{if(w.status!=="VERIFIED"&&w.status!=="DONE"&&w.dueAt<nowT&&!alertExists("ERP_WO_LATE","erp_wo",w.id)){
+    mkAlert({alertType:"ERP_WO_LATE",severity:"SOFT",title:"Matengenezo yamechelewa: "+w.asset,message:`Tarehe ya mwisho ilikuwa ${fmtDate(w.dueAt)}; hali: ${ERP_WO_ST[w.status]}.`,entity:"erp_wo",entityId:w.id,areaId:null});n++;}});
+  E.staff.forEach(s=>{const stale=s.status!=="VERIFIED"||(s.verifiedAt&&nowT-s.verifiedAt>180*DAY);
+    if(stale&&!alertExists("ERP_STAFF","erp_staff",s.id)){
+    mkAlert({alertType:"ERP_STAFF",severity:"SOFT",title:"Mtumishi anahitaji uthibitisho wa kimwili: "+s.name,message:s.status!=="VERIFIED"?"Hajawahi kuthibitishwa kimwili.":"Uthibitisho wa mwisho ulizidi siku 180.",entity:"erp_staff",entityId:s.id,areaId:s.areaId});n++;}});
+  E.findings.forEach(f=>{if(f.status!=="CLOSED_VERIFIED"&&f.dueAt<nowT&&!alertExists("ERP_FINDING","erp_finding",f.id)){
+    mkAlert({alertType:"ERP_FINDING",severity:"SOFT",title:"Hoja ya ukaguzi imechelewa: "+f.title,message:`Muda ulikuwa ${fmtDate(f.dueAt)}; hali: ${ERP_FD_ST[f.status]}.`,entity:"erp_finding",entityId:f.id,areaId:f.areaId});n++;}});
+  return n;}
+
+MODULES.push(["erp","🏛️","ERP ya Serikali",()=>"Bajeti, manunuzi, mali, watumishi na hoja za ukaguzi — kwa idhini ya watu wawili na kumbukumbu isiyobadilika.",()=>erp().prs.filter(p=>!["PAID","REJECTED"].includes(p.status)).length+" manunuzi wazi"]);
+const _erpUpdateCounts=updateCounts;
+updateCounts=function(){
+  _erpUpdateCounts();
+  const E=erp();
+  const a=document.querySelector('[data-cnt="erp-pr"]');if(a){a.textContent=E.prs.filter(p=>!["PAID","REJECTED"].includes(p.status)).length;a.className="cnt";}
+  const b=document.querySelector('[data-cnt="erp-hoja"]');if(b){b.textContent=E.findings.filter(f=>f.status!=="CLOSED_VERIFIED").length;b.className="cnt";}
+};
+
+function erpTable(head,rows){return`<div class="table-wrap"><table style="min-width:0"><thead><tr>${head.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.join("")||`<tr><td colspan="${head.length}"><div class="empty">Hakuna rekodi.</div></td></tr>`}</tbody></table></div>`;}
+const erpNote=()=>`<p class="pill-note">⚠️ Data zote hapa ni za MFANO (sample) kwa maonyesho — si taarifa halisi za serikali.</p>`;
+const erpBudOpts=()=>erp().budget.map(b=>`<option value="${b.id}">${esc(b.name)}</option>`).join("");
+const erpFoot=(label,fn)=>`<button class="btn ghost" onclick="A.closeModal()">Ghaira</button><button class="btn" onclick="${fn}">${label}</button>`;
+
+/* ═════ Muhtasari ═════ */
+register("erp",{title:"ERP ya Serikali",sub:"Fedha, manunuzi, mali na watumishi — ndani ya mfumo wa uwajibikaji",
+render(){const E=erp();
+  let alloc=0,sp=0,co=0;E.budget.forEach(b=>{const c=erpCalc(b);alloc+=b.allocated;sp+=c.spent;co+=c.committed;});
+  const openPR=E.prs.filter(p=>!["PAID","REJECTED"].includes(p.status)).length;
+  const blocked=E.prs.filter(erpMismatch).length;
+  const unver=E.staff.filter(s=>s.status!=="VERIFIED").length;
+  const openF=E.findings.filter(f=>f.status!=="CLOSED_VERIFIED").length;
+  const erpAl=DB.alerts.filter(a=>a.alertType&&a.alertType.indexOf("ERP_")===0&&a.status==="OPEN").length;
+  return`<div class="view-head"><div class="grow"><h1>ERP ya Serikali</h1>
+    <p>Kila hatua ya fedha inahitaji watu wawili tofauti (aliyeomba ≠ aliyeidhinisha ≠ aliyelipa), na kila tendo linaingia kwenye kumbukumbu ya hash-chain. Mfumo unaonya; binadamu anaamua.</p></div>
+    <div class="view-actions"><button class="btn gold" onclick="A.erpScan()">⚡ Kagua ERP Sasa</button></div></div>
+  ${erpNote()}
+  <div class="grid kpi4">
+    <div class="kpi"><div class="k-label">Bajeti Iliyotengwa</div><div class="k-value">${fmtTZS(alloc)}</div><div class="k-note">mistari ${E.budget.length}</div></div>
+    <div class="kpi"><div class="k-label">Imeahidiwa (committed)</div><div class="k-value">${fmtTZS(co)}</div><div class="k-note">LPO/maombi yaliyoidhinishwa</div></div>
+    <div class="kpi"><div class="k-label">Imetumika</div><div class="k-value">${fmtTZS(sp)}</div><div class="k-note">${alloc?Math.round(sp/alloc*1000)/10:0}% ya bajeti</div></div>
+    <div class="kpi"><div class="k-label">Tahadhari za ERP wazi</div><div class="k-value">${erpAl}</div><div class="k-note"><a href="#/tahadhari">Fungua Radari</a></div></div></div>
+  <div class="grid kpi4" style="margin-top:.8rem">
+    <div class="kpi"><div class="k-label">Manunuzi yanayoendelea</div><div class="k-value">${openPR}</div><div class="k-note"><a href="#/manunuzi">Fungua</a></div></div>
+    <div class="kpi"><div class="k-label">Malipo yaliyozuiwa (3-way)</div><div class="k-value">${blocked}</div><div class="k-note">ankara ≠ LPO/mali</div></div>
+    <div class="kpi"><div class="k-label">Watumishi hawajathibitishwa</div><div class="k-value">${unver}</div><div class="k-note"><a href="#/watumishi">Fungua</a></div></div>
+    <div class="kpi"><div class="k-label">Hoja za ukaguzi wazi</div><div class="k-value">${openF}</div><div class="k-note"><a href="#/hoja">Fungua</a></div></div></div>
+  <div class="grid two" style="margin-top:.8rem">
+    <div class="card"><h3>Mtiririko wa Manunuzi</h3>
+      <p class="mini">Ombi → Idhini (bajeti inakaguliwa) → LPO → Kupokea mali (GRN) → Ankara → Ulinganisho wa pande tatu → Malipo</p>
+      <p class="mini">Malipo hayafanyiki kama ankara ≠ LPO au mali haijapokelewa kamili — mfumo unazuia na kutoa tahadhari ya RED.</p></div>
+    <div class="card"><h3>Udhibiti Uliojengwa</h3>
+      <ul class="mini"><li>Maker-checker: watu watatu tofauti kwenye ombi, idhini na malipo.</li>
+        <li>Bajeti haizidi: idhini inazuiwa kama hakuna fedha.</li>
+        <li>Matengenezo yanafungwa kwa uthibitisho wa mtu mwingine.</li>
+        <li>Watumishi: uthibitisho wa kimwili kila siku 180.</li>
+        <li>Hoja za ukaguzi zinafungwa kwa uthibitisho wa mkaguzi tu.</li></ul></div></div>`}});
+A.erpScan=()=>{const n=erpDetect();save();updateCounts();route();toast(n?`Tahadhari ${n} mpya za ERP`:"Hakuna tahadhari mpya za ERP ✔");};
+
+/* ═════ Bajeti na Fedha ═════ */
+register("bajeti",{title:"Bajeti na Fedha",sub:"Fedha zilizotengwa, zilizoahidiwa na zilizotumika kwa kila mstari wa bajeti",
+render(){const E=erp();
+  const rows=E.budget.map(b=>{const c=erpCalc(b);const used=b.allocated?Math.round((c.spent+c.committed)/b.allocated*100):0;
+    return`<tr><td><span class="ref">${esc(b.code)}</span><br><b>${esc(b.name)}</b><br><small>${esc(areaName(b.areaId))}</small></td>
+      <td>${fmtTZS(b.allocated)}</td><td>${fmtTZS(c.committed)}</td><td>${fmtTZS(c.spent)}</td>
+      <td class="${c.free<0?"strong":""}" style="${c.free<0?"color:var(--red)":""}">${fmtTZS(c.free)}</td>
+      <td style="min-width:90px"><div class="bar"><i class="${used>100?"red":used>80?"amber":""}" style="width:${Math.min(100,used)}%"></i></div><small>${used}%</small></td></tr>`;});
+  return`<div class="view-head"><div class="grow"><h1>Bajeti na Fedha</h1>
+    <p>Imeahidiwa = maombi yaliyoidhinishwa/LPO/mali/ankara bado hazijalipwa. Imetumika = malipo na matengenezo yaliyothibitishwa.</p></div></div>
+  ${erpNote()}<div class="card">${erpTable(["Mstari wa bajeti","Imetengwa","Imeahidiwa","Imetumika","Inayobaki","Matumizi"],rows)}</div>`}});
+
+/* ═════ Manunuzi ═════ */
+function erpPrBtns(p){const b=[];
+  if(p.status==="SUBMITTED"){b.push(`<button class="btn sm" onclick="A.erpDo(${p.id},'approve')">✔ Idhinisha</button>`,`<button class="btn danger sm" onclick="A.erpDo(${p.id},'reject')">✖ Kataa</button>`);}
+  if(p.status==="APPROVED")b.push(`<button class="btn sm" onclick="A.erpDo(${p.id},'lpo')">📄 Toa LPO</button>`);
+  if(p.status==="LPO")b.push(`<button class="btn sm" onclick="A.erpDo(${p.id},'grn')">📦 Pokea Mali</button>`);
+  if(p.status==="RECEIVED")b.push(`<button class="btn sm" onclick="A.erpDo(${p.id},'invoice')">🧾 Weka Ankara</button>`);
+  if(p.status==="INVOICED")b.push(`<button class="btn gold sm" onclick="A.erpDo(${p.id},'pay')">💳 Lipa</button>`);
+  return b.join(" ")||"—";}
+register("manunuzi",{title:"Manunuzi na Mikataba",sub:"Ombi → idhini → LPO → mali → ankara → ulinganisho wa pande tatu → malipo",
+render(){const E=erp();
+  const rows=E.prs.slice().sort((a,b)=>b.id-a.id).map(p=>{const bud=E.budget.find(x=>x.id===p.budgetId);
+    const mm=erpMismatch(p);
+    return`<tr><td><span class="ref">${esc(p.ref)}</span><br><b>${esc(p.item)}</b><br><small>${esc(bud?bud.name:"—")}</small></td>
+      <td>${fmtTZS(p.total)}${p.lpoAmount?`<br><small>LPO: ${fmtTZS(p.lpoAmount)}</small>`:""}${p.invAmount!=null?`<br><small style="${mm?"color:var(--red)":""}">Ankara: ${fmtTZS(p.invAmount)}</small>`:""}</td>
+      <td>${badge(p.status,ERP_PR_ST)}${mm?`<br><span class="badge b-RED">Imezuiwa: 3-way</span>`:""}</td>
+      <td><small>Aliomba: ${esc(erpUser(p.reqBy))}${p.apprBy?`<br>Aliidhinisha: ${esc(erpUser(p.apprBy))}`:""}${p.grnBy?`<br>Alipokea: ${esc(erpUser(p.grnBy))}`:""}${p.paidBy?`<br>Alilipa: ${esc(erpUser(p.paidBy))}`:""}</small></td>
+      <td>${erpPrBtns(p)}</td></tr>`;});
+  return`<div class="view-head"><div class="grow"><h1>Manunuzi na Mikataba</h1>
+    <p>Malipo yanaruhusiwa tu kama ankara = LPO na mali zimepokelewa kamili, na kama anayelipa ni tofauti na aliyeomba na aliyeidhinisha.</p></div>
+    <div class="view-actions"><button class="btn gold" onclick="A.erpNewPR()">➕ Ombi Jipya</button></div></div>
+  ${erpNote()}<div class="card">${erpTable(["Ombi","Kiasi","Hali","Waliohusika","Hatua"],rows)}</div>`}});
+A.erpNewPR=()=>{if(!erpOk())return;
+  openModal("Ombi Jipya la Manunuzi",`<form class="frm-grid">
+    <label class="frm">Mstari wa bajeti<select id="erp-bud">${erpBudOpts()}</select></label>
+    <label class="frm">Bidhaa/huduma<input id="erp-item" required></label>
+    <label class="frm">Idadi<input id="erp-qty" type="number" min="1" value="1"></label>
+    <label class="frm">Bei ya kimoja (TSh)<input id="erp-unit" type="number" min="0" value="1000000"></label></form>`,
+    erpFoot("Wasilisha","A.erpSavePR()"));};
+A.erpSavePR=()=>{const E=erp();const item=$("#erp-item").value.trim();const qty=Number($("#erp-qty").value),unit=Number($("#erp-unit").value);
+  if(!item||!(qty>0)||!(unit>=0)){toast("Jaza bidhaa, idadi na bei.","err");return;}
+  E.seq.pr++;const id=E.seq.pr;const p={id,ref:"PR-"+new Date().getFullYear()+"-"+String(id).padStart(3,"0"),budgetId:Number($("#erp-bud").value),item,qty,unitCost:unit,total:qty*unit,supplier:"",status:"SUBMITTED",reqBy:ME.id,reqAt:NOW()};
+  E.prs.push(p);erpAudit("ERP_PR_SUBMITTED","erp_pr",id,{ref:p.ref,total:p.total});closeModal();erpFinish("Ombi "+p.ref+" limewasilishwa ✔");};
+A.erpDo=(id,act)=>{const E=erp();const p=E.prs.find(x=>x.id===id);if(!p)return;
+  if(act==="approve"||act==="reject"){
+    if(!erpOk(ERP_CAN_APPROVE))return;
+    if(p.reqBy===ME.id){erpBlock("Maker-checker: aliyeomba hawezi kuidhinisha au kukataa ombi lake mwenyewe.",act,"erp_pr",p.id);return;}
+    if(act==="reject"){p.status="REJECTED";p.apprBy=ME.id;p.apprAt=NOW();erpAudit("ERP_PR_REJECTED","erp_pr",p.id,{ref:p.ref});erpFinish("Ombi limekataliwa.");return;}
+    const b=E.budget.find(x=>x.id===p.budgetId);const c=erpCalc(b);
+    if(c.free<p.total){erpBlock(`Bajeti haitoshi: zimebaki ${fmtTZS(c.free)}, ombi ni ${fmtTZS(p.total)}. Idhini imezuiwa.`,act,"erp_pr",p.id);return;}
+    p.status="APPROVED";p.apprBy=ME.id;p.apprAt=NOW();erpAudit("ERP_PR_APPROVED","erp_pr",p.id,{ref:p.ref,total:p.total});erpFinish("Ombi limeidhinishwa ✔");return;}
+  if(act==="lpo"){if(!erpOk())return;
+    openModal("Toa LPO — "+esc(p.ref),`<form class="frm-grid"><label class="frm">Msambazaji<input id="erp-sup" value="${esc(p.supplier||"")}"></label>
+      <label class="frm">Kiasi cha LPO (TSh)<input id="erp-amt" type="number" min="0" value="${p.total}"></label></form>`,erpFoot("Toa LPO",`A.erpLpo(${p.id})`));return;}
+  if(act==="grn"){if(!erpOk())return;
+    openModal("Pokea Mali — "+esc(p.ref),`<form class="frm-grid"><label class="frm">Idadi iliyopokelewa (iliyoagizwa: ${p.qty})<input id="erp-grn" type="number" min="0" value="${p.qty}"></label></form>`,erpFoot("Thibitisha Kupokea",`A.erpGrn(${p.id})`));return;}
+  if(act==="invoice"){if(!erpOk())return;
+    openModal("Weka Ankara — "+esc(p.ref),`<form class="frm-grid"><label class="frm">Kiasi cha ankara (TSh)<input id="erp-inv" type="number" min="0" value="${p.lpoAmount}"></label></form>`,erpFoot("Weka Ankara",`A.erpInv(${p.id})`));return;}
+  if(act==="pay"){if(!erpOk(ERP_CAN_APPROVE))return;
+    if(p.reqBy===ME.id||p.apprBy===ME.id){erpBlock("Maker-checker: anayelipa lazima awe tofauti na aliyeomba na aliyeidhinisha.",act,"erp_pr",p.id);return;}
+    if(erpMismatch(p)){erpAudit("ERP_PAYMENT_BLOCKED","erp_pr",p.id,{lpo:p.lpoAmount,invoice:p.invAmount,received:p.grnQty,ordered:p.qty});
+      erpDetect();save();updateCounts();route();toast("Malipo yamezuiwa: ankara/mali havilingani na LPO. Tahadhari ya RED imetolewa.","err");return;}
+    p.status="PAID";p.paidBy=ME.id;p.paidAt=NOW();p.paidAmount=p.invAmount;erpAudit("ERP_PAID","erp_pr",p.id,{ref:p.ref,amount:p.paidAmount});erpFinish("Malipo yamerekodiwa ✔");}};
+A.erpLpo=id=>{const E=erp();const p=E.prs.find(x=>x.id===id);const amt=Number($("#erp-amt").value),sup=$("#erp-sup").value.trim();
+  if(!sup||!(amt>0)){toast("Jaza msambazaji na kiasi.","err");return;}
+  const b=E.budget.find(x=>x.id===p.budgetId);const c=erpCalc(b);
+  if(amt-p.total>c.free){erpBlock(`Kiasi cha LPO kinazidi bajeti iliyobaki (${fmtTZS(c.free)}).`,"lpo","erp_pr",p.id);return;}
+  p.supplier=sup;p.lpoAmount=amt;p.lpoAt=NOW();p.status="LPO";erpAudit("ERP_LPO_ISSUED","erp_pr",p.id,{ref:p.ref,supplier:sup,amount:amt});closeModal();erpFinish("LPO imetolewa ✔");};
+A.erpGrn=id=>{const p=erp().prs.find(x=>x.id===id);const q=Number($("#erp-grn").value);
+  if(!(q>=0)){toast("Idadi si sahihi.","err");return;}
+  if(p.reqBy===ME.id){erpBlock("Maker-checker: aliyeomba hawezi kuthibitisha kupokea mali alizoomba.","grn","erp_pr",p.id);return;}
+  p.grnQty=q;p.grnBy=ME.id;p.grnAt=NOW();p.status="RECEIVED";erpAudit("ERP_GRN","erp_pr",p.id,{ref:p.ref,received:q,ordered:p.qty});closeModal();erpFinish("Mali zimerekodiwa ✔");};
+A.erpInv=id=>{const p=erp().prs.find(x=>x.id===id);const a=Number($("#erp-inv").value);
+  if(!(a>=0)){toast("Kiasi si sahihi.","err");return;}
+  p.invAmount=a;p.invAt=NOW();p.status="INVOICED";erpAudit("ERP_INVOICE","erp_pr",p.id,{ref:p.ref,invoice:a,lpo:p.lpoAmount});closeModal();
+  erpFinish(erpMismatch(p)?"Ankara imewekwa — haifanani na LPO/mali; malipo yamezuiwa.":"Ankara imewekwa ✔",erpMismatch(p)?"warn":undefined);};
+
+/* ═════ Mali na Matengenezo ═════ */
+register("mali",{title:"Mali na Matengenezo",sub:"Kazi za matengenezo zilizounganishwa na bajeti; zinafungwa kwa uthibitisho",
+render(){const E=erp();
+  const rows=E.wos.slice().sort((a,b)=>b.id-a.id).map(w=>{const bud=E.budget.find(x=>x.id===w.budgetId);const late=w.status!=="VERIFIED"&&w.status!=="DONE"&&w.dueAt<NOW();
+    let btn="—";if(w.status==="OPEN")btn=`<button class="btn sm" onclick="A.erpWo(${w.id},'start')">▶ Anza</button>`;
+    else if(w.status==="IN_PROGRESS")btn=`<button class="btn sm" onclick="A.erpWo(${w.id},'done')">✔ Imekamilika</button>`;
+    else if(w.status==="DONE")btn=`<button class="btn gold sm" onclick="A.erpWo(${w.id},'verify')">🔍 Thibitisha</button>`;
+    return`<tr><td><b>${esc(w.asset)}</b><br><small>${esc(w.desc)}</small><br><small>${esc(bud?bud.name:"—")}</small></td><td>${fmtTZS(w.cost)}</td>
+      <td>${fmtDate(w.dueAt)}${late?`<br><span class="badge b-RED">Imechelewa</span>`:""}</td><td>${badge(w.status,ERP_WO_ST)}</td>
+      <td><small>Aliyeanzisha: ${esc(erpUser(w.by))}${w.doneBy?`<br>Alimaliza: ${esc(erpUser(w.doneBy))}`:""}${w.verBy?`<br>Alithibitisha: ${esc(erpUser(w.verBy))}`:""}</small></td><td>${btn}</td></tr>`;});
+  return`<div class="view-head"><div class="grow"><h1>Mali na Matengenezo</h1>
+    <p>Gharama ya kazi inahesabiwa kama "imeahidiwa" hadi mtu mwingine athibitishe kukamilika; ndipo inakuwa "imetumika".</p></div>
+    <div class="view-actions"><button class="btn gold" onclick="A.erpNewWo()">➕ Kazi Mpya</button></div></div>
+  ${erpNote()}<div class="card">${erpTable(["Mali/Kazi","Gharama","Mwisho","Hali","Waliohusika","Hatua"],rows)}</div>`}});
+A.erpNewWo=()=>{if(!erpOk())return;
+  openModal("Kazi Mpya ya Matengenezo",`<form class="frm-grid">
+    <label class="frm">Mali/eneo<input id="erp-asset" required></label>
+    <label class="frm">Mstari wa bajeti<select id="erp-bud">${erpBudOpts()}</select></label>
+    <label class="frm">Gharama (TSh)<input id="erp-cost" type="number" min="0" value="1000000"></label>
+    <label class="frm">Muda (siku)<input id="erp-days" type="number" min="1" value="14"></label>
+    <label class="frm full">Maelezo<textarea id="erp-desc"></textarea></label></form>`,erpFoot("Hifadhi","A.erpSaveWo()"));};
+A.erpSaveWo=()=>{const E=erp();const asset=$("#erp-asset").value.trim(),cost=Number($("#erp-cost").value),days=Number($("#erp-days").value);
+  if(!asset||!(cost>0)||!(days>0)){toast("Jaza mali, gharama na muda.","err");return;}
+  const b=E.budget.find(x=>x.id===Number($("#erp-bud").value));const c=erpCalc(b);
+  if(cost>c.free){erpBlock(`Bajeti haitoshi: zimebaki ${fmtTZS(c.free)}.`,"wo","erp_wo",null);return;}
+  E.seq.wo++;const w={id:E.seq.wo,asset,budgetId:b.id,desc:$("#erp-desc").value.trim(),cost,dueAt:NOW()+days*DAY,status:"OPEN",by:ME.id,at:NOW()};
+  E.wos.push(w);erpAudit("ERP_WO_CREATED","erp_wo",w.id,{asset,cost});closeModal();erpFinish("Kazi imeanzishwa ✔");};
+A.erpWo=(id,act)=>{if(!erpOk())return;const w=erp().wos.find(x=>x.id===id);if(!w)return;
+  if(act==="start"){w.status="IN_PROGRESS";erpAudit("ERP_WO_STARTED","erp_wo",w.id,{});erpFinish("Kazi imeanza.");return;}
+  if(act==="done"){w.status="DONE";w.doneBy=ME.id;erpAudit("ERP_WO_DONE","erp_wo",w.id,{});erpFinish("Kazi imekamilika; inasubiri uthibitisho.");return;}
+  if(act==="verify"){if(w.doneBy===ME.id||w.by===ME.id){erpBlock("Maker-checker: aliyeanzisha au kumaliza kazi hawezi kuithibitisha.","verify","erp_wo",w.id);return;}
+    w.status="VERIFIED";w.verBy=ME.id;w.verAt=NOW();erpAudit("ERP_WO_VERIFIED","erp_wo",w.id,{cost:w.cost});erpFinish("Kazi imethibitishwa; gharama imehesabiwa kuwa imetumika ✔");}};
+
+/* ═════ Watumishi ═════ */
+register("watumishi",{title:"Watumishi (Rasilimali Watu)",sub:"Rejista ya watumishi, nafasi wazi na uthibitisho wa kimwili",
+render(){const E=erp();const nowT=NOW();
+  const vac=E.posts.map(po=>{const filled=E.staff.filter(s=>s.post===po.title&&s.areaId===po.areaId).length;
+    return`<tr><td>${esc(po.title)}</td><td>${esc(areaName(po.areaId))}</td><td>${po.approved}</td><td>${filled}</td><td>${Math.max(0,po.approved-filled)}</td></tr>`;});
+  const rows=E.staff.map(s=>{const stale=s.status==="VERIFIED"&&nowT-s.verifiedAt>180*DAY;
+    return`<tr><td><b>${esc(s.name)}</b><br><small>${esc(s.post)} · ${esc(areaName(s.areaId))}</small></td><td>${fmtTZS(s.salary)}</td>
+      <td>${badge(s.status==="VERIFIED"&&!stale?"GREEN":"RED",{GREEN:ERP_ST_ST.VERIFIED,RED:stale?"Uthibitisho umezeeka":ERP_ST_ST.UNVERIFIED})}${s.verifiedAt?`<br><small>${fmtDate(s.verifiedAt)} · ${esc(erpUser(s.verifiedBy))}</small>`:""}</td>
+      <td><button class="btn sm" onclick="A.erpVerifyStaff(${s.id})">📍 Thibitisha kimwili</button></td></tr>`;});
+  const risk=E.staff.filter(s=>s.status!=="VERIFIED"||nowT-s.verifiedAt>180*DAY);
+  const riskPay=risk.reduce((a,s)=>a+s.salary,0);
+  return`<div class="view-head"><div class="grow"><h1>Watumishi (Rasilimali Watu)</h1>
+    <p>Uthibitisho wa kimwili unapunguza hatari ya watumishi hewa. Mshahara wa waliohitaji uthibitisho: <b>${fmtTZS(riskPay)}</b> kwa mwezi.</p></div>
+    <div class="view-actions"><button class="btn gold" onclick="A.erpNewStaff()">➕ Mtumishi Mpya</button></div></div>
+  ${erpNote()}
+  <div class="card"><h3>Nafasi za kazi</h3>${erpTable(["Cheo","Eneo","Zilizoidhinishwa","Zilizojazwa","Wazi"],vac)}</div>
+  <div class="card" style="margin-top:.8rem"><h3>Rejista ya watumishi</h3>${erpTable(["Mtumishi","Mshahara","Uthibitisho","Hatua"],rows)}</div>`}});
+A.erpVerifyStaff=id=>{if(!erpOk(ERP_CAN_APPROVE.concat(["WEO"])))return;const s=erp().staff.find(x=>x.id===id);if(!s)return;
+  s.status="VERIFIED";s.verifiedAt=NOW();s.verifiedBy=ME.id;erpAudit("ERP_STAFF_VERIFIED","erp_staff",s.id,{name:s.name});
+  const al=DB.alerts.find(a=>a.entity==="erp_staff"&&a.entityId===s.id&&a.status==="OPEN");
+  erpFinish("Uthibitisho wa kimwili umerekodiwa ✔");};
+A.erpNewStaff=()=>{if(!erpOk(ERP_CAN_APPROVE))return;
+  openModal("Mtumishi Mpya",`<form class="frm-grid"><label class="frm">Jina<input id="erp-sname" required></label>
+    <label class="frm">Cheo<input id="erp-spost" required></label>
+    <label class="frm">Mshahara (TSh)<input id="erp-ssal" type="number" min="0" value="1000000"></label>
+    <label class="frm">Eneo (kata)<select id="erp-sarea">${DB.areas.filter(a=>a.level==="WARD").map(a=>`<option value="${a.id}">${esc(a.name)}</option>`).join("")}</select></label></form>`,erpFoot("Hifadhi","A.erpSaveStaff()"));};
+A.erpSaveStaff=()=>{const E=erp();const name=$("#erp-sname").value.trim(),post=$("#erp-spost").value.trim();
+  if(!name||!post){toast("Jaza jina na cheo.","err");return;}
+  E.seq.st++;const s={id:E.seq.st,name,post,areaId:Number($("#erp-sarea").value),salary:Number($("#erp-ssal").value)||0,status:"UNVERIFIED",verifiedAt:null,verifiedBy:null};
+  E.staff.push(s);erpAudit("ERP_STAFF_ADDED","erp_staff",s.id,{name});closeModal();erpFinish("Mtumishi ameongezwa; anasubiri uthibitisho wa kimwili.");};
+
+/* ═════ Hoja za Ukaguzi ═════ */
+register("hoja",{title:"Hoja za Ukaguzi",sub:"Hoja zinafungwa kwa uthibitisho wa mkaguzi, si kwa jibu la maandishi pekee",
+render(){const E=erp();
+  const rows=E.findings.slice().sort((a,b)=>b.id-a.id).map(f=>{const late=f.status!=="CLOSED_VERIFIED"&&f.dueAt<NOW();let btn="—";
+    if(f.status==="OPEN")btn=`<button class="btn sm" onclick="A.erpFd(${f.id},'respond')">✍ Jibu</button>`;
+    else if(f.status==="PENDING_VERIFICATION")btn=`<button class="btn gold sm" onclick="A.erpFd(${f.id},'close')">✔ Funga</button> <button class="btn ghost sm" onclick="A.erpFd(${f.id},'reopen')">↩ Rudisha</button>`;
+    return`<tr><td><b>${esc(f.title)}</b><br><small>${esc(f.entity)} · ${esc(areaName(f.areaId))}</small>${f.response?`<br><small>Jibu: ${esc(f.response)}</small>`:""}${f.closeNote?`<br><small>Uthibitisho: ${esc(f.closeNote)}</small>`:""}</td>
+      <td>${fmtTZS(f.amount)}</td><td>${fmtDate(f.dueAt)}${late?`<br><span class="badge b-RED">Imechelewa</span>`:""}</td><td>${badge(f.status,ERP_FD_ST)}</td><td>${btn}</td></tr>`;});
+  return`<div class="view-head"><div class="grow"><h1>Hoja za Ukaguzi</h1>
+    <p>Mkaguzi anaibua hoja; taasisi inajibu; mkaguzi (si aliyejibu) anathibitisha na kufunga.</p></div>
+    <div class="view-actions"><button class="btn gold" onclick="A.erpNewFd()">➕ Hoja Mpya</button></div></div>
+  ${erpNote()}<div class="card">${erpTable(["Hoja","Kiasi","Muda","Hali","Hatua"],rows)}</div>`}});
+A.erpNewFd=()=>{if(!erpOk(ERP_CAN_AUDIT))return;
+  openModal("Hoja Mpya ya Ukaguzi",`<form class="frm-grid"><label class="frm full">Kichwa<input id="erp-ft" required></label>
+    <label class="frm">Taasisi<input id="erp-fe" required></label>
+    <label class="frm">Kiasi (TSh)<input id="erp-fa" type="number" min="0" value="1000000"></label>
+    <label class="frm">Muda wa kujibu (siku)<input id="erp-fd" type="number" min="1" value="30"></label></form>`,erpFoot("Hifadhi","A.erpSaveFd()"));};
+A.erpSaveFd=()=>{const E=erp();const title=$("#erp-ft").value.trim(),entity=$("#erp-fe").value.trim();
+  if(!title||!entity){toast("Jaza kichwa na taasisi.","err");return;}
+  E.seq.fd++;const f={id:E.seq.fd,title,entity,amount:Number($("#erp-fa").value)||0,areaId:null,dueAt:NOW()+(Number($("#erp-fd").value)||30)*DAY,status:"OPEN",by:ME.id,at:NOW()};
+  E.findings.push(f);erpAudit("ERP_FINDING_RAISED","erp_finding",f.id,{title});closeModal();erpFinish("Hoja imeandikishwa ✔");};
+A.erpFd=(id,act)=>{const f=erp().findings.find(x=>x.id===id);if(!f)return;
+  if(act==="respond"){if(!erpOk())return;
+    openModal("Jibu Hoja",`<form class="frm-grid"><label class="frm full">Jibu na hatua zilizochukuliwa<textarea id="erp-fr" required></textarea></label></form>`,erpFoot("Wasilisha Jibu",`A.erpFdSave(${f.id},'respond')`));return;}
+  if(!erpOk(ERP_CAN_AUDIT))return;
+  if(f.respBy===ME.id){erpBlock("Aliyejibu hawezi kuthibitisha au kufunga hoja hiyo.",act,"erp_finding",f.id);return;}
+  openModal(act==="close"?"Funga Hoja":"Rudisha Hoja",`<form class="frm-grid"><label class="frm full">Maelezo ya uthibitisho<textarea id="erp-fr" required></textarea></label></form>`,erpFoot(act==="close"?"Funga":"Rudisha",`A.erpFdSave(${f.id},'${act}')`));};
+A.erpFdSave=(id,act)=>{const f=erp().findings.find(x=>x.id===id);const txt=($("#erp-fr").value||"").trim();
+  if(!txt){toast("Maelezo yanahitajika.","err");return;}
+  if(act==="respond"){f.response=txt;f.respBy=ME.id;f.status="PENDING_VERIFICATION";erpAudit("ERP_FINDING_RESPONDED","erp_finding",f.id,{});closeModal();erpFinish("Jibu limewasilishwa.");return;}
+  if(f.respBy===ME.id){erpBlock("Aliyejibu hawezi kuthibitisha hoja hiyo.",act,"erp_finding",f.id);return;}
+  if(act==="close"){f.status="CLOSED_VERIFIED";f.closeNote=txt;f.closedBy=ME.id;erpAudit("ERP_FINDING_CLOSED","erp_finding",f.id,{});closeModal();erpFinish("Hoja imefungwa kwa uthibitisho ✔");return;}
+  f.status="OPEN";f.closeNote=null;f.response=f.response+" [Imerudishwa: "+txt+"]";erpAudit("ERP_FINDING_REOPENED","erp_finding",f.id,{});closeModal();erpFinish("Hoja imerudishwa.");};
+
+/* Radari: ERP ijumuishwe kwenye "Anza Vipimo Vyote" */
+const _erpRunDetection=runDetection;
+runDetection=function(){const r=_erpRunDetection.apply(this,arguments);try{const n=erpDetect();if(r&&typeof r.total_created==="number")r.total_created+=n;}catch(e){}return r;};
 
 register("uboreshaji",{
   title:"Uboreshaji wa PAS",
