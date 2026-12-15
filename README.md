@@ -1,3 +1,6 @@
+<!-- PAS-LANDING-NOTE -->
+> **Muhimu (Des 2026):** Website sasa ina faili mbili za static. `index.html` ni landing page (ukurasa wa kwanza) na `app.html` ni demo ya mfumo. Popote hapa panaposema "upload `index.html`", upload **faili zote mbili** pamoja: `index.html` na `app.html`.
+
 # PAS v2.2 — Jinsi ya Ku-upload na Ku-deploy (Hatua kwa Hatua)
 
 **Presidential Accountability System v2.2 — Jamhuri ya Muungano wa Tanzania**
