@@ -10,3 +10,4 @@ pas.db
 *.zip
 *.bundle
 *.bak*
+index.*backup*.html
