@@ -12,6 +12,7 @@ from __future__ import annotations
 import base64
 import binascii
 import hashlib
+import hmac
 from datetime import UTC, datetime
 
 from fastapi import APIRouter, Depends, Header, HTTPException
@@ -81,8 +82,26 @@ class InboundMessage(BaseModel):
 
 def _check_webhook_secret(x_webhook_secret: str | None) -> None:
     configured_secret = settings.webhook_secret.get_secret_value() if hasattr(settings.webhook_secret, "get_secret_value") else str(settings.webhook_secret)
-    if not x_webhook_secret or x_webhook_secret != configured_secret:
+    if not x_webhook_secret or not hmac.compare_digest(
+        x_webhook_secret.encode("utf-8"), configured_secret.encode("utf-8")
+    ):
         raise HTTPException(401, "Webhook secret si sahihi.")
+
+
+def _secret_str(value) -> str:
+    return value.get_secret_value() if hasattr(value, "get_secret_value") else str(value or "")
+
+
+def _pseudonym(phone: str) -> str:
+    """Stable, non-reversible handle for a sender.
+
+    Used in audit actors so the append-only hash chain never holds a phone number.
+    The real number lives only in the encrypted citizen vault.
+    """
+    base = _secret_str(settings.vault_encryption_key) or _secret_str(settings.jwt_secret)
+    key = hashlib.sha256(b"pas-pseudonym:" + base.encode("utf-8")).digest()
+    digits = "".join(ch for ch in phone if ch.isdigit())
+    return "p-" + hmac.new(key, digits.encode("utf-8"), hashlib.sha256).hexdigest()[:12]
 
 
 def _image_hash(msg: InboundMessage) -> str | None:
@@ -113,13 +132,14 @@ def _handle_inbound(msg: InboundMessage, db: Session, channel: Channel) -> dict:
     image_hash = _image_hash(msg)
 
     if is_emergency and etype is not None:
+        vault_ref = create_citizen_ref(db, msg.citizen_name, msg.from_phone)
         emergency = EmergencyReport(
             emergency_type=etype,
             description=msg.text,
             area_id=msg.area_id,
             lat=msg.lat,
             lon=msg.lon,
-            reported_by_name=f"{channel.value}:{msg.from_phone}",
+            reported_by_name=f"{channel.value}:{vault_ref}",
         )
         db.add(emergency)
         db.flush()
@@ -135,7 +155,7 @@ def _handle_inbound(msg: InboundMessage, db: Session, channel: Channel) -> dict:
                 detected_at=datetime.now(UTC),
             )
         )
-        record_audit(db, actor=f"channel:{msg.from_phone}", action="EMERGENCY_REPORTED",
+        record_audit(db, actor=f"channel:{_pseudonym(msg.from_phone)}", action="EMERGENCY_REPORTED",
                      entity="emergency_report", entity_id=emergency.id,
                      payload={"type": etype.value, "channel": channel.value})
         db.commit()
@@ -158,7 +178,7 @@ def _handle_inbound(msg: InboundMessage, db: Session, channel: Channel) -> dict:
         channel=channel,
         priority=Priority.NORMAL,
         vault_ref=vault_ref,
-        actor=f"channel:{channel.value}:{msg.from_phone}",
+        actor=f"channel:{channel.value}:{_pseudonym(msg.from_phone)}",
     )
     return {
         "kind": "COMPLAINT",

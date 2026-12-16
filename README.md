@@ -1,3 +1,13 @@
+<!-- PAS-NOTICE:START -->
+> **Demo ya majaribio, si mfumo rasmi wa serikali.** Data zote kwenye demo ni za mfano.
+
+- **Majaribio:** 121 yamepita, 1 yameshindwa (imepimwa 2026-12-16).
+- **CI:** [![tests](https://github.com/sadofaraji76/Presidential-Accountability-System/actions/workflows/tests.yml/badge.svg)](https://github.com/sadofaraji76/Presidential-Accountability-System/actions/workflows/tests.yml)
+- **Faragha:** WhatsApp ni njia ya kutotumia akaunti, si ya kutojulikana. Meta hupeleka namba ya mtumaji kwenye webhook. Kwa usiri zaidi tumia njia ya wavuti isiyochukua namba. Soma `docs/PRIVACY_WHATSAPP.md`.
+- **Hali ya malengo:** jibu la sekunde 60 na AI ya uchambuzi ni **malengo**, si mafanikio ya sasa.
+- **Kazi zilizobaki:** faragha ya namba, PostgreSQL ya uzalishaji, majaribio ya maeneo halisi, muunganiko wa GePG/NeST.
+<!-- PAS-NOTICE:END -->
+
 <!-- PAS-LANDING-NOTE -->
 > **Muhimu (Des 2026):** Website sasa ina faili mbili za static. `index.html` ni landing page (ukurasa wa kwanza) na `app.html` ni demo ya mfumo. Popote hapa panaposema "upload `index.html`", upload **faili zote mbili** pamoja: `index.html` na `app.html`.
 
@@ -16,7 +26,7 @@ Hii README inakuelekeza jinsi ya ku-upload **demo (index.html)** kwenye internet
 | Faili / Folda | Ni nini | Inatumika kwa nini |
 |---|---|---|
 | `index.html` | **Demo kamili** (faili moja: HTML + CSS + JS vyote ndani) | Ku-upload kwenye static hosting — ndiyo inayojibu "nazi upload wapi" |
-| `presidential-accountability-system.zip` | **Backend kamili** (FastAPI + PostgreSQL/PostGIS, Docker, tests 39) | Utekelezaji halisi wa production (server yenye Docker) |
+| `presidential-accountability-system.zip` | **Backend kamili** (FastAPI + PostgreSQL/PostGIS, Docker, tests 121) | Utekelezaji halisi wa production (server yenye Docker) |
 | `presidential-accountability-system/` | Folda ya repo (ile ile ya ndani ya zip, na `.git`) | Kuisoma / kuisoma upload kwenye GitHub |
 | `PAS_codes_PART_1_core.md` / `PART_2_api.md` / `PART_3_tests_docs.md` | Source code yote imeandikwa kama documents | Kusoma code, docs za API na tests bila kufungua zip |
 
@@ -164,3 +174,7 @@ docker compose up -d --build
 ---
 
 *PAS v2.2 — utekelezaji wa proposal ya "Presidential Accountability System v2.2 (Enhanced for Project Transparency)". Kila takwimu ina chanzo na tarehe.*
+
+<!-- MNYORORO-README -->
+## Mnyororo wa Fedha (demo)
+Ukurasa unaofuatilia njia ya fedha kuanzia bajeti hadi mrejesho wa wananchi, na kutoa tahadhari pale malipo yanapozidi kazi iliyothibitishwa. Maelezo: `docs/MNYORORO_WA_FEDHA.md`.
