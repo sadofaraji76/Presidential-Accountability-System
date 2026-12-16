@@ -29,9 +29,7 @@ Hii README inakuelekeza jinsi ya ku-upload **demo (index.html)** kwenye internet
 | Faili / Folda | Ni nini | Inatumika kwa nini |
 |---|---|---|
 | `index.html` | **Demo kamili** (faili moja: HTML + CSS + JS vyote ndani) | Ku-upload kwenye static hosting — ndiyo inayojibu "nazi upload wapi" |
-| `presidential-accountability-system.zip` | **Backend kamili** (FastAPI + PostgreSQL/PostGIS, Docker, tests 124) | Utekelezaji halisi wa production (server yenye Docker) |
-| `presidential-accountability-system/` | Folda ya repo (ile ile ya ndani ya zip, na `.git`) | Kuisoma / kuisoma upload kwenye GitHub |
-| `PAS_codes_PART_1_core.md` / `PART_2_api.md` / `PART_3_tests_docs.md` | Source code yote imeandikwa kama documents | Kusoma code, docs za API na tests bila kufungua zip |
+| `docs/code-parts/PAS_codes_PART_1_core.md` / `PART_2_api.md` / `PART_3_tests_docs.md` | Source code yote imeandikwa kama documents | Kusoma code, docs za API na tests bila kuendesha mfumo |
 
 **Demo inajitosheleza:** unaweza kuifungua moja kwa moja kwa kubonyeza mara mbili (`file://`) — inafanya kazi hata bila internet. Data za demo zinahifadhiwa kwenye `localStorage` ya browser yako.
 
@@ -144,20 +142,22 @@ DNS zinachukua dakika 10 hadi saa chache kuchipa (propagate). Baada ya hapo `htt
 - **Kuzerisha demo:** nenda **Mipangilio → ♻️ Anza Upya (seed mpya)** — inafuta kila kitu na kuanza upya na seed ya demo.
 - **HTTPS inahitajika** kwa baadhi ya vitu (mf. kunakili hash kwenye clipboard). Chaguo 1–5 hapo juu zote zina https kwa default; kufungua faili moja kwa moja (`file://`) kinafanya kazi kwa kila kitu kingine, hata bila internet.
 
-## 8. Backend kamili — production (kutoka kwenye zip)
+## 8. Backend kamili — production (kutoka kwenye repo hii)
 
-Demo inathibitisha mfumo; utekelezaji halisi (watumiaji wengi, data moja, vault ya PII) ni backend iliyo ndani ya `presidential-accountability-system.zip`:
+Demo inathibitisha mfumo; utekelezaji halisi (watumiaji wengi, data moja, vault ya PII) ni backend iliyo ndani ya repo hii (folda ya `app/` na faili za Docker):
 
 ```bash
-unzip presidential-accountability-system.zip -d pas
+git clone https://github.com/sadofaraji76/Presidential-Accountability-System.git pas
 cd pas
 cp .env.example .env
 
 # LAZIMA: badilisha secrets (usitumie "change-me" production!)
 python3 -c "import secrets; print(secrets.token_hex(32))"                 # → JWT_SECRET
 python3 -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"  # → VAULT_ENCRYPTION_KEY
+python3 -c "import secrets; print(secrets.token_hex(32))"                 # → WEBHOOK_SECRET
 
-docker compose up -d --build
+pip install -r requirements.txt
+uvicorn app.main:app --host 127.0.0.1 --port 8000   # majaribio ya karibu; uzalishaji: render.yaml (Render)
 ```
 
 - API inapakia kwenye **`http://SERVER_IP:8000`** (documentation ya API: `/docs`).

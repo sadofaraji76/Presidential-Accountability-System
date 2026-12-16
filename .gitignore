@@ -5,3 +5,8 @@ __pycache__/
 .venv/
 venv/
 .env
+pas.db
+*.db
+*.zip
+*.bundle
+*.bak*
