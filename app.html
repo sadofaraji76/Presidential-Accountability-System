@@ -759,7 +759,7 @@ body{background:#f4f6f8 !important}
 .b-PAID,.b-VERIFIED{background:var(--green-soft);color:var(--green)}
 </style>
 </head>
-<body><!-- PAS-DEMO-BANNER --><div style="position:sticky;top:0;z-index:9999;background:#b45309;color:#fff;text-align:center;padding:6px 10px;font:600 13px system-ui,sans-serif">DEMO YA MAJARIBIO - si mfumo rasmi wa serikali. Data zote ni za mfano. <!-- PAS-MNYORORO-LINK --><a href="mnyororo-wa-fedha.html" style="color:#fff;text-decoration:underline;margin-left:8px">Mnyororo wa Fedha</a></div>
+<body><!-- PAS-DEMO-BANNER --><div style="position:sticky;top:0;z-index:9999;background:#b45309;color:#fff;text-align:center;padding:6px 10px;font:600 13px system-ui,sans-serif">DEMO YA MAJARIBIO - si mfumo rasmi wa serikali. Data zote ni za mfano.</div>
 <div id="app">
   <aside class="sidebar">
     <div class="brand">
@@ -790,6 +790,7 @@ body{background:#f4f6f8 !important}
       <div class="nav-sec">ERP ya Serikali</div>
       <a href="#/erp"><span class="ico">🏛️</span>Muhtasari wa ERP</a>
       <a href="#/bajeti"><span class="ico">💰</span>Bajeti na Fedha</a>
+      <!-- PAS-MNYORORO-LINK --><a href="#/mnyororo"><span class="ico">💸</span>Mnyororo wa Fedha</a>
       <a href="#/manunuzi"><span class="ico">🧾</span>Manunuzi<span class="cnt" data-cnt="erp-pr"></span></a>
       <a href="#/mali"><span class="ico">🛠️</span>Mali na Matengenezo</a>
       <a href="#/watumishi"><span class="ico">👥</span>Watumishi</a>
@@ -1256,6 +1257,7 @@ const MODULES=[
  ["ardhi","🗺️","Migogoro ya Ardhi",()=>"Kumbukumbu za migogoro kwa historia — uamuzi ni wa mamlaka husika.",()=>DB.landDisputes.length+" migogoro"],
  ["makandarasi","📜","Makandarasi",()=>"Mikataba ya ndani + Transparency Ladder L1–L4.",()=>DB.contracts.length+" mikataba"],
  ["mapendekezo","💡","Mapendekezo Chanya",()=>"Mapendekezo ya raia yenye Integrity Points.",()=>DB.suggestions.length+" mapendekezo"],
+ ["mnyororo","💸","Mnyororo wa Fedha",()=>"Njia ya kila shilingi: bajeti, kutolewa, malipo, kazi iliyothibitishwa na malalamiko. Tahadhari nyekundu pale malipo yanapozidi kazi.",()=>"Demo + CSV"],
 ];
 function modulesGrid(){return MODULES.map(m=>`<a class="mod-card" href="#/${m[0]}">
   <div class="ichip">${m[1]}</div><h3>${m[2]}</h3><p>${m[3]()}</p><span class="mcnt">${m[4]()}</span></a>`).join("");}
@@ -2491,6 +2493,22 @@ function pasAskAssistant(){
   }
   output.textContent=answer;
 }
+
+register("mnyororo",{
+  title:"Mnyororo wa Fedha",
+  sub:"Njia ya fedha za umma: bajeti, kutolewa, malipo, kazi iliyothibitishwa na mrejesho wa wananchi",
+  render(){
+    return `
+      <div class="pas-module-banner">
+        <div class="pas-module-icon">💸</div>
+        <div>
+          <h2>Mnyororo wa Fedha</h2>
+          <p>Bajeti &rarr; Kutolewa &rarr; Ahadi (LPO) &rarr; Malipo &rarr; Mpokeaji &rarr; Uthibitisho wa kazi &rarr; Mrejesho wa wananchi. Tahadhari inaonyesha, mkaguzi anaamua.</p>
+        </div>
+      </div>
+      <iframe class="pas-mnyororo-frame" src="mnyororo-wa-fedha.html?embed=1" title="Mnyororo wa Fedha" style="width:100%;height:calc(100vh - 280px);min-height:560px;border:0;border-radius:12px;background:#fff"></iframe>`;
+  }
+});
 
 register("msaidizi",{
   title:"PAS AI Assistant",
