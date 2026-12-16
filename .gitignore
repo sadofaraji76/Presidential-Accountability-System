@@ -11,3 +11,4 @@ pas.db
 *.bundle
 *.bak*
 index.*backup*.html
+*.backup*
