@@ -140,7 +140,7 @@ def test_cors_configured_accepts_explicit_origin() -> None:
 
 
 def test_console_link_present_in_demo_nav() -> None:
-    html = open("index.html", encoding="utf-8").read()
+    html = open("app.html", encoding="utf-8").read()
     assert 'href="static/gov.html"' in html
     assert "Console ya Uripoti wa Serikali" in html
 
