@@ -174,3 +174,7 @@ docker compose up -d --build
 ---
 
 *PAS v2.2 — utekelezaji wa proposal ya "Presidential Accountability System v2.2 (Enhanced for Project Transparency)". Kila takwimu ina chanzo na tarehe.*
+
+<!-- MNYORORO-README -->
+## Mnyororo wa Fedha (demo)
+Ukurasa unaofuatilia njia ya fedha kuanzia bajeti hadi mrejesho wa wananchi, na kutoa tahadhari pale malipo yanapozidi kazi iliyothibitishwa. Maelezo: `docs/MNYORORO_WA_FEDHA.md`.
