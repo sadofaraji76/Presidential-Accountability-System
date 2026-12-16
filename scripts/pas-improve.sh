@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # PAS improve script - Termux
-# Matumizi:  bash pas-improve.sh [folda-ya-repo]
-# Hiari:     LICENSE_TYPE=MIT bash pas-improve.sh
+# Matumizi:  bash scripts/pas-improve.sh [folda-ya-repo]
+# Hiari:     LICENSE_TYPE=MIT bash scripts/pas-improve.sh
 # Ni salama kuendesha tena (idempotent). Haipush; inacommit tu.
 
 set -u
@@ -226,7 +226,7 @@ SOFTWARE.
 EOF
     echo "== LICENSE (MIT) imeundwa"
   else
-    echo "== LICENSE haijaundwa. Chagua leseni kisha: LICENSE_TYPE=MIT bash pas-improve.sh"
+    echo "== LICENSE haijaundwa. Chagua leseni kisha: LICENSE_TYPE=MIT bash scripts/pas-improve.sh"
   fi
 fi
 

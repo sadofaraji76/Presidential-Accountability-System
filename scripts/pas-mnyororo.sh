@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# PAS - Mnyororo wa Fedha (Termux). Matumizi: bash pas-mnyororo.sh [folda-ya-repo]
+# PAS - Mnyororo wa Fedha (Termux). Matumizi: bash scripts/pas-mnyororo.sh [folda-ya-repo]
 # Ni salama kuendesha tena. Haipush; inacommit tu.
 set -u
 REPO="${1:-$HOME/PAS-website-upgrade}"

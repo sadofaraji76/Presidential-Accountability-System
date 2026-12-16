@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # PAS - ondoa namba za simu kwenye mnyororo wa ukaguzi na ripoti za dharura.
-# Matumizi: bash pas-privacy.sh [folda-ya-repo]
+# Matumizi: bash scripts/pas-privacy.sh [folda-ya-repo]
 set -u
 REPO="${1:-$HOME/PAS-website-upgrade}"
 cd "$REPO" 2>/dev/null || { echo "Folda haipo: $REPO"; exit 1; }
@@ -108,7 +108,7 @@ EOF
 echo "== Naendesha majaribio ya channels na usalama..."
 python3 -m pytest tests/test_channels.py tests/test_core_security.py tests/test_channel_privacy.py -q 2>&1 | tail -8
 if [ "${PIPESTATUS[0]}" -ne 0 ]; then
-  cp /tmp/channels.py.orig "$F"; rm -f tests/test_channel_privacy.py
+  cp /tmp/channels.py.orig "$F"; git ls-files --error-unmatch tests/test_channel_privacy.py >/dev/null 2>&1 || rm -f tests/test_channel_privacy.py
   echo "!! Majaribio yameshindwa. Nimerudisha channels.py. Nitumie matokeo hapo juu."
   exit 1
 fi

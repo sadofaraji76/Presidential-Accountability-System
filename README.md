@@ -20,7 +20,7 @@
 
 > Mfumo mmoja. Ngazi tano. Uwajibikaji uthibitishwa.
 
-Hii README inakuelekeza jinsi ya ku-upload **demo (index.html)** kwenye internet, na jinsi ya ku-deploy **backend kamili** (kutoka kwenye zip). Demo ni faili moja tu ya static — hakuna server, hakuna build, hakuna database inayohitajika.
+Hii README inakuelekeza jinsi ya kuweka **landing (`index.html`) na demo ya mfumo (`app.html`)** kwenye internet, na jinsi ya kuendesha **backend kamili** (kutoka kwenye repo hii). Demo ni faili za static — hakuna server, hakuna build, hakuna database inayohitajika.
 
 ---
 
