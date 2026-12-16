@@ -112,6 +112,6 @@ if [ "${PIPESTATUS[0]}" -ne 0 ]; then
   echo "!! Majaribio yameshindwa. Nimerudisha channels.py. Nitumie matokeo hapo juu."
   exit 1
 fi
-git add -A
+echo "== Hakiki: git status; kisha ongeza faili kwa jina (git add <faili>) na commit mwenyewe."
 git commit -q -m "Faragha: ondoa namba kwenye mnyororo wa ukaguzi na ripoti za dharura; compare_digest kwa webhook secret" && echo "== Commit imefanyika." || echo "== Hakuna cha ku-commit."
 echo "Ukiridhika: git push"

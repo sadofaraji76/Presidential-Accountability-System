@@ -255,7 +255,7 @@ echo "== Faili zenye 'webhook' (nitumie hivi kwa hatua ya hash ya namba):"
 grep -rIl -i "webhook" --include=*.py . 2>/dev/null | grep -v '^./.git/' | head -10
 
 # Commit
-git add -A
+echo "== Hakiki: git status; kisha ongeza faili kwa jina (git add <faili>) na commit mwenyewe."
 if git commit -q -m "Faragha ya WhatsApp, namba moja ya majaribio, backend kama faili, nyaraka, CI, bango la demo"; then
   echo "== Commit imefanyika."
 else

@@ -352,7 +352,7 @@ Ukurasa unaofuatilia njia ya fedha kuanzia bajeti hadi mrejesho wa wananchi, na 
 EOF
 fi
 
-git add -A
+echo "== Hakiki: git status; kisha ongeza faili kwa jina (git add <faili>) na commit mwenyewe."
 git commit -q -m "Ukurasa wa Mnyororo wa Fedha: tahadhari, uingizaji wa CSV, uamuzi wa mkaguzi" && echo "== Commit imefanyika." || echo "== Hakuna cha ku-commit."
 echo
 echo "Fungua: http://127.0.0.1:8000/${PAGE#./}"
